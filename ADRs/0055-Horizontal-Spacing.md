@@ -32,6 +32,7 @@ The architecture is decided: the forms in which horizontal engraving rules reach
   - [Spacing Settings](#spacing-settings)
     - [Minimum Protrusion](#minimum-protrusion)
     - [Opening Width](#opening-width)
+    - [Accidentals in Parentheses](#accidentals-in-parentheses)
     - [The Stretch Weight](#the-stretch-weight)
     - [The Space Around a Barline](#the-space-around-a-barline)
     - [Barlines](#barlines)
@@ -434,6 +435,16 @@ A line passing where the accidental’s ink is narrower therefore keeps more of 
 Outline profiles let a glyph tuck into any opening in its neighbour: from outlines, both of C6’s ledger lines slip into the sharp of C♯6, one of them between its bars, 0.04 stave spaces short of its stem ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#where-two-glyphs-meet), Figure 4). Engravers use some openings and not others. Which ones a neighbour may use is a setting, the opening width `h`, a measurement in stave spaces: Stage 1 fills every opening narrower than `h` before it builds an atom’s contours ([Atoms and Contours](#atoms-and-contours)).
 
 The opening width is a form, read in Stage 1 like the minimum protrusions, so it can move notes and system breaks ([Spacing Settings](#spacing-settings)), and Stage 1 stays independent of the spacing parameters (Invariant 4). The profiles [ADR-0056](0056-Glyph-Geometry-from-Outlines.md#frozen-as-data) caches are pure geometry: changing `h` changes contours, never the cached profiles, and never invalidates them. Its value is [H25](#h25-the-opening-width).
+
+#### Accidentals in Parentheses
+
+A courtesy accidental drawn in parentheses ([ADR-0035](0035-Remembered-Alterations.md#accidental-settings)) is one piece with one outline: SMuFL's `accidentalParensLeft`, the accidental and `accidentalParensRight`, placed box to box. Column assembly places it as it places any accidental, against its note's ink and its own ledger lines, and every later stage reads it as an accidental: the parentheses take their room in the contours, and nothing downstream needs to know they are there. Three settings shape it, so that a house style controls each proportion:
+
+- **The white within**: the distance between each parenthesis and the accidental, between their SMuFL boxes, at full size. By default 0.16, about the white LilyPond leaves between its parentheses' ink and the accidental: its parentheses' ink begins 0.2 inside their box, less half the pen at their tips (`draw_paren` in `mf/feta-macros.mf`), and `parenthesize` sets them against the accidental's box with no padding (`lily/accidental.cc`).
+- **The size**: the whole thing's size as a share of its own, the parentheses, the accidental and the white together, scaled about the piece's origin on its note's line or space. By default 1.
+- **The accidental's size**: the accidental's size within its parentheses, as a share of the whole's: a cautionary accidental drawn smaller between its parentheses, as Durand's plate of *Ondine* sets it. By default 1, LilyPond's, which draws a parenthesised accidental at its own size.
+
+All three are forms, read in Stage 1 like the opening width, so they can move notes and system breaks ([Spacing Settings](#spacing-settings)). The opening width closes the piece's outline as it closes any glyph's; the white within lies inside the outline, so the opening width never fills it.
 
 #### The Stretch Weight
 
