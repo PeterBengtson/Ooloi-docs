@@ -363,7 +363,7 @@ The algorithm implements **capacity-constrained segmentation with spring-based w
 **What each record holds** ([ADR-0058](0058-Variants-at-a-Break.md#every-barline-is-a-discretionary-break)):
 
 - `interior[i]` — everything from stack `i`'s first column to its closing barline, which it owns in the form the barline takes at a system's end; the same in every layout
-- `mid[k]` — stack `k`'s leading gap in its mid-system form, with any key or time change before its first note, and what only a barline inside a system has: the start part of a combined repeat `:||:` or of a start repeat at the boundary, and cancellation naturals where house style omits them at a system start ([ADR-0058](0058-Variants-at-a-Break.md#open-items) V4)
+- `mid[k]` — stack `k`'s leading gap in its mid-system form, with any key or time change before its first note, a key change with its cancellation naturals, and what only a barline inside a system has: the start part of a combined repeat `:||:` or of a start repeat at the boundary
 - `end[k]` — the postamble block, for the changes taking effect at stack `k`
 - `start[k]` — the preamble block, the row after it, and stack `k`'s leading gap in its system-start form, measured from the block's right edge
 
@@ -532,11 +532,11 @@ What a system start needs is specified by [ADR-0058](0058-Variants-at-a-Break.md
 
 ### The Preamble: System-Start Clef and Key Signature Width
 
-The preamble is a rigid block from [ADR-0058](0058-Variants-at-a-Break.md#the-preamble-table)'s preamble table, one per layout, keyed by the clef and key signature in force on every stave it presents and by the font and settings. Its width enters `start[k]` as fixed width, so Stage 3 never consults the table or queries ChangeSets, and identical preambles align down the page by construction. It ends at its last item: the space after it is the leading gap's system-start form ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)). Whether house style omits a key change's cancellation naturals at a system start is ADR-0058 V4.
+The preamble is a rigid block from [ADR-0058](0058-Variants-at-a-Break.md#the-preamble-table)'s preamble table, one per layout, keyed by the clef and key signature in force on every stave it presents and by the font and settings. Its width enters `start[k]` as fixed width, so Stage 3 never consults the table or queries ChangeSets, and identical preambles align down the page by construction. It ends at its last item: the space after it is the leading gap's system-start form ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)). It never holds a key change's cancellation naturals, which stand with the change mid-system and in the postamble.
 
 ### The Postamble: System-End Width
 
-The postamble is a rigid block in `end[k]`, the system-end record of the barline after a system's last stack: the cautionary key signature, with any cancellation naturals the change requires, and the cautionary time signature, for the changes taking effect at stack `k`, at fixed distances from the barline; it is empty where no change takes effect, at the end of the piece, and when system-end cautionaries are suppressed ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)). The barline, and a cautionary clef before it, belong to the last measure in every position ([ADR-0055](0055-Horizontal-Spacing.md#the-bar-boundary)). The setting that suppresses system-end cautionaries is read in Stage 2 and has no page-dependent option, which is why the postamble may depend on it while the start form's courtesy reservations may not ([ADR-0058](0058-Variants-at-a-Break.md#settings)).
+The postamble is a rigid block in `end[k]`, the system-end record of the barline after a system's last stack: the cautionary key signature, with any cancellation naturals the change requires, and the cautionary time signature, for the changes taking effect at stack `k`, at fixed distances from the barline; it is empty where no change takes effect, at the end of the piece, after a final barline, which ends a movement, and when system-end cautionaries are suppressed ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)). The barline, and a cautionary clef before it, belong to the last measure in every position ([ADR-0055](0055-Horizontal-Spacing.md#the-bar-boundary)). The setting that suppresses system-end cautionaries is read in Stage 2 and has no page-dependent option, which is why the postamble may depend on it while the start form's courtesy reservations may not ([ADR-0058](0058-Variants-at-a-Break.md#settings)).
 
 ### Width Allocation: Applying the Adjustment Ratio
 
@@ -815,6 +815,8 @@ The optional `break-penalty-fn` parameter handles soft preferences that influenc
 ```
 
 These preferences shift costs without creating hard constraints. Combined preferences add their penalties before the result is squared. The algorithm may still choose penalized configurations if total demerits are lower.
+
+**Preferences at barlines.** Ooloi offers soft preferences as one switch, with a predefined penalty for each kind of barline a break can fall at, and for a key change and a time change taking effect at a barline, each a setting like any other: negative to draw a break to that barline, positive to keep one away from it. The penalty of a system `s..t−1` is that of the barline it ends at, `t`, and the penalties of what stands there add before squaring, so a key change at a double barline takes both. With the switch off every penalty is 0, and the casting off is the spacing's alone. The tolerance bounds them: no penalty admits a system the tolerance rejects, so a preference makes a break at its barline almost certain wherever the tolerance leaves a choice, and never certain. Their values are found on the workbench ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md#the-exploration)).
 
 **Interaction Between Mechanisms**:
 
@@ -1719,7 +1721,7 @@ Whether an alternative fitting rule is needed is decided by the validation, not 
 
 **Extension Point: break-penalty-fn**:
 
-The algorithm accepts an optional `break-penalty-fn` parameter with signature `(fn [stacks s t] -> ratio)`. It returns the penalty `p` for selecting segment `s..t-1` as a system, which enters the demerits as `+p²` or `−p²`. The default `(constantly 0N)` produces purely geometric optimization. The segment cost parameters (`knuth-plass-parameters`) are a further optional argument. This ADR does not specify any concrete penalty functions; editorial policy is a separate concern that can evolve independently of the core algorithm.
+The algorithm accepts an optional `break-penalty-fn` parameter with signature `(fn [stacks s t] -> ratio)`. It returns the penalty `p` for selecting segment `s..t-1` as a system, which enters the demerits as `+p²` or `−p²`. The default `(constantly 0N)` produces purely geometric optimization. The segment cost parameters (`knuth-plass-parameters`) are a further optional argument. Beyond the preferences at barlines ([Editorial Control Mechanisms](#editorial-control-mechanisms)), this ADR specifies no penalty function; editorial policy is a separate concern that can evolve independently of the core algorithm.
 
 **Feasibility Check**:
 

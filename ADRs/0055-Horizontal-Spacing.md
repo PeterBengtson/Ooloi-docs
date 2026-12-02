@@ -225,7 +225,7 @@ Material at a barline has up to three forms, as a discretionary break in TeX has
 - **Changes at a boundary belong to measures.** A clef change that takes effect at the start of a measure is drawn before the barline by the measure before it, which includes it on examining the next measure; at a system's end it is the cautionary clef, the same glyph. A key or time signature change is drawn after the barline by the measure it begins. It belongs to that measure, and takes a form for each position, all in the records of the barline before it ([ADR-0058](0058-Variants-at-a-Break.md#every-barline-is-a-discretionary-break)): mid-system, the rigid row after the barline in `mid[k]`; at a system's end, the cautionary key and time signatures of the postamble block in `end[k]`; at the next system's start, the new key in the preamble block, from the preamble table, and a new time signature in the row after it, in `start[k]`.
 - **At a system start there is no barline before the stack.** The preamble block and the row after it stand in its place, in `start[k]`, and the leading gap's system-start form runs from their right edge, which is a wall ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)).
 
-Whether house style omits a key change's cancellation naturals at a system start is [ADR-0058](0058-Variants-at-a-Break.md#open-items) V4.
+A key change's cancellation naturals stand with it mid-system and in the postamble, never at a system start. A final barline ends a movement: a change taking effect after it has no cautionary at a system's end, and a key change there cancels nothing ([ADR-0058](0058-Variants-at-a-Break.md#every-barline-is-a-discretionary-break)).
 
 ### Ideal Widths
 
@@ -551,9 +551,9 @@ Each is by default the font's own engraving value ([ADR-0047](0047-Font-Manageme
 | Barline | Mid-system | At a system's end | At a system's start |
 | --- | --- | --- | --- |
 | Start repeat | thick, thin, dots | thin | thick, thin, dots, in the row of `start[k]` |
-| Combined repeat | dots, thick, thick, dots | end repeat | start repeat, in the row of `start[k]` |
+| Combined repeat | dots, thin, thick, thin, dots, or dots, thick, thick, dots | end repeat | start repeat, in the row of `start[k]` |
 
-The form at a system's end is the closing barline of the measure before, part of its interior; what the mid-system form adds beyond it is fixed space in `mid[k]`; the form at a system's start stands in `start[k]`'s rigid row ([ADR-0058](0058-Variants-at-a-Break.md#material-goes-where-it-is-anchored)). Their widths come from the settings above: the lines, the white between a thin and a thick line, between two thick lines for the combined repeat, and a repeat's dots with the white between them and their line. The forms are LilyPond's: its start repeat `.|:` draws nothing of the repeat at a line's end and all of it at the next line's start, and its combined repeat `:..:` ends a line as an end repeat `:|.` and starts the next as a start repeat `.|:` (`startRepeatBarType` and `doubleRepeatBarType` in `ly/engraver-init.ly`; `define-bar-line` in `scm/bar-line.scm`).
+The form at a system's end is the closing barline of the measure before, part of its interior; what the mid-system form adds beyond it is fixed space in `mid[k]`; the form at a system's start stands in `start[k]`'s rigid row ([ADR-0058](0058-Variants-at-a-Break.md#material-goes-where-it-is-anchored)). A setting gives the combined repeat its form mid-system: dots, thin, thick, thin, dots by default, or dots, thick, thick, dots, LilyPond's `:..:`. It is read in Stage 2. Either form ends a system as an end repeat and starts the next as a start repeat. Their widths come from the settings above: the lines, the white between a thin and a thick line, between two thick lines for the combined repeat in its second form, and a repeat's dots with the white between them and their line. The forms at a break are LilyPond's: its start repeat `.|:` draws nothing of the repeat at a line's end and all of it at the next line's start, and its combined repeat `:..:` ends a line as an end repeat `:|.` and starts the next as a start repeat `.|:` (`startRepeatBarType` and `doubleRepeatBarType` in `ly/engraver-init.ly`; `define-bar-line` in `scm/bar-line.scm`).
 
 **Dots are placed by rule in Stage 5**, drawn with the font's repeat dot (`repeatDot`), as LilyPond places them (`make-colon-bar-line` and `make-dotted-bar-line` in `scm/bar-line.scm`):
 
@@ -827,7 +827,7 @@ Three questions remain:
 **Settled by [ADR-0058](0058-Variants-at-a-Break.md).** Every barline carries three records, for no break, a system's end and a system's start:
 
 - **Repeat barlines.** What a repeat barline adds mid-system beyond the form it takes at a system's end is fixed space in `mid[k]`; at a break the start repeat stands in the rigid row of `start[k]` ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)).
-- **Cancellation naturals** at a system start, which house style may omit, are [ADR-0058](0058-Variants-at-a-Break.md#open-items) V4.
+- **Cancellation naturals** never stand at a system start: a key change's naturals stand with it mid-system and in the postamble ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)).
 - **The space at a system start.** The preamble is a rigid block that ends at its last item, and the space after it is the leading gap's system-start form, a spring measured from the block's right edge, with the settings of the kind of item the row ends with ([ADR-0058](0058-Variants-at-a-Break.md#the-approach-to-the-music-is-a-spring)).
 - **The postamble** is a rigid block in `end[k]`, its distances those for its pairs of items ([ADR-0058](0058-Variants-at-a-Break.md#the-blocks-are-rigid)).
 
@@ -992,7 +992,7 @@ Within a measure, a clef, key or time change is ink before the column that follo
 3. **Constraints across barlines couple every stack they span** in Stage 2's second step.
 4. **Interpolation is approximate.** Linear interpolation approximates a logarithmic shape between entries, by about 0.10 stave spaces at the starting values. More entries reduce it.
 5. **Nothing is validated yet.** The values are unvalidated until the exploration. This ADR fixes forms, not appearance.
-6. **Every barline carries three records.** What only a barline inside a system has is part of `mid[k]`, and Stage 3 sums the mids of a system's inner barlines; whether cancellation naturals join the repeat barlines there waits on house style ([ADR-0058](0058-Variants-at-a-Break.md#open-items) V4).
+6. **Every barline carries three records.** What only a barline inside a system has is part of `mid[k]`, and Stage 3 sums the mids of a system's inner barlines ([ADR-0058](0058-Variants-at-a-Break.md#every-barline-is-a-discretionary-break)).
 7. **Drags follow the pipeline, not the pointer.** Every update is an edit, so a drag updates at the cadence of batched formatting and invalidation delivery, roughly six to ten times a second, which is sufficient ([H20](#h20-drags-as-edits)). The drag is one undo step, split only where another client's edit comes between its updates ([ADR-0015](0015-Undo-and-Redo.md#continuous-gestures-one-undo-step)).
 8. **Minimum forms are drawn short of comfort where the system is tight.** A system the breaker has compressed shows shortened ledger lines and tucked accidentals rather than asking for more room. That is the engraver's own trade, but the cost function does not see it; the inspection view marks it ([Inspection](#inspection)).
 
