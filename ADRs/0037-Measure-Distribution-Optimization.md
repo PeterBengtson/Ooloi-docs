@@ -363,7 +363,7 @@ The algorithm implements **capacity-constrained segmentation with spring-based w
 **What each record holds** ([ADR-0058](0058-Variants-at-a-Break.md#every-barline-is-a-discretionary-break)):
 
 - `interior[i]` — everything from stack `i`'s first column to its closing barline, which it owns in the form the barline takes at a system's end; the same in every layout
-- `mid[k]` — stack `k`'s leading gap in its mid-system form, with any key or time change before its first note, a key change with its cancellation naturals, and what only a barline inside a system has: the start part of a combined repeat `:||:` or of a start repeat at the boundary
+- `mid[k]` — stack `k`'s leading gap in its mid-system form, with any key or time change before its first note, a key change with its cancellation naturals, and what only a barline inside a system has: the start part of a combined repeat `:||:` or of a start repeat at the boundary, after any key or time change taking effect there
 - `end[k]` — the postamble block, for the changes taking effect at stack `k`
 - `start[k]` — the preamble block, the row after it, and stack `k`'s leading gap in its system-start form, measured from the block's right edge
 
