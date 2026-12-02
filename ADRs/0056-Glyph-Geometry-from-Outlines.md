@@ -84,8 +84,8 @@ A profile is a bound on the ink, not an estimate of it. In every band it lies at
 
 1. Each curve segment is subdivided by de Casteljau’s construction at t = ½. Midpoint subdivision keeps every coordinate rational, with a power of two in its denominator, so no rounding occurs.
 2. A Bézier segment lies within the convex hull of its control points. The extreme of a piece’s control points within a band therefore bounds the curve’s extreme there, from outside.
-3. Subdivision continues until each piece’s control points lie within the tolerance of its chord in the profile’s axis, or until the piece lies within one band.
-4. Straight segments are taken exactly.
+3. Subdivision continues until each piece’s control points lie within the tolerance of a single value in the profile’s axis, and within the tolerance along the band axis or within one band.
+4. Straight segments are subdivided like curves: a line’s hull is the line itself, so its pieces bound it as closely as the tolerance allows, and no value is rounded. A line along the band axis or across it is exact in every band.
 
 Bands lie on a fixed grid in stave spaces. Adjacent bands are merged into one step while every value in it lies within the tolerance of every other, and the step keeps the outer value, so merging never moves a profile inward and moves it outward by less than the tolerance. Comparing each band only with the step before it would let a step creep outward, band by band, along an edge that moves less than the tolerance from one band to the next.
 
