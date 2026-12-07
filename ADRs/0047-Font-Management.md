@@ -131,7 +131,7 @@ Computing a font's profiles takes from seconds to about three minutes, depending
 
 ### Bundled Fonts
 
-Ooloi ships with ten SMuFL-compliant notation fonts as JAR resources in `shared/resources/smufl-fonts/`, each with its companion SMuFL metadata JSON. Companion text fonts for lyrics, expression markings, and other text-alongside-music live in `shared/resources/music-text-fonts/`. The bundled fonts are read only from there, on the classpath of all three projects: the standalone backend lays pieces out with the fonts and their profiles, the frontend draws with them, and the packaged application holds each file once.
+Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shared/resources/smufl-fonts/`, each with its companion SMuFL metadata JSON. Companion text fonts for lyrics, expression markings, and other text-alongside-music live in `shared/resources/music-text-fonts/`. The bundled fonts are read only from there, on the classpath of all three projects: the standalone backend lays pieces out with the fonts and their profiles, the frontend draws with them, and the packaged application holds each file once.
 
 **Bundled notation fonts:**
 
@@ -143,6 +143,7 @@ Ooloi ships with ten SMuFL-compliant notation fonts as JAR resources in `shared/
 | Finale Legacy | Traditional engraved (Petrucci style) | MakeMusic | SIL OFL |
 | Leland (v0.80) | Traditional engraved (SCORE-inspired) | MuseScore | SIL OFL |
 | Sebastian (v1.35) | Traditional engraved (distinct character) | Florian Kretlow & Ben Byram-Wigfield | SIL OFL |
+| Eugene (v1.44) | Traditional engraved (French, c. 1900) | Mikko Patama | SIL OFL |
 | Petaluma (v1.065) | Handwritten (Real Book jazz) | Steinberg | SIL OFL |
 | Finale Jazz | Handwritten (bold jazz) | MakeMusic | SIL OFL |
 | Finale Broadway | Handwritten (theatre/copyist) | MakeMusic | SIL OFL |
