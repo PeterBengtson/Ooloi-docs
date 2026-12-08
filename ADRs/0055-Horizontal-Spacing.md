@@ -493,7 +493,7 @@ This is the shape every duration gap has: an ideal width measured between origin
 
 `D`, `m`, `m_min` and `q` are read in Stage 2, so they can move notes and system breaks. `k_D` is read only for the stretch weights, so it can move notes within a system but never a system break ([Spacing Settings](#spacing-settings)).
 
-**A wall.** For spacing, a barline guards every height: its least distances hold for ink above and below the stave as within it, though it is drawn the height of the stave, and between two staves only where it joins them. Otherwise an accidental, a ledger line or a notehead high above or far below the stave would not be held back at all, and under compression could stand over the barline or beyond it, seeming to belong to the other measure.
+**A wall.** For spacing, a barline guards every height: its least distances hold for ink above and below the stave as within it, though it is drawn the height of the stave, and between two staves only where it joins them; which staves a barline joins is decided from their instruments ([ADR-0059 §Barlines Joined and Broken](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#barlines-joined-and-broken)). Otherwise an accidental, a ledger line or a notehead high above or far below the stave would not be held back at all, and under compression could stand over the barline or beyond it, seeming to belong to the other measure.
 
 ![One accidental in a stack of staves](../img/hegazy-gourlay/stack.gif)
 
@@ -1097,6 +1097,7 @@ Within a measure, a clef, key or time change is ink before the column that follo
 - [ADR-0056: Glyph Geometry from Outlines](0056-Glyph-Geometry-from-Outlines.md)
 - [ADR-0057: Reference Model of the Spacing Pipeline](0057-Reference-Model-of-the-Spacing-Pipeline.md) (the model the figures come from; how principles are found)
 - [ADR-0058: Variants at a Break](0058-Variants-at-a-Break.md) (the barline records; the preamble table; rows of items)
+- [ADR-0059: Instruments: Names, Brackets, Braces, and Barlines](0059-Instruments-Names-Brackets-Braces-and-Barlines.md) (which staves a barline joins)
 - Gould, E. *Behind Bars: The Definitive Guide to Music Notation*, Faber Music (2011)
 - Ross, T. *The Art of Music Engraving and Processing*, Hansen Books (1970)
 - Hegazy, W.A. and Gourlay, J.S. "Optimal line breaking in music", Technical Report OSU-CISRC-8/87-TR33, The Ohio State University (1987)

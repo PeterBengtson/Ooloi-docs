@@ -13,9 +13,11 @@ Under implementation
   - [Metadata Loading](#metadata-loading)
     - [Per-Font Metadata](#per-font-metadata)
     - [Spec-Level Metadata](#spec-level-metadata)
+    - [Resolving a Glyph's Name](#resolving-a-glyphs-name)
     - [Required Anchor Data](#required-anchor-data)
     - [The Profile Cache](#the-profile-cache)
   - [Bundled Fonts](#bundled-fonts)
+    - [Bravura Supplies Every Missing Glyph](#bravura-supplies-every-missing-glyph)
   - [Local Font Discovery](#local-font-discovery)
   - [User-Supplied Fonts](#user-supplied-fonts)
   - [The Default Music Font and Glyph Deviations](#the-default-music-font-and-glyph-deviations)
@@ -81,7 +83,7 @@ The font registry consumes two distinct layers of SMuFL metadata: spec-level met
 
 Each SMuFL font ships with a companion `metadata.json` file conforming to the SMuFL specification. The registry parses this JSON when it loads the font, reads the glyphs' profiles ([The Profile Cache](#the-profile-cache)), and stores both alongside the font. The metadata includes:
 
-- **Glyph names → codepoints**: the mapping from canonical SMuFL names to Unicode Private Use Area codepoints.
+- **Glyph names → codepoints**: the mapping from canonical SMuFL names to Unicode Private Use Area codepoints, the font's own glyphs and alternates among them ([Resolving a Glyph's Name](#resolving-a-glyphs-name)).
 - **Glyph bounding boxes**: per-glyph extents in stave spaces, checked against the glyphs’ profiles when the profiles are computed ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#invariants-and-property-tests)).
 - **Glyph profiles**: computed from the outlines ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)), keyed by the font file’s content hash and the profile algorithm’s version, shipped with a bundled font and computed and cached for any other ([The Profile Cache](#the-profile-cache)). Layout reads glyph geometry from them.
 - **Anchor points**: stem attachments, optical centres, and other positioning data.
@@ -108,6 +110,19 @@ Independent of any specific font, the SMuFL specification defines three JSON fil
 **Glyph classification drives the glyph selection mechanism.** The classes from `classes.json` define which glyphs are valid visual alternatives for each notation element. The full glyph selection mechanism — the three-level cascade (house style → piece → local), two selection patterns (single glyph vs. set), the `:additional-glyphs` mechanism for historical variants, and the complete class inventory — is specified in [ADR-0048: SMuFL Glyph Selection Architecture](0048-SMuFL-Glyph-Selection-Architecture.md).
 
 **Font availability filtering.** Not every SMuFL font implements every glyph. When the user is presented with visual alternatives for a notation element, the choices offered from each registered font are the intersection of the element's SMuFL class membership and that font's glyph inventory (from its per-font metadata). A glyph a font lacks is simply not offered from that font; the same glyph from another registered font may be. No error, no placeholder — each font's capabilities are respected silently.
+
+#### Resolving a Glyph's Name
+
+Ooloi names every glyph by its SMuFL name, and a name resolves to a code point in the first of these that declares it:
+
+1. **`glyphnames.json`**: the specification's glyphs, at the code points the specification gives them ([Spec-Level Metadata](#spec-level-metadata)).
+2. **The font's `optionalGlyphs`**: the glyphs a font defines beyond the specification's, at code points of its own.
+3. **The font's `glyphsWithAlternates`**: the alternates of a glyph of the specification, each by its name and code point.
+4. **The font's `ligatures`**: glyphs that combine others, at code points of their own.
+
+The stylistic alternates SMuFL recommends are declared in either of the font's first two tables, as the font's designer chose. The brace's four sizes, `braceSmall`, `braceLarge`, `braceLarger` and `braceFlat`, are among Bravura's and Petaluma's optional glyphs, and among Eugene's and Leland's alternates of `brace`. The name is the key in whichever table declares it, so a glyph is found by its name wherever its font declares it, and a glyph no name reaches is not read, even where the font's file draws something at its code point.
+
+**A glyph is present** where its name resolves to a code point the font's file draws. A glyph of the specification is present only where the font's metadata also gives its bounding box (`glyphBBoxes`). A glyph the font declares itself, among its optional glyphs or alternates, needs none: where the metadata gives it no bounding box, its box is the bounds of its outline's points, on-curve and off, which hold every point of its ink ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)). Petaluma declares its brace sizes so.
 
 #### Required Anchor Data
 
@@ -150,6 +165,12 @@ Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shar
 | Finale Ash | Handwritten (legendary AshMusic) | MakeMusic | SIL OFL |
 
 Bravura is the canonical fallback: it is always available, always loads first, and is the default music font of a piece whose house style names no other.
+
+#### Bravura Supplies Every Missing Glyph
+
+A glyph the font drawing it lacks ([Resolving a Glyph's Name](#resolving-a-glyphs-name)) is drawn from Bravura: its outline, bounding box, anchors and profiles are Bravura's, in stave spaces as the font's own are. A font with no arrow quarter-tone accidentals draws Bravura's; a font with no brace sizes draws Bravura's braces ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md)).
+
+This governs drawing, not choosing. Where the user chooses among visual alternatives, a glyph a font lacks is still not offered from that font ([Font availability filtering](#spec-level-metadata)).
 
 Bundled fonts are the tested, known-good pairing with the rendering pipeline. A specific version of each font is validated against the layout engine before each Ooloi release, its metadata included: every bundled font carries the required anchor data ([Required Anchor Data](#required-anchor-data)). Upgrading a bundled font is an application release, not a user action — the TeX model applies here. Knuth does not let users swap in a different Computer Modern and expect the same line breaks; the font and the layout engine are a tested pair.
 
@@ -287,6 +308,7 @@ The benefit — making bundled SMuFL fonts available to other applications — d
 - [ADR-0038: Backend-Authoritative Rendering and Terminal Frontend Execution](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md) — rendering invariant: backend layout and frontend drawing must agree on which font supplies each glyph; a change of font invalidates Pictures and tiles through the ordinary route
 - [ADR-0056: Glyph Geometry from Outlines](0056-Glyph-Geometry-from-Outlines.md) — glyph profiles, computed from the outlines once per font file, shipped with the bundled fonts and cached for any other, keyed by the font file’s content hash and the algorithm’s version
 - [ADR-0039: Localisation Architecture](0039-Localisation-Architecture.md) — the platform directory, where the profiles of fonts that are not bundled are cached
+- [ADR-0059: Instruments: Names, Brackets, Braces, and Barlines](0059-Instruments-Names-Brackets-Braces-and-Barlines.md) — brackets and braces, whose brace sizes are found by name among a font's optional glyphs or alternates
 
 ### External References
 

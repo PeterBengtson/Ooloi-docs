@@ -74,6 +74,8 @@ Each glyph has four profiles, relative to the glyph’s origin as SMuFL places i
 
 A profile is a step function with rational breakpoints and rational values, in stave spaces. Counters, the holes inside a glyph, never affect a profile: a band’s outermost ink always lies on the outline.
 
+In Stage 5 the bottom and top profiles measure, among other things, how near a bracket's ends come to the clef, key and time signature of the staves they curl over: each end runs further out until its hook clears that ink by the bracket's clearance ([ADR-0059 §A Bracket Clears the Ink Beside It](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#a-bracket-clears-the-ink-beside-it)).
+
 ![Bravura’s sharp as a box, as a box with cut-outs, and as its outline’s profiles](../img/glyph-geometry/fig1-sharp-outline-box-cutouts-profiles.svg)
 
 *Figure 1. Bravura’s sharp as a box, as a box with cut-outs, and as its outline’s profiles. The box claims 0.96 sp² of empty space; with its cut-outs it still claims 0.56 sp², up to 0.57 sp beside the ink. The outline’s profiles stay within 0.005 sp of it.*
@@ -219,6 +221,7 @@ Reading outlines and freezing their profiles keeps what each alternative had to 
 - [ADR-0048: SMuFL Glyph Selection Architecture](0048-SMuFL-Glyph-Selection-Architecture.md) — decides which glyph is drawn, and so whose profiles are read
 - [ADR-0028: Hierarchical Rendering Pipeline](0028-Hierarchical-Rendering-Pipeline.md) — contours replace its four-directional extents; Stage 5 reads the vertical profiles
 - [ADR-0013: Slur Formatting](0013-Slur-Formatting.md) — Stage 5’s vertical placement against the top and bottom profiles
+- [ADR-0059: Instruments: Names, Brackets, Braces, and Barlines](0059-Instruments-Names-Brackets-Braces-and-Barlines.md) — a bracket's ends cleared from the clef, key and time signature on their bottom and top profiles
 - [ADR-0037: Measure Distribution Optimization](0037-Measure-Distribution-Optimization.md) — exact rational arithmetic and the layout as a function of the piece
 - [ADR-0038: Backend-Authoritative Rendering and Terminal Frontend Execution](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md) — layout on the backend, with no renderer needed for geometry
 - [ADR-0006: SMuFL](0006-SMuFL.md) — the font standard, its stave-space convention and its cut-out anchors
