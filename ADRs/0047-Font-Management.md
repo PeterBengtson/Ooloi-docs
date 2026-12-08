@@ -170,6 +170,8 @@ Bravura is the canonical fallback: it is always available, always loads first, a
 
 A glyph the font drawing it lacks ([Resolving a Glyph's Name](#resolving-a-glyphs-name)) is drawn from Bravura: its outline, bounding box, anchors and profiles are Bravura's, in stave spaces as the font's own are. A font with no arrow quarter-tone accidentals draws Bravura's; a font with no brace sizes draws Bravura's braces ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md)).
 
+The fallback is global. Every path that resolves a glyph resolves it the same way, through the registry: layout's metrics and profiles, the score's paintlists, and the UI controls that show a glyph ([UI Integration](#ui-integration)). A glyph the font lacks is Bravura's in all of them, so the score and the interface never disagree about it.
+
 This governs drawing, not choosing. Where the user chooses among visual alternatives, a glyph a font lacks is still not offered from that font ([Font availability filtering](#spec-level-metadata)).
 
 Bundled fonts are the tested, known-good pairing with the rendering pipeline. A specific version of each font is validated against the layout engine before each Ooloi release, its metadata included: every bundled font carries the required anchor data ([Required Anchor Data](#required-anchor-data)). Upgrading a bundled font is an application release, not a user action — the TeX model applies here. Knuth does not let users swap in a different Computer Modern and expect the same line breaks; the font and the layout engine are a tested pair.

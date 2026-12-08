@@ -20,7 +20,6 @@ A single bracket and a single brace are specified here in full, and the referenc
   - [Where It Is Used](#where-it-is-used)
   - [Where It Is Drawn](#where-it-is-drawn)
   - [Brace Forms in the Fonts](#brace-forms-in-the-fonts)
-  - [Other Programs](#other-programs)
 - [Decision](#decision)
   - [The Left Margin Stands Outside the System](#the-left-margin-stands-outside-the-system)
   - [Brackets](#brackets)
@@ -75,10 +74,6 @@ SMuFL defines `brace` and recommends four alternates of it: `braceSmall`, `brace
 | Finale Ash, Broadway, Engraver, Jazz, Legacy | none | all five |
 
 Petaluma declares its four alternates without bounding boxes in its metadata; they are present, their boxes taken from their outlines. The five Finale fonts have no `bracketTop` or `bracketBottom` either.
-
-### Other Programs
-
-MuseScore chooses the brace form by the number of staves it covers (one `braceSmall`, two `brace`, three `braceLarge`, four or more `braceLarger`, `braceFlat` never), stands it 0.35 stave spaces from the system's barline (`akkoladeBarDistance`), and its brackets 0.45 (`bracketDistance`), 0.45 thick (`bracketWidth`), running 0.25 past the outer staves, 0.5 with Leland. LilyPond draws its braces from a font of its own with a glyph for every height, its width 2 pt plus 18/575 of its height (`feta-braces.mf`), the nearest height taken, with a `padding` of 0.3 (`SystemStartBrace`), and its brackets 0.45 thick with a `padding` of 0.8 (`SystemStartBracket`). Neither measures a bracket's hooks against the ink beside them.
 
 ## Decision
 
@@ -178,7 +173,7 @@ The reference model's allocation cases hold these values for every font it compu
 
 ## Alternatives Considered
 
-- **The form by the number of staves**, as MuseScore chooses it. The span is what the eye judges: a grand staff whose staves stand far apart needs a longer, flatter brace than one whose staves stand close.
+- **The form by the number of staves.** The span is what the eye judges: a grand staff whose staves stand far apart needs a longer, flatter brace than one whose staves stand close.
 - **Width and aspect as settings of their own.** Two controls that both changed the brace's width, one through the form and one through its proportions, could not be read apart. The bands decide the form and a single maximum bounds the width.
 - **Bravura's brace as the unit of width.** A brace's width measured against one font's brace makes that font a constant in every other font's layout; the maximum width is in stave spaces, the same for every font.
 
@@ -225,5 +220,3 @@ The reference model's allocation cases hold these values for every font it compu
 ### External References
 
 - SMuFL, [Staff brackets and dividers](https://w3c.github.io/smufl/latest/tables/staff-brackets-and-dividers.html): `brace`, its four recommended alternates, `bracketTop` and `bracketBottom`, and the implementation notes on scaling a brace and drawing a bracket of variable height
-- MuseScore source: `bracket.cpp` (`setStaffSpan`), `tlayout.cpp` (`layoutBracket`), and the style values `akkoladeBarDistance`, `bracketDistance` and `bracketWidth`
-- LilyPond source: `mf/feta-braces.mf`, and `SystemStartBrace` and `SystemStartBracket` in `scm/define-grobs.scm`
