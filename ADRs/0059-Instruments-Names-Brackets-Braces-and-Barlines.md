@@ -193,7 +193,7 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 4. **A bracket's hooks keep their clearance** from the ink of the outer staves' clefs, key and time signatures, measured on their bottom and top profiles.
 5. **Every font has every form**, its own or Bravura's.
 
-The reference model's allocation cases hold these values for every font it computes, the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)).
+The reference model's allocation cases hold these values for every font it computes, the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths, and the same braces elongated algorithmically at two maximum widths ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)).
 
 ## Alternatives Considered
 
