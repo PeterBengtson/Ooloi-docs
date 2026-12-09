@@ -113,7 +113,7 @@ The form is chosen by the span the brace covers, its height in stave spaces, not
 
 ![Braces over one, two, three, four and six staves: braceSmall, brace, braceLarge, braceLarger and braceFlat](../img/braces_brackets/brace-forms.png)
 
-*The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y), the span it covers and the white between the staves. The large, larger and flat braces are narrowed across to the maximum width. From the workbench, in Bravura.*
+*The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y) or that it is elongated algorithmically, the span it covers and the white between the staves. The large and larger braces are narrowed across to the maximum width, and the flat brace is elongated algorithmically. From the workbench, in Bravura.*
 
 ### A Brace Is Never Wider Than Its Maximum
 
@@ -126,7 +126,7 @@ Either way the brace is exactly the maximum width. Its width and rightmost point
 
 ![Braces over one, two, three, four and six staves at a maximum width of 3.0](../img/braces_brackets/brace-forms-max-width-3.png)
 
-*The same braces at a Brace maximum width of 3.0: the small, standard, large and larger braces at their own proportions, the flat brace narrowed across to 0.95. From the workbench, in Bravura.*
+*The same braces at a Brace maximum width of 3.0: the small, standard, large and larger braces at their own proportions, the flat brace elongated algorithmically. From the workbench, in Bravura.*
 
 ### A Brace Elongated Algorithmically
 
@@ -138,7 +138,13 @@ Engraved braces stop growing wider after two or three staves; above that only th
 - **One smooth hump of stretch.** On each arm f′ = 1 + λg, where g rises by a smoothstep (3u² − 2u³) from 0 at one end of the arm to 1 at its peak and falls by a smoothstep to 0 at the other. f′ and its slope are continuous, so the outline gains no corner, and λ gives each arm half the height the brace lacks.
 - **The peak.** Of seventeen positions from 10% to 90% along the arm: those at which the stretch adds the fewest inflections to the arm's two edges, and of those the one whose sharpest bend is gentlest, measured against the sharpest the font draws on that edge of the arm.
 
+**Measured once per font, decided per span.** What the search reads that does not depend on the span, each form's zones and arms and its edges' slopes and second derivatives at 1,000 heights, is measured once per font file and stored beside the font's profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#brace-measurements-frozen-beside-the-profiles)). The peak depends on the height the brace lacks, so it is decided for each span, from the measurement alone: in floating point where every comparison the decision rests on holds by a margin far larger than the comparison's rounding error, and in exact arithmetic otherwise, so that every decision is the one exact arithmetic makes.
+
 The values are placeholders, found on the workbench.
+
+![Braces over three, four, five, six and ten staves, each elongated by stretching and algorithmically](../img/braces_brackets/brace-elongation.png)
+
+*The braces example at three, four, five, six and ten staves, 6.5 stave spaces apart, each brace twice: elongated by stretching, with its proportion across (x/y), then elongated algorithmically. From the workbench, in Bravura.*
 
 ### A Form a Font Lacks Is Bravura's
 

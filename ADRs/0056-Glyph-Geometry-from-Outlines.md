@@ -14,6 +14,7 @@ The decision is made: layout reads glyph geometry from the fonts’ outlines, th
   - [Four Profiles per Glyph](#four-profiles-per-glyph)
   - [A Profile Never Understates Ink](#a-profile-never-understates-ink)
   - [Frozen as Data](#frozen-as-data)
+  - [Brace Measurements, Frozen Beside the Profiles](#brace-measurements-frozen-beside-the-profiles)
   - [Geometry Not from Fonts](#geometry-not-from-fonts)
   - [Transformations](#transformations)
   - [SMuFL Cut-Outs](#smufl-cut-outs)
@@ -110,6 +111,17 @@ Profiles are computed once per font file, by one function that computes a font�
 - A different font file has a different hash and its own profiles. The piece font manifest records each font’s version and content hash, and refuses to render a piece with a font file it does not record ([ADR-0047](0047-Font-Management.md#piece-font-manifest-and-version-matching)), so a piece is always laid out with the profiles of the fonts it records.
 - An improvement to the extraction algorithm increments its version. That is a deliberate, announced layout change, never a side effect. Whether pieces record the version they were laid out with is G2.
 
+### Brace Measurements, Frozen Beside the Profiles
+
+A brace elongated algorithmically ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#a-brace-elongated-algorithmically)) lengthens its arms from a measurement of its form's outline. The measurement is glyph geometry like the profiles: computed once per font file, frozen, shipped with the bundled fonts and cached for any other, and read by layout, which never computes it.
+
+- **What is measured.** Each brace form a font draws itself, among `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat` ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brace-forms-in-the-fonts)), is measured on its outline at one em tall: the extent of its outline's points, from which the 1,000 heights it is measured at follow exactly, evenly over that extent; at each height where a horizontal cut meets the outline exactly twice, the slope and the second derivative of each of the two edges there; and each arm's first and last height, between the tips' fixed zones and the cusp's. One function computes a font's measurements, the forms it draws itself, and can be called for any font at any time.
+- **Held exactly.** The extent is held in font units, and each slope and second derivative is rounded to a multiple of 2⁻³²; each value is a numerator over two to the power of an exponent, as a profile's step is ([A Profile Never Understates Ink](#a-profile-never-understates-ink)), so that two computations compare for equality.
+- **A file of their own, with a version of their own.** A font's measurements are frozen with Nippy and compressed with zstd, keyed by the font file's content hash and by the version of the algorithm that measures them, which is not the profiles' version. The measurement reads the outline and never the profiles, so a change of either version computes only its own files: a new brace measurement measures five glyphs per font again and leaves every profile set as it is, and a new profile algorithm leaves every brace file as it is.
+- **Stored beside the profiles.** A bundled font's measurements are committed beside its font file and its profiles; any other font's are computed when it is registered, with its profiles, and cached beside them in the platform directory ([ADR-0047](0047-Font-Management.md#the-profile-cache)). A music font has one file; a text font has none.
+- **A form a font lacks is measured in Bravura's file.** Such a form is Bravura's ([ADR-0047](0047-Font-Management.md#bravura-supplies-every-missing-glyph)), and so is its measurement: it is read from Bravura's file and never stored in the font's. A font whose file holds no form, as each Finale font's, takes all five from Bravura.
+- **Measured once, decided per span.** Layout decides each arm's peak for the span a brace covers from the measurement alone ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#a-brace-elongated-algorithmically)); it reads no outline.
+
 ### Geometry Not from Fonts
 
 Stems, ledger lines, stave lines, beams and barlines are drawn from engraving values, which are piece settings ([ADR-0047](0047-Font-Management.md)). Their profiles are computed exactly from those shapes, rectangles and parallelograms, not read from a font.
@@ -157,13 +169,15 @@ Each invariant is a property test over every glyph of every bundled font, and ov
 1. **Never inside the ink.** Points sampled on every curve at rational parameters, evaluated exactly, lie within the glyph’s profiles in their bands.
 2. **Close to the ink.** In every band, a profile lies within the tolerance of the farthest sampled point in that band, the band widened by the tolerance at each edge: a piece that straddles a band’s edge may carry ink from just across it.
 3. **Determinism.** The same font file gives identical profiles, compared exactly, on every platform and in every run.
-4. **Keyed use.** No profile is ever read for a font whose content hash, or for an algorithm version, other than the one it was computed with.
+4. **Keyed use.** No profile or brace measurement is ever read for a font whose content hash, or for an algorithm version, other than the one it was computed with.
 5. **Within the box.** A glyph’s profiles lie within its SMuFL bounding box, widened by the tolerance; a glyph whose outline leaves its declared box is reported.
 6. **Cut-outs checked.** Ink inside a declared cut-out is reported when the profiles are computed, with the glyph and the cut-out named; nothing is changed.
 7. **Layout never computes.** No formatting stage reads an outline; a test that removes outline access after registration leaves every layout unchanged.
 8. **Exact transformations.** Scaling a profile by a rational factor equals computing it from the outline scaled by the same factor, within the tolerance scaled likewise; a mirrored glyph’s profiles are its original’s, exchanged.
 9. **Agreement with the reference model.** The reference model ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md#one-model-two-implementations)) exports, for every glyph of every bundled font, a SHA-256 digest of its four profiles as stored, in the order of the glyphs’ indices; and in full, for the glyphs it reads and for a few in each font that between them execute every charstring operator the font’s outlines use, the profiles themselves. Ooloi’s shipped profiles are equal to them, compared exactly: their digests are computed from the shipped files, so the test computes no profile, and a mismatch names the glyphs that differ.
 10. **The shipped sets are current.** The profiles shipped with each bundled font are those the function computes from its file at the algorithm’s current version. The tests compute again the glyphs Invariant 9 holds in full, compare them exactly with the shipped sets and check each set’s recorded content hash and version, on every platform the tests run on; computing every glyph of every bundled font again and comparing it with the shipped sets is a run of its own, made when the algorithm, the outline reader or a bundled font changes.
+11. **Brace measurements agree with the reference model.** The reference model exports, in full, the brace measurements of every form every bundled music font draws itself; Ooloi's shipped brace files are equal to them, compared exactly, and a mismatch names the font and the form that differ.
+12. **The shipped brace measurements are current.** Each bundled music font's shipped brace file holds what the function measures from its font file at the brace measurement's current version, with that content hash and version recorded. The tests measure every form again and compare it exactly with the shipped file, on every platform the tests run on.
 
 The figures above are generated from Bravura’s outlines by the same algorithm, so they double as worked examples of these properties.
 
