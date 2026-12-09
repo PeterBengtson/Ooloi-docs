@@ -9,7 +9,7 @@ What a score shows of its instruments at the start of each system, and how they 
 - **The instruments decide.** An instrument's full name, short name and staves are defined in the Instrument Library and copied into the piece with the instrument ([ADR-0045](0045-Instrument-Library.md)); each layout draws the instruments it lists ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)). Where brackets and braces go and where barlines break follow from those instruments, for instance between instrument groups.
 - **Brackets and braces stand in the left margin.** Left of the system's opening line, they follow the system's x and its place's inset, and move no spring.
 - **A bracket clears the ink beside it.** Its ends run further out where a hook would come too near its stave's clef, key or time signature, measured on the glyphs' bottom and top profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)).
-- **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, chosen by the height the brace covers and drawn proportionally, never wider than a maximum.
+- **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
 
 A single bracket and a single brace are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)); brackets and braces nest two deep. How nested brackets and braces stand beside each other, where names stand and which name each system shows, and the rule by which barlines are joined or broken are open items.
 
@@ -27,6 +27,7 @@ A single bracket and a single brace are specified here in full, and the referenc
   - [Braces](#braces)
   - [A Brace Takes Its Form from Its Span](#a-brace-takes-its-form-from-its-span)
   - [A Brace Is Never Wider Than Its Maximum](#a-brace-is-never-wider-than-its-maximum)
+  - [A Brace Elongated Algorithmically](#a-brace-elongated-algorithmically)
   - [A Form a Font Lacks Is Bravura's](#a-form-a-font-lacks-is-bravuras)
   - [Braces over Reduced Staves](#braces-over-reduced-staves)
   - [Nesting](#nesting)
@@ -116,11 +117,28 @@ The form is chosen by the span the brace covers, its height in stave spaces, not
 
 ### A Brace Is Never Wider Than Its Maximum
 
-A brace is scaled proportionally, as SMuFL has it, except that it is never wider than Brace maximum width: where proportional scaling would make its ink wider, it is narrowed across to that width. Its width and rightmost point are read from its left and right profiles.
+A brace is scaled proportionally, as SMuFL has it, except that it is never wider than Brace maximum width. Where proportional scaling would make its ink wider, the brace is drawn at the size at which its ink is exactly that wide, and the height it still lacks is added in one of two ways, chosen for each form:
+
+- **Elongated by stretching**: the whole brace is stretched upwards evenly, its tips and cusp with it. This is the brace narrowed across to the maximum width.
+- **Elongated algorithmically**: the arms alone are lengthened; the tips and the cusp keep the shape the font gives them ([A Brace Elongated Algorithmically](#a-brace-elongated-algorithmically)).
+
+Either way the brace is exactly the maximum width. Its width and rightmost point are read from its left and right profiles.
 
 ![Braces over one, two, three, four and six staves at a maximum width of 3.0](../img/braces_brackets/brace-forms-max-width-3.png)
 
 *The same braces at a Brace maximum width of 3.0: the small, standard, large and larger braces at their own proportions, the flat brace narrowed across to 0.95. From the workbench, in Bravura.*
+
+### A Brace Elongated Algorithmically
+
+Engraved braces stop growing wider after two or three staves; above that only their arms grow, the tips and the cusp keeping their size. A brace elongated algorithmically does the same with its font's own outline, taken at the size where it reaches the maximum width.
+
+- **Nothing moves sideways.** Every point of the outline keeps its x; each moves only upwards, by a function f of its height, so the brace stays exactly the maximum width.
+- **The tips and the cusp are fixed.** Measured on the outline at one em tall: each tip's zone runs from the brace's end inwards, and the cusp's zone from the cusp outwards, through every height at which either edge of the stroke bends more sharply than 1 per stave space, passing over gentler stretches shorter than 5% of the glyph's height; each tip's zone covers at least 6% of the height, the cusp's at least 4% on either side. A run of sharp bending shorter than 0.5% of the height is a join between the outline's segments, not a curl. In the fixed zones f′ = 1.
+- **Each arm on its own.** Between a tip's zone and the cusp's lies an arm. The two arms are measured and lengthened separately, since a font's arms are not exact mirror images; a bend within an arm is the arm's own shape, and stays in it.
+- **One smooth hump of stretch.** On each arm f′ = 1 + λg, where g rises by a smoothstep (3u² − 2u³) from 0 at one end of the arm to 1 at its peak and falls by a smoothstep to 0 at the other. f′ and its slope are continuous, so the outline gains no corner, and λ gives each arm half the height the brace lacks.
+- **The peak.** Of seventeen positions from 10% to 90% along the arm: those at which the stretch adds the fewest inflections to the arm's two edges, and of those the one whose sharpest bend is gentlest, measured against the sharpest the font draws on that edge of the arm.
+
+The values are placeholders, found on the workbench.
 
 ### A Form a Font Lacks Is Bravura's
 
@@ -161,6 +179,8 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 | Large brace | 10.5 | the span the large brace covers above the standard brace's |
 | Larger brace | 21 | the span the larger brace covers above the large brace's; the flat brace above it |
 | Brace maximum width | 1.5 | the greatest width of a brace's ink |
+| Flat brace (elongation) | elongate algorithmically | how a flat brace wider than the maximum gains height: by stretching, or algorithmically |
+| Small, Standard, Large and Larger brace (elongation) | elongate by stretching | the same for each of the other four forms |
 | Brace gap | 0.35 | the white between the brace's ink and the opening line |
 
 The bands are deltas on each other, so what a reader needs is their running sum: on the workbench each band shows beside its name where it starts and where it ends.
@@ -169,7 +189,7 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 
 1. **No spring moves.** Removing every bracket and brace leaves every column, ratio and break of Stages 1 to 4 unchanged.
 2. **The form is a function of the span.** Two braces of one span under the same settings have the same form, in any system and any layout; a span at a band's end takes the next form.
-3. **A brace is never wider than its maximum**, and a brace narrower than it is drawn proportionally.
+3. **A brace is never wider than its maximum**, and a brace narrower than it is drawn proportionally. A brace elongated algorithmically is exactly the maximum width, its tips and cusp exactly as at the size where it reaches it, and its outline gains no corner.
 4. **A bracket's hooks keep their clearance** from the ink of the outer staves' clefs, key and time signatures, measured on their bottom and top profiles.
 5. **Every font has every form**, its own or Bravura's.
 
@@ -180,6 +200,10 @@ The reference model's allocation cases hold these values for every font it compu
 - **The form by the number of staves.** The span is what the eye judges: a grand staff whose staves stand far apart needs a longer, flatter brace than one whose staves stand close.
 - **Width and aspect as settings of their own.** Two controls that both changed the brace's width, one through the form and one through its proportions, could not be read apart. The bands decide the form and a single maximum bounds the width.
 - **Bravura's brace as the unit of width.** A brace's width measured against one font's brace makes that font a constant in every other font's layout; the maximum width is in stave spaces, the same for every font.
+- **A straight piece inserted in each arm.** At its most upright point an arm still leans, by up to about eight degrees in the bundled fonts, so the joins show as kinks. Only some flat braces have truly vertical stretches.
+- **A stretch weighted everywhere by how upright the arm is.** Where an arm passes near vertical more than once the stretch has several humps, and the edges gain waves.
+- **The peak at the arm's most upright point, or always at its middle.** The first bends an arm sharply where the stretch falls away beside a tip; the second, in some flat braces, bends it more sharply than the font does. No single placement suits every form, so it is found for each arm.
+- **The flat brace exempt from the maximum.** At its own proportions Bravura's flat brace is 3.16 to 5.52 stave spaces wide over six to ten staves; the flat braces of Hofmeister's engraving of Mahler's Second Symphony are 2.2 wide at 57 tall.
 
 ## Consequences
 
@@ -192,6 +216,7 @@ The reference model's allocation cases hold these values for every font it compu
 ### Negative
 
 - A font that lacks a form draws Bravura's in its place, a brace whose style may differ from the font's own.
+- A form whose arm thickens and thins gradually along its whole length loses that taper when elongated algorithmically, its heavy middle growing long; such a form is elongated by stretching, as every form but the flat brace is by default.
 - The joins of barlines are an input to Stage 2, so a change to how an instrument's staves are grouped changes widths, not only drawing.
 
 ## Open Items
