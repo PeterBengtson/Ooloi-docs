@@ -179,7 +179,8 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 | Large brace | 10.5 | the span the large brace covers above the standard brace's |
 | Larger brace | 21 | the span the larger brace covers above the large brace's; the flat brace above it |
 | Brace maximum width | 1.5 | the greatest width of a brace's ink |
-| Small, Standard, Large, Larger and Flat brace elongation | algorithmically | how a brace of each form wider than the maximum gains height: by stretching, or algorithmically |
+| Small, Standard, Large and Larger brace elongation | by stretching | how a brace of each form wider than the maximum gains height: by stretching, or algorithmically |
+| Flat brace elongation | algorithmically | the same for the flat brace |
 | Brace gap | 0.35 | the white between the brace's ink and the opening line |
 
 The bands are deltas on each other, so what a reader needs is their running sum: on the workbench each band shows beside its name where it starts and where it ends.
@@ -215,7 +216,7 @@ The reference model's allocation cases hold these values for every font it compu
 ### Negative
 
 - A font that lacks a form draws Bravura's in its place, a brace whose style may differ from the font's own.
-- A form whose arm thickens and thins gradually along its whole length loses that taper when elongated algorithmically, its heavy middle growing long; elongating such a form by stretching keeps it.
+- A form whose arm thickens and thins gradually along its whole length loses that taper when elongated algorithmically, its heavy middle growing long; elongating such a form by stretching keeps it, and by default every form but the flat brace is elongated by stretching.
 - The joins of barlines are an input to Stage 2, so a change to how an instrument's staves are grouped changes widths, not only drawing.
 
 ## Open Items
