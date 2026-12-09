@@ -112,11 +112,15 @@ The form is chosen by the span the brace covers, its height in stave spaces, not
 
 ![Braces over one, two, three, four and six staves: braceSmall, brace, braceLarge, braceLarger and braceFlat](../img/braces_brackets/brace-forms.png)
 
-*The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y), the span it covers and the white between the staves. The flat brace is narrowed across to the maximum width. From the workbench, in Bravura.*
+*The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y), the span it covers and the white between the staves. The large, larger and flat braces are narrowed across to the maximum width. From the workbench, in Bravura.*
 
 ### A Brace Is Never Wider Than Its Maximum
 
-A brace is scaled proportionally, as SMuFL has it, except that it is never wider than Brace maximum width: where proportional scaling would make its ink wider, it is narrowed across to that width, and only a tall brace reaches it. Its width and rightmost point are read from its left and right profiles.
+A brace is scaled proportionally, as SMuFL has it, except that it is never wider than Brace maximum width: where proportional scaling would make its ink wider, it is narrowed across to that width. Its width and rightmost point are read from its left and right profiles.
+
+![Braces over one, two, three, four and six staves at a maximum width of 3.0](../img/braces_brackets/brace-forms-max-width-3.png)
+
+*The same braces at a Brace maximum width of 3.0: the small, standard, large and larger braces at their own proportions, the flat brace narrowed across to 0.95. From the workbench, in Bravura.*
 
 ### A Form a Font Lacks Is Bravura's
 
@@ -156,7 +160,7 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 | Standard brace | 10.5 | the span the standard brace covers above the small brace's |
 | Large brace | 10.5 | the span the large brace covers above the standard brace's |
 | Larger brace | 21 | the span the larger brace covers above the large brace's; the flat brace above it |
-| Brace maximum width | 3.0 | the greatest width of a brace's ink |
+| Brace maximum width | 1.5 | the greatest width of a brace's ink |
 | Brace gap | 0.35 | the white between the brace's ink and the opening line |
 
 The bands are deltas on each other, so what a reader needs is their running sum: on the workbench each band shows beside its name where it starts and where it ends.
@@ -201,6 +205,7 @@ The reference model's allocation cases hold these values for every font it compu
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |
 | B6: The left margin's width | Whether the names, brackets and braces set a system's inset, or the inset is the page's and they must fit within it | Design, with [ADR-0037](0037-Measure-Distribution-Optimization.md) |
 | B7: Braces over staves of different sizes | The scale of a brace whose staves are not all of one size | Design, on the workbench |
+| B8: A brace editor | A brace editor in Ooloi, an alternative to the fonts' forms for those who want full control of a brace's shape; it might also design brackets | Design |
 
 ## References
 
