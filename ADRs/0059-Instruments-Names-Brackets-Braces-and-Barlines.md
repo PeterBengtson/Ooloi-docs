@@ -179,7 +179,7 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 | Large brace | 10.5 | the span the large brace covers above the standard brace's |
 | Larger brace | 21 | the span the larger brace covers above the large brace's; the flat brace above it |
 | Brace maximum width | 1.5 | the greatest width of a brace's ink |
-| Small, Standard, Large, Larger and Flat brace (elongation) | elongate algorithmically | how a brace of each form wider than the maximum gains height: by stretching, or algorithmically |
+| Small, Standard, Large, Larger and Flat brace elongation | algorithmically | how a brace of each form wider than the maximum gains height: by stretching, or algorithmically |
 | Brace gap | 0.35 | the white between the brace's ink and the opening line |
 
 The bands are deltas on each other, so what a reader needs is their running sum: on the workbench each band shows beside its name where it starts and where it ends.
