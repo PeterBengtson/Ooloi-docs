@@ -2020,18 +2020,38 @@ pass, four consecutive selections produce one report; with it, four. Reading the
 test has the same effect for the same reason, and is the wrong fix — it makes the test the thing
 keeping production alive.
 
-**Drag-and-drop needs a Robot, and a Robot has one blind spot.** Synthetic `Event/fireEvent` cannot
-initiate a drag: `startDragAndDrop` is triggered by toolkit-level input, so a D&D test needs
-`javafx.scene.robot.Robot` driving a real Stage with the production renderer mounted. The shared
-`util.robot` namespace supplies the gestures — move, press, release, drag between two `Point2D`s, a
-copy-drag holding the platform copy modifier (Option on macOS, Ctrl elsewhere), and click — each
-executed on the JAT with brief pauses between steps so events are processed. The blind spot: **Robot
-suppresses MOUSE_CLICKED after a successful drop**, so the post-D&D synthetic-click bug described in
-Section 4.8 cannot be reproduced with it. That class of bug needs a handler-level test with a
-`MouseEvent` constructed with `stillSincePress` false. A Robot test proves the gesture works; it cannot
-prove the gesture leaves selection alone afterwards.
-
 **Cross-platform scene graph traversal.** When an integration test navigates a live scene graph (for example, walking VBox → MenuBar → Menu → MenuItem to find and fire a menu item), all of that traversal must happen inside `run-on-fx-thread-sync!`. This is not a convenience — it is a correctness requirement. On Windows, scene graph reads from the test thread return stale or nil data and produce NPE. The fix is always to move the traversal onto the JAT, never to add nil-guards in production code. When matching menu items by text, use `(tr/tr :translation-key)` rather than a hardcoded English string: `start-app!` sets the locale to the machine locale, so hardcoded strings break on non-English machines.
+
+#### Robot Gestures Are Real Input, for the Whole Machine
+
+**Drag-and-drop needs a Robot.** Synthetic `Event/fireEvent` cannot initiate a drag: `startDragAndDrop`
+is triggered by toolkit-level input, so a D&D test needs `javafx.scene.robot.Robot` driving a real Stage
+with the production renderer mounted. The shared `util.robot` namespace supplies the gestures: a click, a
+double-click, a drag between two `Point2D`s, a copy-drag holding the platform copy modifier (Option on
+macOS, Ctrl elsewhere), a key pressed with the platform shortcut modifier, and a modifier key pressed or
+released on its own. Their Robot calls run on the JAT with brief pauses between steps, since nothing in
+the JVM reports when the window system has delivered a mouse event.
+
+**A modifier key is waited for.** A mouse press that Robot injects carries the modifier state the window
+system holds when the press is posted. If a modifier's release is still on its way, the press carries the
+modifier: a drag meant to be plain becomes a ⌘-drag, and nothing is dropped. Unlike a mouse event, a
+modifier has an arrival any test can observe, its key event reaching the focused window's scene.
+`robot-modifier!` presses or releases the key and returns once that event has arrived; it throws when no
+window has focus, or when the event does not arrive in time. The copy-drag holds its modifier through it,
+and so does a test that holds one across several gestures: a multi-selection presses it before the second
+click and releases it before the drag. A key pressed with the shortcut modifier, `robot-shortcut-key!`,
+relies on the pauses instead.
+
+**A failed gesture leaves nothing held.** Robot presses for the whole machine, not for the test's window:
+a key left down is held in every application, and through every later test. When a gesture in `util.robot`
+fails, it therefore releases the mouse button and both modifiers before the failure reaches the test. The
+single steps the gestures are built from, `robot-move!`, `robot-press!` and `robot-release!`, have no such
+guard of their own, and a JVM that dies in mid-gesture releases nothing.
+
+**Robot has one blind spot: it suppresses MOUSE_CLICKED after a successful drop**, so the post-D&D
+synthetic-click bug described in Section 4.8 cannot be reproduced with it. That class of bug needs a
+handler-level test with a `MouseEvent` constructed with `stillSincePress` false. A Robot test proves the
+gesture works; it cannot prove the gesture leaves selection alone afterwards.
 
 ### 12.4 Invariants as Tests
 
