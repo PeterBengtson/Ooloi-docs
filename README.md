@@ -11,6 +11,7 @@ See **[WELCOME.md](WELCOME.md)** for a personal welcome from founder Peter Bengt
 - **[dev-setup/](dev-setup/)**: Complete development environment setup for macOS, Windows, and Linux
 - **[READMEs/](READMEs/)**: Project introductions and overview documents
 - **[LICENSE.md](LICENSE.md)**: Mozilla Public License v2.0
+- **[ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)**: The people who have helped Ooloi along
 
 Ooloi will be open-sourced after demonstrating professional notation rendering and bidirectional MusicXML support.
 
