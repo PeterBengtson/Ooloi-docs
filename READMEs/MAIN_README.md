@@ -94,6 +94,8 @@ Plugins for Ooloi can be closed-source and proprietary. Developers are free to c
 
 Ooloi's core is sole-authored and not open to contribution. Plugins, translations, documentation, testing and platform work are welcome once contribution opens after release; see [WELCOME](../WELCOME.md). Contributions are licensed under the Mozilla Public License 2.0, Incompatible With Secondary Licenses.
 
+Those who have already helped Ooloi along are named in the [Acknowledgements](../ACKNOWLEDGEMENTS.md).
+
 ## Languages
 
 The user interface source language is UK English, which is the default and the canonical wording. Every other locale is a translation, including American English.
