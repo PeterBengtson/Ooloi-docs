@@ -168,6 +168,7 @@ Assigning an instrument from the library to a piece uses the library record dire
 | `:amateur-range` | map or nil | `nil` | Non-professional range: `{:low <pitch> :high <pitch>}`. Notes outside this range but within `:range` are coloured yellow. `nil` means no amateur range distinction. |
 | `:comment` | string or nil | `nil` | Explanatory note shown in the Instrument Library window to help the user choose between variants (e.g. `"Old notation"`). Never used in scores — score labels come from `:name` and `:short-name` only. |
 | `:staves` | vector | `[]` | `Staff` defrecords; see **Staff Fields** below |
+| `:brackets` | vector | `[]` | The brackets and braces the instrument stands in that its family does not say, from the staves outwards: `[{:kind :brace}]` for a piano, `[{:group :violins :kind :brace}]` for the first violins, `[{:kind :brace :staves [0 1]}]` for an organ's manuals without its pedal ([ADR-0059 §Brackets and Braces as Data](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brackets-and-braces-as-data)) |
 | `:next-id` | integer | `1` | Internal counter for voice ID generation |
 | `:key-signature-overrides` | ChangeSet | empty | Overrides of piece-level key signatures. Hierarchically resolved by timewalk: stave overrides instrument overrides piece. |
 
@@ -183,8 +184,8 @@ Every instrument must declare its staves. Each stave is a `Staff` defrecord:
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `:id` | keyword | UUID-based | Unique identifier for this stave |
-| `:name` | string | `""` | Full display name for the stave, e.g. `"Mano destra"`. Empty for most single-stave instruments. |
-| `:short-name` | string | `""` | Abbreviated name, e.g. `"M.d."` |
+| `:name` | string | `""` | Full display name for the stave, where it has a label of its own, e.g. `"Manual"` on the upper of an organ's two manual staves. Empty otherwise: on single-stave instruments, on both staves of a piano, and on a stave that shares the label of the one above it ([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)). |
+| `:short-name` | string | `""` | Abbreviated name, e.g. `"Man."` |
 | `:clefs` | map | `{:sounding {:default-clef :treble} :written {:default-clef :treble}}` | Consolidated clef specification; see below |
 | `:num-lines` | integer | `5` | Number of stave lines |
 | `:measures` | vector | `[]` | Measure contents (empty in library instruments) |
@@ -312,11 +313,9 @@ seeds a plain unison rather than restoring them. Undo is the route back.
   :name "Pianoforte" :short-name "Pf."
   :family :keyboard
   :staves [(create-staff
-             :name "Mano destra" :short-name "M.d."
              :clefs {:sounding {:default-clef :treble}
                      :written  {:default-clef :treble}})
            (create-staff
-             :name "Mano sinistra" :short-name "M.s."
              :clefs {:sounding {:default-clef :bass}
                      :written  {:default-clef :bass}})])
 
@@ -724,8 +723,10 @@ All mutations are expressed as transformations of the instrument vector and subm
 
 #### Stave Editing
 
-Stave operations follow the same patterns as instrument operations, applied within an instrument's
-`:staves` vector via `update-instrument-field`:
+Stave operations follow the same patterns as instrument operations, applied to the instrument via
+`update-instrument-field`. Each goes through the instrument's own operation, `add-staff`,
+`remove-staff` or `reorder-staff`, so that the instrument's brackets and braces stay on the staves
+they cover ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brackets-and-braces-as-data)):
 
 - **Delete**: removes selected staves. Last-stave protection prevents deleting an instrument's sole
   stave (confirmation dialog for multi-stave delete).
@@ -927,17 +928,19 @@ variant uses bass clef for both and transposes only a major second.
  :language :en :family :keyboard
  :transposition nil
  :range {:low "A0" :high "C8"}
- :staves [{:name "Right hand" :short-name "R.H."
-           :clefs {:sounding {:default-clef :treble}
+ :staves [{:clefs {:sounding {:default-clef :treble}
                    :written  {:default-clef :treble}}}
-          {:name "Left hand" :short-name "L.H."
-           :clefs {:sounding {:default-clef :bass}
+          {:clefs {:sounding {:default-clef :bass}
                    :written  {:default-clef :bass}}}]}
 ```
 
 Multi-stave instruments declare one stave map per stave in the `:staves` vector. Each stave
-carries its own `:name`, `:short-name`, and `:clefs`. The instrument-level `:range` covers
-the entire instrument; individual staves do not carry separate ranges.
+carries its own `:clefs`, and a `:name` and `:short-name` only where it has a label of its own:
+an organ's first stave is "Manual", its second has no name, and its third is "Pedal", while a
+piano's staves have none and the instrument's name is the label for both
+([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)). The
+instrument-level `:range` covers the entire instrument; individual staves do not carry
+separate ranges.
 
 ---
 
@@ -1198,6 +1201,7 @@ the protocol is correct regardless of timing, which is what matters.
 - [ADR-0043: Frontend Settings](0043-Frontend-Settings.md) — `def-app-setting` for language filter; undo/redo integration
 - [ADR-0053: The Piece Window and Piece Preferences](0053-Piece-Window-and-Piece-Preferences.md) — the Piece window reuses this library's selection and drag-and-drop primitives; instruments drag from here into musicians
 - [ADR-0054: Automatic Semantic Naming and Numbering of Musicians and Instruments](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md) — instrument kinds are counted by the exact names defined here, transposition included, so a Horn in F and a Horn in E♭ are never numbered together; a number set on a library entry never enters a piece
+- [ADR-0059: Instruments: Names, Brackets, Braces, and Barlines](0059-Instruments-Names-Brackets-Braces-and-Barlines.md) — how the names of an instrument and of its staves are placed in a score
 
 ### Guides
 

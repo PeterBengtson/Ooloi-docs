@@ -135,11 +135,13 @@ catch the other's mistake, which is why both halves are stated here together.
 | every node **except Piece** | `:settings` | — |
 | Piece | `:time-signatures` `:key-signatures` `:tempos` | `:id` `:title` `:musicians` `:layouts` `:settings` |
 | Musician | `:instrument-changes` | `:id` `:name` `:short-name` `:number` `:instruments` |
-| Instrument | `:key-signature-overrides` `:next-id` | `:id` `:name` `:short-name` `:number` `:language` `:family` `:transposition` `:range` `:amateur-range` `:comment` `:staves` |
+| Instrument | `:key-signature-overrides` `:next-id` | `:id` `:name` `:short-name` `:number` `:language` `:family` `:transposition` `:range` `:amateur-range` `:comment` `:staves` `:brackets` |
 | Staff | `:measures` `:key-signature-overrides` `:clef-changes` | `:id` `:name` `:short-name` `:clefs` `:num-lines` |
-| Layout | `:page-views` `:stack-formatters` | `:id` `:name` `:musician-uuids` |
+| Layout | `:page-views` `:stack-formatters` | `:id` `:name` `:musician-uuids` `:sections` `:brackets` |
 
 A Layout's `:musician-uuids` is the ordered vector of musician references that determines which musicians the layout renders, and so whether it is a score or a part ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)). It is structural: changing which musicians a layout lists, or their order, changes the makeup shown in the Piece Window, so the projection keeps it and a write to it fires the event (§3b).
+
+An Instrument's `:brackets` and a Layout's `:sections` and `:brackets`, what stands in a score's left margin ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brackets-and-braces-as-data)), are structural as every definitional field is: they say how the piece's instruments are organised, the projection keeps them, and a write to one fires the event.
 
 #### Naming, and the virtual session fields
 
@@ -160,6 +162,7 @@ Because the test keys on the *slot* and not merely the entity, it is precise whe
 | … instrument | Musician | `:instruments` | no | **yes** |
 | … stave | Instrument | `:staves` | no | **yes** |
 | add / remove / move a musician in a layout | Layout | `:musician-uuids` | no | **yes** |
+| `set-brackets` / `set-sections` | Instrument / Layout | `:brackets` / `:sections` | no | **yes** |
 | `set-name` / `set-title` | Musician / Instrument / Staff / Layout / Piece | `:name` / `:title` | no | **yes** |
 | `individuate` (re-id a structural entity in place) | Musician / Instrument / Staff / Layout | `:id` | no | **yes** |
 | `add-measure` | Staff | `:measures` | yes | no |

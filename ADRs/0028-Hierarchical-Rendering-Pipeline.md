@@ -261,7 +261,7 @@ The MeasureStackFormatter provides vertical coordination across all staves at ea
 #### Layout Model Integration
 
 ```clojure
-(defrecord Layout [id page-views stack-formatters name musician-uuids])
+(defrecord Layout [id page-views stack-formatters name musician-uuids sections brackets])
 
 ;; stack-formatters is a vector of MeasureStackFormatter records
 ;; indexed by measure position: [formatter-measure-1, formatter-measure-2, ...]

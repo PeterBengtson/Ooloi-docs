@@ -747,6 +747,11 @@ correct grammatical form per locale based on the `:n` parameter (see the existin
 | Same set + order, exactly one instrument differs only in `:staves`, stave-ids and positions match, fields differ | `:il.undo.edit-staves` | `{:n N :instrument "Flute"}` |
 | Defensive fallback — mixed-kind change, or `old = new` | `:il.undo.changed` | `{}` |
 
+An instrument's `:brackets` name its staves by position and follow them when they are added,
+removed or moved ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brackets-and-braces-as-data)),
+so a change of `:staves` that brings one of `:brackets` with it counts as differing only in
+`:staves`. A change of `:brackets` alone is an edit of the instrument.
+
 The edit branches are deliberately coarse — `:il.undo.edit-instruments` covers any
 non-name top-level field change (`:transposition`, `:range`, `:comment`,
 `:amateur-range`) without distinguishing which one, and `:il.undo.edit-staves` likewise
