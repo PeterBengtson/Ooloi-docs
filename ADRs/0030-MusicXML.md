@@ -30,10 +30,12 @@ Accepted
 MusicXML import is the mechanism by which Ooloi reaches feature-completeness. Rather than building all notation elements first and then adding import/export, import drives which notation elements get implemented and when.
 
 This makes MusicXML import unique among plugins:
-- **First canonical plugin**: Implemented before full on-screen rendering exists
+- **First canonical plugin**: Implemented once the plugin architecture exists, and before full on-screen rendering exists
 - **Core development driver**: Defines implementation order (atoms → simple extent → complex extent)
 - **Implementation driver**: By the time of open source release, this plugin will have driven implementation of all core notation elements
 - **Quality gate**: Round-trip validation of complex works validates architectural soundness before public release
+
+**Its place in the sequence**: The plugin architecture ([ADR-0003](0003-Plugins.md)) is created once it is known how the rendering pipeline ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md)) is implemented, since a plugin interface is easier to get right when there is something to turn into a plugin. MusicXML follows it as the first plugin.
 
 **Rationale for Early Implementation**:
 
@@ -82,9 +84,9 @@ This provides a falsifiable milestone that prevents scope drift and "perpetual b
 **Architectural Dependencies**:
 - Windowing System (UI foundation) - Required for visual feedback
 - Skija Integration (GPU rendering) - Required for rendering imported scores
-- Plugin System Implementation - Required framework for MusicXML as plugin
+- Plugin System Implementation - Required framework for MusicXML as plugin; created once the rendering pipeline's implementation is known
 - MusicXML Import/Export - First canonical plugin demonstrating system
-- Rendering Pipeline - Validated using real MusicXML test scores
+- Rendering Pipeline - Implemented before the plugin system, and validated using real MusicXML test scores
 
 **Library Integration Strategy**: Leverage existing MusicXML cleaning/repair libraries where beneficial. Do not reinvent validated parsing/repair patterns.
 
