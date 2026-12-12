@@ -11,9 +11,10 @@ What a score shows of its instruments at the start of each system, and how they 
 - **A label is centred on the staves it covers.** Where a named stave stands above unnamed ones, its name covers them too.
 - **Brackets and braces stand in the left margin.** Left of the system's opening line, they follow the system's x and its place's inset, and move no spring.
 - **A bracket clears the ink beside it.** Its ends run further out where a hook would come too near its stave's clef, key or time signature, measured on the glyphs' bottom and top profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)).
-- **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
+- **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, the flat brace from a font of the user's choosing, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
+- **Four kinds of mark.** Beside the bracket and the brace, a bar, a bracket without hooks, and a sub-bracket, a thin line with square hooks.
 
-Brackets and braces are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, and those of one level stand in a straight column. The value of that distance, which name each system shows and where names stand across the margin, and what the two parts of a repeat follow where a system break splits it are open items.
+Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. The value of that distance, which name each system shows and where names stand across the margin, and what the two parts of a repeat follow where a system break splits it are open items.
 
 ## Table of Contents
 
@@ -28,6 +29,7 @@ Brackets and braces are specified here in full, and the reference model computes
   - [Instrument Groups](#instrument-groups)
   - [Brackets](#brackets)
   - [A Bracket Clears the Ink Beside It](#a-bracket-clears-the-ink-beside-it)
+  - [Bars and Sub-brackets](#bars-and-sub-brackets)
   - [Braces](#braces)
   - [A Brace Takes Its Form from Its Span](#a-brace-takes-its-form-from-its-span)
   - [A Brace Is Never Wider Than Its Maximum](#a-brace-is-never-wider-than-its-maximum)
@@ -103,7 +105,7 @@ In the visual hierarchy, what stands in a score or part is decided on the layout
 
 | Object | Left margin | Barlines |
 | --- | --- | --- |
-| Layout | Which families are sections in it, if any, and whether each has a bracket or a brace; the brackets and braces the user has added, removed or changed | Which types run through every stave; what the user has joined, broken or hidden |
+| Layout | Which families are sections in it, if any, and what each stands under; whether a section of one stave does; the brackets and braces the user has added, removed or changed | Which types run through every stave; what the user has joined, broken or hidden |
 | System view | Its brackets, braces and instrument names, in its paintlist ([ADR-0038](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md#hierarchical-paintlist-structure)), with the user's adjustments to them | The line that opens the system, and each barline's stretches between staves |
 | Measure view | Nothing | Its closing barline's stretch across its own stave |
 | Page and stave views | Nothing | Nothing |
@@ -115,7 +117,8 @@ Which brackets and braces stand is decided once for the layout, so a change to o
 In orchestral music the woodwinds, the brass and the strings have a bracket each, or in some scores a long brace. Pianos, harps and marimbas have none, and the percussion varies from score to score. In a chamber piece for flute, oboe and violin no section has a bracket, though one may stand around all three. What decides is how the score is organised, not how many play: an orchestral score has a woodwind section at the top, a brass section under it, a string section at the bottom or near it, and anything in between.
 
 - **An instrument's family says what section it stands in** (`:family`). A section is the neighbouring instruments of one family.
-- **The layout says which families are sections, and whether each has a bracket or a brace.** Any family can be one, the percussion among them, and the strings can have a long brace where the woodwinds and the brass have brackets. Each section of two or more instruments stands under its bracket or brace, and barlines break between sections. A family the layout does not name has neither.
+- **The layout says which families are sections, and what each stands under**: a bracket, a brace, a bar or a sub-bracket. Any family can be one, the percussion among them, and the strings can have a long brace or a bar where the woodwinds and the brass have brackets. Each section of two or more instruments stands under its kind, and barlines break between sections. A family the layout does not name has none.
+- **A section of one stave stands under its kind where the layout says so.** A section of one instrument with one stave, a lone horn among the brass, has nothing to join, and by default no bracket; where the layout's Bracket sections of one stave is on, it stands under its section's kind as a larger section does, as some publishers' scores show it. A section of one instrument of several staves is left as it is, its own brace or bracket saying what it needs.
 - **A layout is organised in sections where it names any.** By default it names none, and barlines run through from one family to the next. One that is put in sections starts with brackets on the woodwinds, the brass and the strings, for the user to change. Layouts of one piece can differ in this.
 - **An instrument can name a group within its section**, as the first and second violins do within the strings. In a layout in sections, two or more neighbours that name the same group stand under a bracket or brace of their own. The library gives an instrument the groups it starts with, and in a piece, where the instrument is its own copy, they can be changed.
 - **The user has the last word.** Any bracket or brace can be added, removed or changed, and the layout holds the change, as it holds the overrides of barlines. So a bracket is put around all the instruments of a chamber piece, the strings' bracket is made to begin below a solo violin that stands above them, and the trumpets and the trombones of a big band are given one each.
@@ -128,20 +131,32 @@ A bracket encloses a group of instruments in a score, such as all the woodwinds,
 
 A bracket is drawn as SMuFL draws a bracket of variable height: a line, with `bracketTop` and `bracketBottom` at its ends, each with its origin at the line's left edge (`allocation.bracket`).
 
-- **Its line** is Bracket thickness wide, by default the font's `bracketThickness`, its right edge Bracket gap left of the opening line.
+- **Its line** is Bracket thickness wide, by default the font's `bracketThickness`, its right edge Bracket distance from the opening line left of it.
 - **It covers** the staves from the top line of its upper stave to the bottom line of its lower stave, or its one line where that stave has one, and runs at least Bracket extension past each.
 
 ### A Bracket Clears the Ink Beside It
 
-Each end runs further out where its hook would come nearer than Bracket clearance to the ink of its stave's first items: the clef, key and time signature of the outer staves, over which the hooks curl. The ink is measured on the glyphs' bottom and top profiles ([ADR-0056 §Four Profiles per Glyph](0056-Glyph-Geometry-from-Outlines.md#four-profiles-per-glyph)): `bracketBottom`'s highest ink against the lowest ink of the bottom stave's items, `bracketTop`'s lowest against the highest of the top stave's, wherever across x the two come within the clearance of each other. A glyph whose bands straddle the frame's counts in every band it meets, so that no profile understates the ink.
+Each end runs further out where its hook would come nearer than Minimum distance from bracket hooks to the music to the ink of its stave's first items: the clef, key and time signature of the outer staves, over which the hooks curl. The ink is measured on the glyphs' bottom and top profiles ([ADR-0056 §Four Profiles per Glyph](0056-Glyph-Geometry-from-Outlines.md#four-profiles-per-glyph)): `bracketBottom`'s highest ink against the lowest ink of the bottom stave's items, `bracketTop`'s lowest against the highest of the top stave's, wherever across x the two come within the clearance of each other. A glyph whose bands straddle the frame's counts in every band it meets, so that no profile understates the ink.
 
 ![A bracket over a five-line and a one-line stave at the starts of two systems, its hooks clear of the clef and the time signatures](../img/braces_brackets/bracket-system-starts.png)
 
 *The Rite of Spring, the timpani and the gran cassa from 186, the starts of the first two systems on the part page: the bracket over a five-line and a one-line stave, its hooks clear of the bass clef and the time signatures, left of the page's margin. From the workbench, in Bravura.*
 
+### Bars and Sub-brackets
+
+Two more kinds of mark stand where a bracket or a brace can: in an instrument's entries, as a section's kind, and in the user's changes. The reference model draws them as `allocation.bar` and `allocation.sub_bracket`.
+
+- **A bar** is a bracket without hooks: a line Bracket thickness wide, Bracket distance from the opening line left of it, its ends level with the outer lines of the staves it covers. A string quartet can stand under one.
+- **A sub-bracket** is a thin line with a square hook at each end, standing where the older scores have a brace: outside the main bracket or the bar, over the first and second violins, or over each pair of a choir's or a wind section's players. Its line and its hooks are Sub-bracket thickness wide, by default the font's `subBracketThickness`. Each hook runs right from the line's left edge Sub-bracket hook length long, its outer edge level with the outer line, and the hooks' tips stand Sub-bracket distance from the opening line left of it, where nothing stands inside it. A sub-sub-bracket, for divisi, is a sub-bracket one level further out; nesting gives it.
+
+Neither runs past the staves, and neither clears the music beside it as a bracket's hooks do, since nothing of either curls over a stave. In nesting, a sub-bracket's ink is its line and its hooks, so the hooks' tips keep the minimum distance from whatever stands inside it, measured on the ink like every other mark's ([Nesting](#nesting)). Over a one-line stave alone a sub-bracket has no height, and is its hooks alone; a bar there has no ink.
+
 ### Braces
 
-A brace covers the staves from the top line of its upper stave to the bottom line of its lower, its origin on the bottom line and its ink's rightmost point Brace gap left of the opening line (`allocation.brace`). It is scaled by its span over the four stave spaces of a stave's height, a brace being one em, a stave's height, tall.
+A brace covers the staves from the top line of its upper stave to the bottom line of its lower, its origin on the bottom line and its ink's rightmost point Brace distance from the opening line left of it (`allocation.brace`). It is scaled by its span over the four stave spaces of a stave's height, a brace being one em, a stave's height, tall.
+
+- **Brace extension** takes every brace's ends past its outer lines, or short of them where it is negative, alike at both ends, from −1 to 1 stave space, 0 by default. The form is still chosen by the span, from line to line; the brace is drawn to the height its ends give it.
+- **Small brace scale** makes the small brace, the brace over one stave, that many times as wide as its proportions give, so that it can be heavier than the font draws it; 1 by default. With **Small brace scale includes height** on, its height is scaled too, about its staves' middle, so that it runs past each outer line by half what it gains, as a larger glyph would. Brace extension adds to its ends after the scaling. The maximum width still bounds it.
 
 ![A piano's two staves under one brace at the start of Ondine](../img/braces_brackets/brace-ondine.png)
 
@@ -157,7 +172,7 @@ The form is chosen by the span the brace covers, its height in stave spaces, not
 
 ### A Brace Is Never Wider Than Its Maximum
 
-A brace is scaled proportionally, as SMuFL has it, except that it is never wider than Brace maximum width. Where proportional scaling would make its ink wider, the brace is drawn at the size at which its ink is exactly that wide, and the height it still lacks is added in one of two ways, chosen for each form:
+A brace is scaled proportionally, as SMuFL has it, except that it is never wider than Brace maximum width, 1.5 stave spaces by default; the flat brace has a maximum of its own, Flat brace maximum width, 2 by default, since the flat brace of the font it comes from wants more width than the others ([A Form a Font Lacks Is Bravura's](#a-form-a-font-lacks-is-bravuras)). Where proportional scaling would make its ink wider, the brace is drawn at the size at which its ink is exactly that wide, and the height it still lacks is added in one of two ways, chosen for each form:
 
 - **Elongated by stretching**: the whole brace is stretched upwards evenly, its tips and cusp with it. This is the brace narrowed across to the maximum width.
 - **Elongated algorithmically**: the arms alone are lengthened; the tips and the cusp keep the shape the font gives them ([A Brace Elongated Algorithmically](#a-brace-elongated-algorithmically)).
@@ -190,6 +205,8 @@ The values are placeholders, found on the workbench.
 
 Every font has every form. A form the font lacks is drawn from Bravura, which has all five, at the same rules, and so are a bracket's ends where the font lacks `bracketTop` and `bracketBottom`, as every glyph a font lacks is ([ADR-0047 §Bravura Supplies Every Missing Glyph](0047-Font-Management.md#bravura-supplies-every-missing-glyph)). A font that has the form but declares no bounding box for it has it, its box taken from its outline.
 
+**The flat brace comes from a font of its own.** Every flat brace is drawn from the Flat brace font, whatever the piece's music font, at the same rules: that font's outline, its measurement and its elongation, and its maximum width, Flat brace maximum width. The setting offers only the fonts that have a flat brace of their own: Bravura, Finale Maestro, Leland and Petaluma among those Ooloi bundles. Its default, Finale Maestro, was chosen on the workbench. Where the Flat brace font is the music font, the piece's own flat brace is drawn.
+
 ### Braces over Reduced Staves
 
 A brace over reduced staves is computed in those staves' own stave spaces, and its gap, its bands and its maximum width are scaled with them, as every profile on a reduced stave is scaled by its factor ([ADR-0056 §Transformations](0056-Glyph-Geometry-from-Outlines.md#transformations)): a harmonium's brace above a piano at a smaller size is the piano's brace at that size. A brace over staves of different sizes is an open item ([B7](#open-items)).
@@ -208,9 +225,12 @@ Brackets and braces nest to any depth. A bracket over the strings can hold a bra
 
 **Each stands outside every earlier one it overlaps.** Those that do not overlap each other, as the choir's four braces, stand in line.
 
-**Each is moved in from the left until its ink is a minimum distance from what stands inside it**, across and up and down alike. The distance is a setting, and the ink is measured height by height on the left and right profiles of both as they are drawn ([ADR-0056 §Four Profiles per Glyph](0056-Glyph-Geometry-from-Outlines.md#four-profiles-per-glyph)). So a bracket outside a brace keeps clear of the brace's cusp, which points towards it, and nothing in the margin collides, whatever the font and however deep the nesting. The user can then drag any of them, as an adjustment to what is drawn ([What Each Object Says](#what-each-object-says)).
+**Each is moved in from the left until its ink is a minimum distance from what stands inside it**, across and up and down alike. The distance is a setting, Nested minimum distance, and the ink is measured height by height on the left and right profiles of both as they are drawn ([ADR-0056 §Four Profiles per Glyph](0056-Glyph-Geometry-from-Outlines.md#four-profiles-per-glyph)). So a bracket outside a brace keeps clear of the brace's cusp, which points towards it, and nothing in the margin collides, whatever the font and however deep the nesting. The user can then drag any of them, as an adjustment to what is drawn ([What Each Object Says](#what-each-object-says)).
 
-**Those of one level stand in a straight column.** A bracket or brace that overlaps none inside it is at the first level, and any other is one level further out than the outermost it overlaps. The first level stands at its own gap from the opening line, Bracket gap or Brace gap. At each further level the brackets are moved alike, and so are the braces, the one that needs most room deciding for all of them: each on its own would stand as near as its ink allows, and with braces of different widths beside each other that leaves a level slightly out of line, which reads as a mistake.
+**Each as near as its ink allows, or those of one level in a straight column**, as the setting Nested brackets and braces says. A mark that overlaps none inside it is at the first level, and any other is one level further out than the outermost it overlaps. The first level stands at its own distance from the opening line, the bracket's, the bar's, the sub-bracket's or the brace's. At each further level:
+
+- **As near as ink allows**, the default: each moves in until its own ink stops it, so that a level of marks of different widths need not line up.
+- **In straight columns**: those of one level and one kind are moved alike, the one that needs most room deciding for all of them, so that a level stands in line however its marks differ.
 
 **A bracket's ends stand where they would if it stood alone** at the opening line, clear of the clef, key and time signature of the staves it ends on, however far out it stands. So brackets that end on the same stave end at the same height.
 
@@ -218,12 +238,13 @@ Brackets and braces nest to any depth. A bracket over the strings can hold a bra
 
 ### Brackets and Braces as Data
 
-What stands in the left margin is stated in three fields, and each holds only what nothing else says. A field called `:brackets` holds braces as well.
+What stands in the left margin is stated in four fields, and each holds only what nothing else says. A field called `:brackets` holds braces, bars and sub-brackets as well.
 
 | Field | What it says | Its form |
 | --- | --- | --- |
 | The instrument's `:brackets` | what stands over its own staves, or is shared with its neighbours | a list, from the staves outwards |
-| The layout's `:sections` | which families are sections, and whether each has a bracket or a brace | a map from family to kind |
+| The layout's `:sections` | which families are sections, and what each stands under | a map from family to kind |
+| The layout's `:bracket-one-stave-sections?` | whether a section of one instrument of one stave stands under its kind | a boolean, false by default |
 | The layout's `:brackets` | what the user has changed | a map from the staves covered, a set, to a list, from the staves outwards |
 
 One principle decides between a list and a set: **an order is written down only where nothing else knows it.** Which of two brackets stands nearer the staves is known nowhere else, so brackets are always in a list. Which of two staves stands higher is known by the layout, so the user's changes name their staves as a set.
@@ -255,7 +276,7 @@ One principle decides between a list and a set: **an order is written down only 
  {:kind :brace}]
 ```
 
-- **Every entry has a `:kind`**, `:bracket` or `:brace`.
+- **Every entry has a `:kind`**, `:bracket`, `:brace`, `:bar` or `:sub-bracket`. The rule that finds what stands treats every kind alike; what a kind looks like is decided where it is drawn.
 - **With `:group`**, an entry covers the instrument and its neighbours that name the same group, and is drawn only in a layout organised in sections.
 - **With `:staves`**, it covers those of the instrument's staves, the first and the last by position, counted from 0. The library's staves have no ids to be named by, so they are named by their places, and a place changes when staves do. An edit that adds, removes or moves a stave therefore adjusts the positions with it, so that the entry keeps to its staves.
 - **With neither**, it covers all the instrument's own staves, however many there are: a piano given a third stave keeps its brace over all of them.
@@ -268,6 +289,8 @@ One principle decides between a list and a set: **an order is written down only 
            :percussion :bracket
            :strings    :brace}
 ```
+
+**The layout's `:bracket-one-stave-sections?`** is true where a section of one instrument of one stave stands under its section's kind too, and false by default ([Instrument Groups](#instrument-groups)).
 
 **The layout's `:brackets`** holds what the user has changed.
 
@@ -383,23 +406,33 @@ Which name each system shows, and where names stand across the margin, are open 
 
 ### Settings
 
-Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-0053 §Spacing Settings Show What They Can Move](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)). Distances are in stave spaces. The defaults other than the font's and the maximum width are placeholders, to be checked against engraved scores.
+Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-0053 §Spacing Settings Show What They Can Move](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)), except Bracket sections of one stave, which decides what stands and is read with the layout. Distances are in stave spaces. Two defaults come from the font; the defaults marked as placeholders are to be checked against engraved scores. They stand in this order, under these names, wherever they are shown.
 
 | Setting | Default | What it is |
 | --- | --- | --- |
-| Bracket thickness | the font's `bracketThickness` (Bravura 0.5) | the bracket's line, across |
-| Bracket extension | 0.25 | how far the line runs past the outer staves, at least |
-| Bracket gap | 0.45 | the white between the line and the opening line |
-| Bracket clearance | 0.25 | the least white between each hook and the ink of its stave's first items |
-| Small brace | 9.25 | the span the small brace covers, from none |
-| Standard brace | 10.5 | the span the standard brace covers above the small brace's |
-| Large brace | 10.5 | the span the large brace covers above the standard brace's |
-| Larger brace | 21 | the span the larger brace covers above the large brace's; the flat brace above it |
-| Brace maximum width | 1.5 | the greatest width of a brace's ink |
-| Small, Standard, Large and Larger brace elongation | by stretching | how a brace of each form wider than the maximum gains height: by stretching, or algorithmically |
+| Bracket thickness | the font's `bracketThickness` (Bravura 0.5) | the bracket's line, across; the bar's too |
+| Bracket extension | 0.25, a placeholder | how far the line runs past the outer staves, at least |
+| Bracket distance from the opening line | 0.45, a placeholder | the white between the line and the opening line; the bar's too |
+| Minimum distance from bracket hooks to the music | 0.25, a placeholder | the least white between each hook and the ink of its stave's first items |
+| Sub-bracket thickness | the font's `subBracketThickness` (Bravura 0.16) | the sub-bracket's line and hooks, across |
+| Sub-bracket hook length | 1 | how far each hook runs from the line's outer edge to its tip |
+| Sub-bracket distance from the opening line | 0.45, a placeholder | the white between the hooks' tips and the opening line, where nothing stands inside |
+| Brace maximum width | 1.5 | the greatest width of a brace's ink, the flat brace's excepted |
+| Brace distance from the opening line | 0.35, a placeholder | the white between the brace's ink and the opening line |
+| Brace extension | 0 | how far every brace's ends run past its outer lines, or short of them, from −1 to 1 |
+| Nested minimum distance | 0.4, a placeholder | the least white between a mark and what stands inside it |
+| Small brace scale | 1 | how many times as wide as its proportions give the small brace is drawn |
+| Small brace scale includes height | off | whether the small brace's height is scaled too |
+| Small brace | 9.25, a placeholder | the span the small brace covers, from none |
+| Small brace elongation | by stretching | how a small brace wider than the maximum gains height: by stretching, or algorithmically |
+| Standard brace, and its elongation | 10.5, a placeholder; by stretching | the span the standard brace covers above the small brace's |
+| Large brace, and its elongation | 10.5, a placeholder; by stretching | the span the large brace covers above the standard brace's |
+| Larger brace, and its elongation | 21, a placeholder; by stretching | the span the larger brace covers above the large brace's; the flat brace above it |
 | Flat brace elongation | algorithmically | the same for the flat brace |
-| Brace gap | 0.35 | the white between the brace's ink and the opening line |
-| Minimum distance | 0.4 | the least white between a bracket or brace and what stands inside it |
+| Flat brace font | Finale Maestro | the font every flat brace is drawn from, one of those with a flat brace of their own |
+| Flat brace maximum width | 2 | the greatest width of the flat brace's ink |
+| Nested brackets and braces | as near as ink allows | each mark as near as its ink allows, or those of one level and kind in a straight column |
+| Bracket sections of one stave | off | whether a section of one instrument of one stave stands under its kind |
 
 The bands are deltas on each other, so what a reader needs is their running sum: on the workbench each band shows beside its name where it starts and where it ends.
 
@@ -407,7 +440,7 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 
 1. **No spring moves.** Removing every bracket and brace leaves every column, ratio and break of Stages 1 to 4 unchanged.
 2. **The form is a function of the span.** Two braces of one span under the same settings have the same form, in any system and any layout; a span at a band's end takes the next form.
-3. **A brace is never wider than its maximum**, and a brace narrower than it is drawn proportionally. A brace elongated algorithmically is exactly the maximum width, its tips and cusp exactly as at the size where it reaches it, and its outline gains no corner.
+3. **A brace is never wider than its maximum**, the flat brace than its own, and a brace narrower than it is drawn proportionally. A brace elongated algorithmically is exactly the maximum width, its tips and cusp exactly as at the size where it reaches it, and its outline gains no corner.
 4. **A bracket's hooks keep their clearance** from the ink of the outer staves' clefs, key and time signatures, measured on their bottom and top profiles.
 5. **Every font has every form**, its own or Bravura's.
 6. **An override decides.** Between the two staves it names, a barline joins or breaks as the override says, whatever the instruments and its type say. With the override removed, it does what they say.
@@ -417,15 +450,18 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 10. **What the user has changed decides its own staves.** With the entry removed, what the instruments and the layout's sections say stands there again.
 11. **A user's bracket keeps to its staves.** Moving its staves, or any others, changes no entry, and it covers all of its staves that the layout still has.
 12. **Nested brackets and braces never collide.** As Ooloi places them, at no height is the ink of one nearer than the minimum distance to the ink of the one inside it, in any font and at any depth.
-13. **A level is straight.** The brackets of one level are moved alike, and so are its braces, one of them standing exactly the minimum distance from what is inside it, or all of them at their own gap from the opening line.
+13. **A mark stands where its placement says.** In straight columns, the marks of one level and one kind are moved alike, one of them standing exactly the minimum distance from what is inside it, or all of them at their own distance from the opening line; as near as ink allows, each stands exactly the minimum distance from what is inside it, or at its own distance from the opening line.
 14. **Brackets that end on the same stave end at the same height**, at whatever level they stand.
+15. **A bar's and a sub-bracket's ends lie on their outer lines**, at whatever level they stand, and a sub-bracket's hooks keep their length as it moves.
+16. **The rule treats every kind alike.** Renaming the kinds, in the instruments, the sections and the user's changes alike, renames what stands and changes nothing else.
+17. **Bracket sections of one stave adds and changes nothing else.** On, it adds its kind over each section of one instrument of one stave; off, what stands is what stands without it.
 
-The reference model's allocation cases hold the bracket's and the brace's values for every font it computes, the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths, the same braces elongated algorithmically at two maximum widths, and brackets and braces nested up to four deep over one to ten staves, the larger innermost and outermost ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)).
+The reference model's allocation cases hold the bracket's and the brace's values for every font it computes: the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths; the same braces elongated algorithmically at two maximum widths; the flat brace from another font and at its own maximum; the small brace scaled, with its height and without; every brace extended past its staves and short of them; and brackets, braces, bars and sub-brackets nested up to four deep over one to ten staves, in straight columns and as near as the ink allows, the larger innermost and outermost. Its rule cases hold generated layouts of every kind of mark, the workbench's arrangements as published scores show them, and both again with sections of one stave bracketed ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)).
 
 ## Alternatives Considered
 
 - **The form by the number of staves.** The span is what the eye judges: a grand staff whose staves stand far apart needs a longer, flatter brace than one whose staves stand close.
-- **Width and aspect as settings of their own.** Two controls that both changed the brace's width, one through the form and one through its proportions, could not be read apart. The bands decide the form and a single maximum bounds the width.
+- **Width and aspect as settings of their own.** Two controls that both changed the brace's width, one through the form and one through its proportions, could not be read apart. The bands decide the form and a single maximum bounds the width. The small brace alone has a scale of its own, Small brace scale: a maximum can only narrow a brace, and the brace over one stave is the one that needs to be made heavier than its font draws it.
 - **Bravura's brace as the unit of width.** A brace's width measured against one font's brace makes that font a constant in every other font's layout; the maximum width is in stave spaces, the same for every font.
 - **A straight piece inserted in each arm.** At its most upright point an arm still leans, by up to about eight degrees in the bundled fonts, so the joins show as kinks. Only some flat braces have truly vertical stretches.
 - **A stretch weighted everywhere by how upright the arm is.** Where an arm passes near vertical more than once the stretch has several humps, and the edges gain waves.
