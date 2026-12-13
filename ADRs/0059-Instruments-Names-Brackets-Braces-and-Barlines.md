@@ -156,7 +156,7 @@ Neither runs past the staves, and neither clears the music beside it as a bracke
 A brace covers the staves from the top line of its upper stave to the bottom line of its lower, its origin on the bottom line and its ink's rightmost point Brace distance from the opening line left of it (`allocation.brace`). It is scaled by its span over the four stave spaces of a stave's height, a brace being one em, a stave's height, tall.
 
 - **Brace extension** takes every brace's ends past its outer lines, or short of them where it is negative, alike at both ends, from −1 to 1 stave space, 0 by default. The form is still chosen by the span, from line to line; the brace is drawn to the height its ends give it.
-- **Small brace scale** makes the small brace, the brace over one stave, that many times as wide as its proportions give, so that it can be heavier than the font draws it; 1 by default. With **Small brace scale includes height** on, its height is scaled too, about its staves' middle, so that it runs past each outer line by half what it gains, as a larger glyph would. Brace extension adds to its ends after the scaling. The maximum width still bounds it.
+- **Small brace scale** makes the small brace, the brace over one stave, that many times as wide as its proportions give, so that it can be heavier than the font draws it; 1.5 by default, since the font's own is too slight over one stave. With **Small brace scale includes height** on, as it is by default, its height is scaled too, about its staves' middle, so that it runs past each outer line by half what it gains, as a larger glyph would. Brace extension adds to its ends after the scaling. The maximum width still bounds it.
 
 ![A piano's two staves under one brace at the start of Ondine](../img/braces_brackets/brace-ondine.png)
 
@@ -410,19 +410,21 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 
 | Setting | Default | What it is |
 | --- | --- | --- |
+| Bracket distance from the opening line | 0.45, a placeholder | the white between the line and the opening line; the bar's too |
 | Bracket thickness | the font's `bracketThickness` (Bravura 0.5) | the bracket's line, across; the bar's too |
 | Bracket extension | 0.25, a placeholder | how far the line runs past the outer staves, at least |
-| Bracket distance from the opening line | 0.45, a placeholder | the white between the line and the opening line; the bar's too |
 | Minimum distance from bracket hooks to the music | 0.25, a placeholder | the least white between each hook and the ink of its stave's first items |
+| Sub-bracket distance from the opening line | 0.45, a placeholder | the white between the hooks' tips and the opening line, where nothing stands inside |
 | Sub-bracket thickness | the font's `subBracketThickness` (Bravura 0.16) | the sub-bracket's line and hooks, across |
 | Sub-bracket hook length | 1 | how far each hook runs from the line's outer edge to its tip |
-| Sub-bracket distance from the opening line | 0.45, a placeholder | the white between the hooks' tips and the opening line, where nothing stands inside |
-| Brace maximum width | 1.5 | the greatest width of a brace's ink, the flat brace's excepted |
 | Brace distance from the opening line | 0.35, a placeholder | the white between the brace's ink and the opening line |
+| Brace maximum width | 1.5 | the greatest width of a brace's ink, the flat brace's excepted |
 | Brace extension | 0 | how far every brace's ends run past its outer lines, or short of them, from −1 to 1 |
 | Nested minimum distance | 0.4, a placeholder | the least white between a mark and what stands inside it |
-| Small brace scale | 1 | how many times as wide as its proportions give the small brace is drawn |
-| Small brace scale includes height | off | whether the small brace's height is scaled too |
+| Nested brackets and braces | as near as ink allows | each mark as near as its ink allows, or those of one level and kind in a straight column |
+| Bracket sections of one stave | off | whether a section of one instrument of one stave stands under its kind |
+| Small brace scale | 1.5 | how many times as wide as its proportions give the small brace is drawn |
+| Small brace scale includes height | on | whether the small brace's height is scaled too |
 | Small brace | 9.25, a placeholder | the span the small brace covers, from none |
 | Small brace elongation | by stretching | how a small brace wider than the maximum gains height: by stretching, or algorithmically |
 | Standard brace, and its elongation | 10.5, a placeholder; by stretching | the span the standard brace covers above the small brace's |
@@ -431,8 +433,6 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 | Flat brace elongation | algorithmically | the same for the flat brace |
 | Flat brace font | Finale Maestro | the font every flat brace is drawn from, one of those with a flat brace of their own |
 | Flat brace maximum width | 2 | the greatest width of the flat brace's ink |
-| Nested brackets and braces | as near as ink allows | each mark as near as its ink allows, or those of one level and kind in a straight column |
-| Bracket sections of one stave | off | whether a section of one instrument of one stave stands under its kind |
 
 The bands are deltas on each other, so what a reader needs is their running sum: on the workbench each band shows beside its name where it starts and where it ends.
 
