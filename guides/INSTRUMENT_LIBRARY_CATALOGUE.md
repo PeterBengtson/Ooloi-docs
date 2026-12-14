@@ -81,6 +81,15 @@ window and is saved permanently to the user's library.
 pitch: "major second below written" means the instrument sounds a major second lower than
 the note on the page. Non-transposing instruments show "—" in the Transposition column.
 
+**Barlines** break before and after the instruments whose staves are read together: the
+keyboards of two staves, the organ, the harp, the kora, the marimba and the glass harmonica on
+great staves, the cimbalom, the zither, every choir and every solo voice. Their barlines join
+their own staves and no others. Within an organ the pedal stave breaks them before it, so that
+they join the two manual staves and stop there; within a choir every stave does, leaving the
+words between the staves clear. Every other instrument says nothing, the percussion included,
+and is joined to its neighbours
+([ADR-0059 §Barlines Joined and Broken](../ADRs/0059-Instruments-Names-Brackets-Braces-and-Barlines.md#barlines-joined-and-broken)).
+
 ---
 
 ## Woodwinds
@@ -214,6 +223,10 @@ clef follows *old notation*: the written note sounds one octave higher than unde
 convention, which is equivalent to adding an octave to the treble clef transposition. Treble
 and bass clef therefore yield different transposition intervals for the same instrument.
 
+These horns take no key signature, their accidentals written out: each carries a keyless key
+signature among its key signature overrides
+([ADR-0034 §Instruments Without a Key Signature](../ADRs/0034-Key-Signature-Architecture.md#instruments-without-a-key-signature)).
+
 | Instrument | Treble clef | Bass clef (old notation) |
 |---|---|---|
 | Horn in C | Octave below written | Concert pitch |
@@ -285,6 +298,8 @@ and bass clef therefore yield different transposition intervals for the same ins
 |---|---|---|
 | Timpani | bass | Standard orchestral timpani; single stave |
 | Piccolo Timpani | bass | Small timpani; higher pitch range |
+
+Both take no key signature, their accidentals written out, as the horns in old notation do.
 
 ### Pitched Percussion
 

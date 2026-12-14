@@ -19,6 +19,7 @@ Implemented
     - [Every window participates](#every-window-participates)
     - [The pace is chosen: every timing in the interface, by name](#the-pace-is-chosen-every-timing-in-the-interface-by-name)
     - [The two interpolators, and which answers a user act](#the-two-interpolators-and-which-answers-a-user-act)
+    - [The breath: one curve for whatever pulses](#the-breath-one-curve-for-whatever-pulses)
     - [A shortened duration is exceptional](#a-shortened-duration-is-exceptional)
     - [Correctness never depends on a duration](#correctness-never-depends-on-a-duration)
     - [When to zero the durations in a test, and when not to](#when-to-zero-the-durations-in-a-test-and-when-not-to)
@@ -482,6 +483,24 @@ signal takes it too — a refusal answers a user act, so it arrives promptly, an
 first curve because by then nothing is demanding anything. Both live in `window-transitions` and are
 public for that reason: a second copy of their control points elsewhere is how an atmosphere stops
 being one.
+
+#### The breath: one curve for whatever pulses
+
+**Whatever pulses to show a state breathes on one curve.** It is a third category beside the two
+above: what neither arrives nor answers, but continues. The collaboration palette's glyph breathes on
+it ([ADR-0036](0036-Collaborative-Sessions-and-Hybrid-Transport.md) §*Per-Window Indicators*), and so
+does a selection on the score page, in the glyph's colour as the active theme gives it
+(§*Theme-Independent Styling*). Each breath runs from where the last one ended to a level drawn
+afresh, uniformly, from the element's band, over a duration drawn afresh, uniformly, from
+`breath-min-duration-ms` **1800** up to `breath-max-duration-ms` **3200**, eased by JavaFX's
+`Interpolator/EASE_BOTH`, which accelerates over the first fifth of the breath and decelerates over the
+last; the next breath begins as one ends. No two breaths are therefore alike: a rise and a fall differ in
+length and in depth, and a breath may go on rising or falling where the last one did. That is what gives
+the pulse its organic quality and denies it a metronome cadence. Only the band belongs to the element:
+the collaboration glyph's opacity runs from `breath-min-opacity` **0.1** to `breath-max-opacity`
+**1.0**, its first breath setting out from full; a selection's band belongs to the selection's
+appearance. The constants and the cycle (`next-breath-cycle`, `play-breath-cycle!`) live with the
+palette's breath in the UI Manager.
 
 #### A shortened duration is exceptional
 
@@ -1337,7 +1356,7 @@ All UI styling in Ooloi must work identically in dark and light mode without cod
 
 **Why this matters for plugins:** UI specifications are pure data (maps) that cross boundaries — a backend plugin sends a cljfx spec over gRPC, and the frontend renders it. If a plugin hardcodes `#888888` for muted text, it breaks in one theme. If it uses `"text-muted"` as a style class, it works in every theme the frontend supports. Theme independence is not cosmetic — it is a serialization and interoperability requirement.
 
-**The theme governs JavaFX UI, and stops at the Skija surfaces.** Score pages, notation previews and print output are drawn by Skija ([ADR-0038](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md)) and are outside the theme system: they may use any colour, whether the score's own, carried in its paintlists, or one the user chooses. Nothing in this section constrains them. JavaFX UI laid over a score — palettes, rulers, notifications — is still JavaFX UI, and follows the rule in full. Frontend source remains under the grep invariant test below, so a colour literal that Skija-side code does carry, such as a placeholder texture's, is marked `;; colour-literal-allowed:` with its reason like any other.
+**The theme governs JavaFX UI, and stops at the Skija surfaces.** Score pages, notation previews and print output are drawn by Skija ([ADR-0038](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md)) and are outside the theme system: they may use any colour, whether the score's own, carried in its paintlists, or one the user chooses. Nothing in this section constrains them. One thing drawn on the score page follows the theme by choice rather than by this rule: a selection takes the colour of the collaboration palette's glyph, `-color-success-fg` as the active theme resolves it, and changes when the theme does, so that whatever pulses in Ooloi pulses in one colour (§*The breath: one curve for whatever pulses*). JavaFX UI laid over a score — palettes, rulers, notifications — is still JavaFX UI, and follows the rule in full. Frontend source remains under the grep invariant test below, so a colour literal that Skija-side code does carry, such as a placeholder texture's, is marked `;; colour-literal-allowed:` with its reason like any other.
 
 #### Two Levels of Styling
 

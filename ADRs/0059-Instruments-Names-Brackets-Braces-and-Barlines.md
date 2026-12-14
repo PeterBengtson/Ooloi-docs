@@ -6,7 +6,8 @@ Accepted
 
 What a score shows of its instruments at the start of each system, and how they divide its barlines: their names, the brackets and braces that group their staves, and where a barline runs on from one stave to the next and where it breaks.
 
-- **The instruments decide.** An instrument's full name, short name and staves are defined in the Instrument Library and copied into the piece with the instrument ([ADR-0045](0045-Instrument-Library.md)); each layout draws the instruments it lists ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)). Where brackets and braces go and where barlines break both follow from what those instruments say and from whether the layout is organised in sections, each by a rule of its own.
+- **The instruments decide.** An instrument's full name, short name and staves are defined in the Instrument Library and copied into the piece with the instrument ([ADR-0045](0045-Instrument-Library.md)); each layout draws the instruments it lists ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)). Where brackets and braces go follows from what those instruments say, where barlines break from what the instruments, their staves and the musicians who play them say, and both from whether the layout is organised in sections, each by a rule of its own.
+- **A barline's type is the most specific one given**: a stave's, an instrument's, a section's or the piece's. Where two neighbouring staves' types differ, the barline breaks between them, and it is as wide as its widest stroke.
 - **The user can override both**: join or break any barline between any two neighbouring staves, hide any part of it, and add, remove or change any bracket or brace. The layout holds all of it.
 - **A label is centred on the staves it covers.** Where a named stave stands above unnamed ones, its name covers them too.
 - **Brackets and braces stand in the left margin.** Left of the system's opening line, they follow the system's x and its place's inset, and move no spring.
@@ -14,7 +15,7 @@ What a score shows of its instruments at the start of each system, and how they 
 - **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, the flat brace from a font of the user's choosing, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
 - **Four kinds of mark.** Beside the bracket and the brace, a bar, a bracket without hooks, and a sub-bracket, a thin line with square hooks.
 
-Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. The value of that distance, which name each system shows and where names stand across the margin, and what the two parts of a repeat follow where a system break splits it are open items.
+Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. The value of that distance, which name each system shows, and where names stand across the margin are open items.
 
 ## Table of Contents
 
@@ -40,7 +41,9 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
   - [Brackets and Braces as Data](#brackets-and-braces-as-data)
   - [The User's Changes, by the Staves Covered](#the-users-changes-by-the-staves-covered)
   - [Barlines Joined and Broken](#barlines-joined-and-broken)
+  - [A Barline's Type](#a-barlines-type)
   - [Barlines as Data](#barlines-as-data)
+  - [Gestures on the Score Page](#gestures-on-the-score-page)
   - [Names](#names)
   - [Settings](#settings)
 - [Invariants and Property Tests](#invariants-and-property-tests)
@@ -69,7 +72,7 @@ A piece's layouts are its scores and parts. Each holds `:musician-uuids`, the mu
 
 Stage 5 draws the left margin: "Left margins are drawn (instrument names, clefs, brackets, braces, key signatures), at the positions Stage 4 gives" ([ADR-0028 §Pipeline Stage 5](0028-Hierarchical-Rendering-Pipeline.md#pipeline-stage-5-spanners-and-margins-fan-out-per-musician)). Clefs and key and time signatures are the preamble, specified in [ADR-0058](0058-Variants-at-a-Break.md); this ADR covers what the instruments add beside them.
 
-Barlines are earlier. Whether a barline joins two neighbouring staves decides what its least distances guard: a barline guards every height, "between two staves only where it joins them" ([ADR-0055 §The Space Around a Barline](0055-Horizontal-Spacing.md#the-space-around-a-barline)). The joins are therefore an input to Stage 2, which forms the widths around every barline, and the reference model takes them as one (`raster.barline_groups`, `raster.stack_gaps`'s `joins` and `barline_joins`).
+Barlines are earlier. Whether a barline joins two neighbouring staves decides what its least distances guard: a barline guards every height, "between two staves only where it joins them" ([ADR-0055 §The Space Around a Barline](0055-Horizontal-Spacing.md#the-space-around-a-barline)). The joins are therefore an input to Stage 2, which forms the widths around every barline, and the reference model takes them as one (`raster.barline_groups`, `raster.stack_gaps`'s `joins` and `barline_joins`). Its rule, `barlines.system_barlines`, gives them, with each stave's type at each barline and the parts of it the user has hidden.
 
 ### Brace Forms in the Fonts
 
@@ -93,13 +96,14 @@ Brackets and braces stand wholly left of the system's opening line, a bracket's 
 
 ### What Each Object Says
 
-What the left margin shows and where barlines break follow from what these objects say. In the musical hierarchy, what an instrument and its staves say starts in the Instrument Library and can be changed in the piece, where the instrument is its own copy:
+What the left margin shows and where barlines break follow from what these objects say. In the musical hierarchy, what an instrument and its staves say starts in the Instrument Library and can be changed in the piece, where the instrument is its own copy; a musician exists only in the piece:
 
 | Object | Left margin | Barlines |
 | --- | --- | --- |
-| Instrument | Its family, which says what section it stands in; its own brackets and braces, over all or some of its staves, or shared with its neighbours as the violins' brace is | Whether they break before it, after it, or both |
-| Stave | Its name, which says where a label is centred; nothing about brackets and braces | Whether they break before it, after it, or both |
-| Piece | Nothing | The type of every barline that is not thin |
+| Musician | Nothing | Whether they break before it, after it, or both |
+| Instrument | Its family, which says what section it stands in; its own brackets and braces, over all or some of its staves, or shared with its neighbours as the violins' brace is | Whether they break before it, after it, or both; the type of any barline at its staves |
+| Stave | Its name, which says where a label is centred; nothing about brackets and braces | Whether they break before it, after it, or both; the type of any barline at it |
+| Piece | Nothing | The type of every barline that is not thin, and of any barline for a family |
 
 In the visual hierarchy, what stands in a score or part is decided on the layout, and the views hold it as drawn:
 
@@ -337,56 +341,117 @@ Each entry in the layout's `:brackets` answers two questions: which staves, and 
 What stands in the left margin and where the barlines inside the score break are two separate decisions, and neither follows from the other. The line that opens a system belongs to the left margin and runs through all its staves. Every other barline is joined or broken between each pair of neighbouring staves, and the result reaches Stage 2 as an input.
 
 - **An instrument says where it breaks barlines**: before it, after it, or both. A piano, a harp and a marimba do both, so that their barlines join their own staves and no others.
-- **A stave can say the same**, within its instrument. An organ's pedal stave breaks barlines before it, so that they join the two manual staves and stop there.
+- **A stave can say the same**, within its instrument. An organ's pedal stave breaks barlines before it, so that they join the two manual staves and stop there; every stave of a choir breaks them before it, leaving the words between the staves clear, in whatever order its staves stand.
+- **A musician can say the same**, so that a player who doubles has the barlines joined across their own instruments and broken from their neighbours: a percussionist with several instruments, laid out by player, or a pianist doubling celesta.
+- **Breaks only add.** What a musician, an instrument and a stave say is never in conflict: each can only break, and two staves are broken where any of them says so.
 - **An instrument that says nothing takes part.** A cor anglais among the woodwinds is joined to its neighbours as they are to each other.
 - **Barlines break between [sections](#instrument-groups) where the layout is organised in them**, for instance between the woodwinds and the brass of an orchestral score. Otherwise they run through, and stop only where an instrument or a stave says so: in a piano trio they join the violin and the cello and break at the piano.
-- **Some types of barline run through every stave**, whatever the instruments and their staves say. The layout names them, by default the final barline alone. Where it names none, a final barline breaks where the others do; where it names the double barline too, a double barline closing a passage for harmonium and piano runs through both.
-- **The user has the last word.** Any barline can be joined or broken between any two neighbouring staves, whatever the instruments and the barline's type say.
-- **The user can hide any part of a barline**: its stretch across a stave, its stretch between two staves, or the whole of it, through the full stack. Barlines hidden across the staves and drawn between them are the *Mensurstriche* of early-music editions. A hidden part is not drawn, but it keeps its place and its space and guards the ink beside it as if it were drawn. So hiding is read only in Stage 5 and moves nothing, where breaking a barline can change widths.
+- **Some types of barline run through every stave**, whatever the instruments and their staves say. The layout names them, by default the final barline alone; the thick and the double thick barline follow the instruments, the staves and the sections as the others do. Where it names none, a final barline breaks where the others do; where it names the double barline too, a double barline closing a passage for harmonium and piano runs through both.
+- **The rule reads the staves a system shows.** Two staves with a stave between them suppressed in a system stand together there, and are joined or broken as the rule says of them: what the suppressed stave says of its own barlines says nothing of theirs, and the user's entry for the two holds wherever they stand together.
+- **The user has the last word.** Any barline can be joined or broken between any two neighbouring staves, whatever the musicians, the instruments, the staves and the types forced to join say, except where the two staves' types differ there, which leaves nothing one stroke could join ([A Barline's Type](#a-barlines-type)).
+- **The user can hide any part of a barline**: its stretch across a stave, its stretch between two staves, or the whole of it, through the full stack. Barlines hidden across the staves and drawn between them are the *Mensurstriche* of early-music editions. A hidden part is not drawn, and by default it gives up its space: each stave keeps room for the widest of the strokes still drawn at it, its own and those between it and its neighbours, so that *Mensurstriche* keep room for their strokes and a barline hidden through the full stack leaves none. Where the user chooses, a hidden part keeps its place and its space instead, and guards the ink beside it as if it were drawn; the choice is made with the parts hidden, and stays with them, so that one score can have *Mensurstriche* in one passage and a hidden barline that keeps its space in another. A hidden part that keeps its space is read only in Stage 5 and moves nothing; one that gives it up is an input to Stage 2, as a break is.
 
-**The layout holds the overrides and what is hidden**, as it holds its locks: user data that formatting reads and never writes ([ADR-0037 §Layout Is a Function of the Piece](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)). Two staves are neighbours only in a layout, and another layout may have an instrument between them. An override says join or break for one barline and one pair of staves. Where there is none, the barline follows the instruments and its type, and goes on following them when they change. Overrides and hidden parts refer to their staves by their ids, so they are kept consistent with the piece as the layout's references to its musicians are ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)): remapped when the piece is cloned, and removed when a stave they name is deleted.
+**The layout holds the overrides and what is hidden**, as it holds its locks: user data that formatting reads and never writes ([ADR-0037 §Layout Is a Function of the Piece](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)). Two staves are neighbours only in a layout, and another layout may have an instrument between them. An override says join or break for one barline and one pair of staves, and holds in every system where the two stand together, also where a stave between them is suppressed there ([B12](#open-items)). Where there is none, the barline follows the instruments and its type, and goes on following them when they change. Overrides and hidden parts refer to their staves by their ids, so they are kept consistent with the piece as the layout's references to its musicians are ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)): remapped when the piece is cloned, and removed when a stave they name is deleted.
+
+### A Barline's Type
+
+**The piece gives each barline its type, and a section, an instrument or a stave can give one of its own** for that barline, where the others keep the piece's, so that one measure can close with different barlines on different staves. Each stave's type at a barline is the most specific given: its own, else its instrument's, else its family's, else the piece's, and thin where none gives one. A family's type is held by the piece, so that it reaches every layout and every part; an instrument's and a stave's are held on their own records, as their breaks are. A repeat can be given for one location as any other type can.
+
+**Two neighbouring staves whose types differ are broken at that barline**, since a stroke cannot change on its way from one stave to the next. This comes before the user's entries, which can join only what one stroke can draw, and so a type the layout forces to join every stave joins two staves only where both have it.
+
+**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: the cautionaries after a final barline, the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A section's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else.
+
+**A repeat that a system break splits follows its barline in both its parts**: the end repeat at the system's end and the start repeat at the next system's start take the barline's joins, its types and its hidden parts, an override or a hidden part at the barline reaching both. Each of its forms is taken from the staves that count a stroke at it, so a repeat hidden through the full stack and giving up its space takes no room at either end, nor within a system.
+
+**What is drawn of a barline** is given by the rule for each stave a system shows and each two neighbouring staves: drawn, hidden giving up its space, or hidden keeping it. A part between two staves the barline does not join is never drawn, and hiding it changes nothing. A part is hidden by the first entry that hides or shows it: its own at that barline, that barline's for the whole stack, its own at every barline, and the whole stack's at every barline; an entry that shows it overrides a wider one that hides it, and whether a hidden part keeps its space is read with the entry that hides it. Stage 5 draws each stave's own stroke, of its own type, its right edge on the barline's.
 
 ### Barlines as Data
 
-Barlines are stated as keywords and maps, in one field each of the instrument, the stave and the piece, and two of the layout. The names of the fields and of their keys are provisional ([B9](#open-items)).
+Barlines are stated as booleans, keywords and maps, in fields of the musician, the instrument, the stave, the piece and the layout:
+
+| Where | What | Field | Its form |
+| --- | --- | --- | --- |
+| Musician, instrument, stave | whether barlines break before it and after it | `:barline-break-before?`, `:barline-break-after?` | booleans, false by default |
+| Instrument, stave | its own types | `:barline-types` | `{15 :double}` |
+| Piece | the types of its barlines | `:barline-types` | `{15 :double, 71 :final}` |
+| Piece | the types for each family | `:family-barline-types` | `{:strings {15 :double}}` |
+| Layout | the types that run through every stave | `:barline-joins-by-type` | `#{:final}` |
+| Layout | what the user has joined, broken and hidden | `:barlines` | below |
 
 **A barline's type is a keyword**, one for each type of [ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines): `:thin`, `:double`, `:final`, `:thick`, `:double-thick`, `:dashed`, `:dotted`, `:end-repeat`, `:start-repeat` and `:combined-repeat`. A barline is not an object: its lines, dots and width follow from its type and the settings.
 
-**The instrument's field and the stave's** have one form, and are absent where there is nothing to say:
+**The breaks are two booleans** on each of the musician, the instrument and the stave, since a break is the only thing any of them can say about where barlines run:
 
 ```clojure
-{:before :break :after :break}      ; a piano, a harp, a marimba
-{:before :break}                    ; an organ's pedal stave
+:barline-break-before? true :barline-break-after? true   ; a piano, a harp, a choir
+:barline-break-before? true                              ; an organ's pedal stave
 ```
 
-**The piece's field** gives the type of each barline that is not thin, by the measure it closes, counted from 0. A double barline after the 16th measure and a final barline after the 72nd:
+**Every set of types is by the measure whose closing barline it names**, counted from 0, and holds only the barlines that are not thin. A double barline after the 16th measure and a final barline after the 72nd:
 
 ```clojure
 {15 :double, 71 :final}
 ```
 
-**The layout's two fields** are the types that run through every stave, and what the user has changed:
+The piece's types for a family hold one such map for each family that has a type of its own, and an instrument's and a stave's their own.
+
+**The layout's `:barline-joins-by-type`** is the set of types that run through every stave, `#{:final}` by default; a type not in it follows the instruments, the staves and the sections.
+
+**The layout's `:barlines`** holds what the user has changed:
 
 ```clojure
-#{:final}                                         ; the default
-
-{11     {[flute-1 oboe-1]    {:barline :join}     ; between two staves
-         [piano-rh piano-lh] {:barline :break}
-         violin-1            {:hidden true}}      ; across one stave
- 39     {:all                {:hidden true}}      ; through the full stack
- :every {[flute-1 oboe-1]    {:barline :join}}}   ; at every barline
+{11     {#{flute-1 oboe-1}    {:barline :join}                    ; between two staves
+         #{piano-rh piano-lh} {:barline :break}
+         violin-1             {:hidden true}}                     ; across one stave
+ 39     {:all                 {:hidden true}}                     ; through the full stack
+ 52     {:all                 {:hidden true, :retain-space true}} ; hidden, its space kept
+ :every {#{flute-1 oboe-1}    {:barline :join}}}                  ; at every barline
 ```
 
 - **The outer key is a barline**, by the measure it closes, or `:every` for all of them. Two staves are joined throughout a score by one entry.
-- **The inner key is a part of it**: a stave, for the stretch across it; two neighbouring staves, for the stretch between them; or `:all`. Staves are named by their ids, written here as names.
+- **The inner key is a part of it**: a stave, for the stretch across it; the set of two neighbouring staves, for the stretch between them; or `:all`. Staves are named by their ids, written here as names. The two staves are a set because the layout knows their order, as with the user's brackets ([The User's Changes, by the Staves Covered](#the-users-changes-by-the-staves-covered)).
+- **The entry says what is done there**: `{:barline :join}` or `{:barline :break}` between two staves; `{:hidden true}` for a part hidden that gives up its space, `{:hidden true, :retain-space true}` for one that keeps it, and `{:hidden false}` for a part shown where a wider entry hides it. Both kinds of key stand in one entry where a stretch is overridden and hidden.
 
-**What decides** whether a barline joins two neighbouring staves is the first of these that applies:
+**What decides** whether a barline joins two neighbouring staves: they are broken where their types differ there ([A Barline's Type](#a-barlines-type)); otherwise the first of these that applies decides:
 
 1. the user's entry for that barline;
 2. the user's entry for every barline;
 3. its type, where the layout names it among those that run through;
-4. a break stated by an instrument or a stave, or, in a layout organised in sections, a change of section;
+4. a break stated by a musician, an instrument or a stave: by the upper's musician after it or the lower's before it, where they are two; by the upper's instrument after it or the lower's before it, where they are two; by the upper stave after it or the lower before it, within one instrument; or, in a layout organised in sections, a change of section;
 5. otherwise it joins them.
+
+### Gestures on the Score Page
+
+What the user does to barlines and instruments on the score page, and in the editors, which follow it.
+
+**A barline is made of segments**: one across each stave a system shows, and one between each two staves that stand together in it, whether drawn or not, as the inner keys of [Barlines as Data](#barlines-as-data) name them. A click on a segment, or where one would fall, selects it; Shift-click selects the rectangle from the first selected to it, across barlines and staves; Cmd-click, Ctrl-click on Windows and Linux, adds or removes one. A rectangle holds the same staves and pairs at every barline, whatever a system suppresses. A click elsewhere clears the selection. There is one selection: selecting segments clears a selection of instruments, and the other way round.
+
+**What is selected glows**, rather than being inverted: each barline's run of neighbouring selected segments as one strip with rounded corners about the barline, in the colour and on the curve [ADR-0042](0042-UI-Specification-Format.md) gives whatever pulses (§*The breath: one curve for whatever pulses*, §*Theme-Independent Styling*), drawn over the music and moving nothing. A segment broken or hidden glows where it would fall.
+
+**A context click on the selection opens its commands**: a right-click, a two-finger click, or Ctrl-click on macOS, none of which selects. On a segment that is not selected, it selects that segment alone first, as a click would; elsewhere it opens nothing. The menu offers only the commands that change something at a selected segment, since a context menu shows what applies to what was clicked; each writes the layout's entries of [Barlines as Data](#barlines-as-data):
+
+| Command | Applies to | What it does |
+| --- | --- | --- |
+| Join Between Staves | segments between staves | `{:barline :join}` at that barline for that pair |
+| Break Between Staves | segments between staves | `{:barline :break}` at that barline for that pair |
+| Remove Override | segments between staves | removes that barline's own join or break, so that the barline does what the rest says ([invariant 6](#invariants-and-property-tests)) |
+| Hide | any segment | `{:hidden true}`, the space given up |
+| Hide, Retaining Space | any segment | `{:hidden true, :retain-space true}`, the space kept |
+| Show | any segment | removes the barline's own hiding, or, where the entry for every barline hides the segment, gives the barline an entry of its own showing it |
+| Invert | any segment | what is drawn is hidden and what is not drawn is drawn, two staves the barline does not join joined, by the least change that does it, so that inverting twice comes back to where it began |
+| Barline Type | segments across staves | the type, chosen from the types' icons, as a drop gives it |
+| At Every Barline | the selected staves and pairs | each command but Invert under `:every`, clearing their entries of the same kind at the barlines themselves, so that every barline ends as asked |
+
+- **Breaking and hiding are both offered between two staves.** Breaking settles whether the barline joins them, and joining or removing the override undoes it; hiding settles whether the stroke is seen, and showing undoes it, the joins as they were. With hiding's default, a hidden stretch between two staves is drawn and spaced as a broken one; hiding a whole barline, and showing it again with its joins intact, is what needs both.
+- **Break Between Staves and then Invert give *Mensurstriche*** over the passage selected, and inverting again gives barlines through the staves alone, so neither needs a command of its own.
+- **"Between Staves"** keeps a bare "Break" on a barline from reading as a system break.
+- **Whether the menu bar offers these commands too**, and their shortcuts, are an open item ([B13](#open-items)).
+
+**A barline's type is also given by a drop**: dropped on a barline, a type goes to every segment of it where none of its segments, or all of them, are selected, and to the selected segments alone where some are, so that one measure can close with different barlines on different staves; a selection of segments between staves alone counts as none, a gap having no type of its own. Dropped on a barline that has selected segments, the type goes to every barline that has them, each in the same way; dropped on one that has none, to that barline alone.
+
+**The barline palette** holds the types' icons in one row: thin, double, thick, double thick, dashed, dotted, start repeat, end repeat, double repeat and final. Dropped on a barline, an icon gives it its type, as above; and each is a button with two states, pressed where the layout runs its type through every stave (`:barline-joins-by-type`, [Barlines as Data](#barlines-as-data)), the final barline's alone by default. It is a button for each type on a field, as the instrument palette's names are, with no title, and looks so wherever it appears: on the workbench, in Ooloi's editors and on the score page. The palette on the workbench is the template for the barline controls of Ooloi's editors.
+
+**An instrument on the score page** follows [ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §4's grammar of drags, drops and deletions. An instrument dragged in from the Instrument Library shows a line in every system at the boundary between instruments where it would land, and dropped there it is a new musician in that place. An instrument's name is the handle for the instrument: a click selects it, glowing as the segments do, Shift-click and Cmd-click extending; dragged, its line shows where it would go, and it moves there; dragged off the score, deleted with Delete, or deleted from its menu, a context click on its name, it is deleted, guarded as ADR-0053 guards a deletion. The brackets, braces and barlines then follow the instruments as they stand.
 
 ### Names
 
@@ -445,7 +510,7 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 5. **Every font has every form**, its own or Bravura's.
 6. **An override decides.** Between the two staves it names, a barline joins or breaks as the override says, whatever the instruments and its type say. With the override removed, it does what they say.
 7. **The left margin and the barlines are independent.** Changing a bracket, a brace or a name changes no join, and changing a join changes no bracket, brace or name.
-8. **Hiding moves nothing.** Hiding any part of a barline, or all of it, leaves every column, ratio and break unchanged.
+8. **Hiding that keeps its space moves nothing.** Hiding any part of a barline, or all of it, with its space kept, leaves every column, ratio and break unchanged.
 9. **The order is the one stated.** Of two brackets or braces that overlap, the later stands outside the earlier, and in no system do they change places.
 10. **What the user has changed decides its own staves.** With the entry removed, what the instruments and the layout's sections say stands there again.
 11. **A user's bracket keeps to its staves.** Moving its staves, or any others, changes no entry, and it covers all of its staves that the layout still has.
@@ -455,8 +520,14 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 15. **A bar's and a sub-bracket's ends lie on their outer lines**, at whatever level they stand, and a sub-bracket's hooks keep their length as it moves.
 16. **The rule treats every kind alike.** Renaming the kinds, in the instruments, the sections and the user's changes alike, renames what stands and changes nothing else.
 17. **Bracket sections of one stave adds and changes nothing else.** On, it adds its kind over each section of one instrument of one stave; off, what stands is what stands without it.
+18. **Breaks only add.** A break stated by a musician, an instrument or a stave never joins two staves, and removing one never breaks two.
+19. **The most specific type decides.** A stave's type at a barline is its own where it gives one, else its instrument's, else its family's, else the piece's, and thin where none does.
+20. **Staves of differing types are broken.** Two neighbouring staves whose types differ at a barline are never joined there, whatever the user's entries and the types forced to join say.
+21. **A barline ends at one x.** Every stroke of a barline has its right edge on the barline's, and the barline is as wide as its widest stroke.
+22. **Hiding joins and breaks nothing.** Hiding or showing any part of a barline changes no join and no type.
+23. **A split repeat follows its barline.** Where a system break splits a repeat, both its parts have the barline's joins, types and hidden parts.
 
-The reference model's allocation cases hold the bracket's and the brace's values for every font it computes: the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths; the same braces elongated algorithmically at two maximum widths; the flat brace from another font and at its own maximum; the small brace scaled, with its height and without; every brace extended past its staves and short of them; and brackets, braces, bars and sub-brackets nested up to four deep over one to ten staves, in straight columns and as near as the ink allows, the larger innermost and outermost. Its rule cases hold generated layouts of every kind of mark, the workbench's arrangements as published scores show them, and both again with sections of one stave bracketed ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)).
+The reference model's allocation cases hold the bracket's and the brace's values for every font it computes: the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths; the same braces elongated algorithmically at two maximum widths; the flat brace from another font and at its own maximum; the small brace scaled, with its height and without; every brace extended past its staves and short of them; and brackets, braces, bars and sub-brackets nested up to four deep over one to ten staves, in straight columns and as near as the ink allows, the larger innermost and outermost. Its rule cases hold generated layouts of every kind of mark, the workbench's arrangements as published scores show them, and both again with sections of one stave bracketed ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). The barlines' rule cases hold each situation of the five steps and of the types, generated layouts, the arrangements and the orchestral example, with their hidden parts; and the spacing's cases hold barlines of several types and barlines hidden, giving up their space or keeping it, a split repeat among them.
 
 ## Alternatives Considered
 
@@ -479,6 +550,10 @@ The reference model's allocation cases hold the bracket's and the brace's values
 - **A barline's type held as a time signature is.** A time signature holds until the next change; a barline's type is that barline's alone.
 - **A setting for each type that can run through.** Naming the types in one set says the same, and a type added later needs no setting of its own.
 - **Overrides of barlines held by the piece.** Neighbours in one layout need not be neighbours in another, so an override for a pair of staves has a meaning only in the layout where they stand together.
+- **Breaking at every stave as a third state of a type.** A type either runs through every stave or follows the rest. Breaking at every stave is what the user's entries, the breaks of a musician, an instrument or a stave, and the score page's gestures already do, at whatever level is wanted.
+- **The breaks as a map of what is said before and after.** A break is the only thing a musician, an instrument or a stave can say about where barlines run, so two booleans say all of it.
+- **A narrower barline centred on a wider one, or placed by a setting.** Strokes ending at different places read as ragged; with their right edges together, a barline ends at one x through its stack.
+- **Hiding that always keeps its space.** A barline hidden through a passage would leave holes in the music where nothing is drawn. Most hiding wants the space gone, and *Mensurstriche* keep room only for the strokes still drawn.
 
 ## Consequences
 
@@ -493,7 +568,8 @@ The reference model's allocation cases hold the bracket's and the brace's values
 
 - A font that lacks a form draws Bravura's in its place, a brace whose style may differ from the font's own.
 - A form whose arm thickens and thins gradually along its whole length loses that taper when elongated algorithmically, its heavy middle growing long; elongating such a form by stretching keeps it, and by default every form but the flat brace is elongated by stretching.
-- The joins of barlines are an input to Stage 2, so a change to them, by an instrument, a barline's type or an override, can change widths, not only drawing.
+- The joins of barlines are an input to Stage 2, so a change to them, by an instrument, a barline's type or an override, can change widths, not only drawing; so can hiding a part that gives up its space.
+- A barline is as wide as its widest stroke, so a double barline given to one stave widens that barline for every stave of the stack.
 - An override holds in its own layout alone: a barline broken between a piano's two staves in the score is broken in the piano's part only where it is overridden there too.
 - A solo violin directly above the strings stands under their bracket until the user changes it.
 - A bracket or brace the user has removed is removed from exactly the staves it covered. Where the strings' bracket has been removed and another double bass is then added below, the section ends on a new stave and has its bracket again.
@@ -505,16 +581,17 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | --- | --- | --- |
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
 | B2: Names | Which name each system shows, full or short; where names stand across the margin, beside the brackets and braces; where an instrument's own name stands when its staves have names | Design, on the workbench, then engraved scores |
-| B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Design, on the workbench |
-| B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Design, with [ADR-0045](0045-Instrument-Library.md) |
+| B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
+| B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing, the percussion joined to its neighbours as an instrument that says nothing is; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |
 | B6: The left margin's width | Whether the names, brackets and braces set a system's inset, or the inset is the page's and they must fit within it | Design, with [ADR-0037](0037-Measure-Distribution-Optimization.md) |
 | B7: Braces over staves of different sizes | The scale of a brace whose staves are not all of one size | Design, on the workbench |
 | B8: A brace editor | A brace editor in Ooloi, an alternative to the fonts' forms for those who want full control of a brace's shape; it might also design brackets | Design |
-| B9: The barline fields' names | What the fields of [Barlines as Data](#barlines-as-data) are called, and their keys | Design |
+| B9: The barline fields' names | What the fields of [Barlines as Data](#barlines-as-data) are called, and their keys | Settled: [Barlines as Data](#barlines-as-data) |
 | B10: Adjustments in one system | How the user's adjustment to a bracket, a brace or a name as drawn in one system follows when its measures move to another; the same question for everything a system view draws | Design, with [ADR-0028](0028-Hierarchical-Rendering-Pipeline.md) |
 | B11: Hidden stave lines and cutaway | A stave's lines can be hidden in any measure. A whole layout can be cut away, and so can an instrument, a stave or a measure on its own, as for an ossia or a cue. What a cutaway stave leaves out, what its barlines do there, and which statement decides where they differ | Design |
 | B12: Suppressed staves | A stave can be marked for suppression in every system where it is silent throughout, and the other staves close up. An ossia is marked so, and cut away in its silent measures where it is shown. What may carry the mark; whether an instrument's staves are suppressed only together; whether the first system shows every stave; and how the widths of a system's start and end follow the staves it shows | Design, with [ADR-0058](0058-Variants-at-a-Break.md#open-items) V6 |
+| B13: The score page's commands in the menu bar | Whether the menu bar offers the commands of the score page's context menus ([Gestures on the Score Page](#gestures-on-the-score-page)), from the same command descriptors, dimmed there where they do not apply; and which shortcuts they have, once the score page has a keyboard map | Design, with [ADR-0042](0042-UI-Specification-Format.md#command-descriptors-menu-specialisation) |
 
 ## References
 

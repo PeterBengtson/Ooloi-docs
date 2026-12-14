@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented
+Accepted
 
 ## Table of Contents
 - [Context](#context)
@@ -17,6 +17,9 @@ Implemented
   - [Accidentals Structure Summary](#accidentals-structure-summary)
 - [Integration with Engraving](#integration-with-engraving)
 - [Storage in Piece](#storage-in-piece)
+- [Transposing Instruments](#transposing-instruments)
+  - [The Written Key](#the-written-key)
+  - [Instruments Without a Key Signature](#instruments-without-a-key-signature)
 - [Validation](#validation)
 - [Consequences](#consequences)
 - [References](#references)
@@ -297,6 +300,24 @@ Key signature changes can occur:
 **Rationale:**
 Mid-measure key signature changes appear in contemporary music, polytonal passages, and modulating sequences where the key change must align with specific rhythmic events rather than barlines.
 
+## Transposing Instruments
+
+Key signatures are stored in sounding pitch, as every pitch is. A transposing instrument's staves show the key in which its part is written, and an instrument can take no key signature at all.
+
+### The Written Key
+
+**A transposing instrument's written key is the piece's key signature transposed by the instrument's sounding-to-written interval**: its tonic transposed by `make-transposer` with the instrument's `:sounding->written` vector ([ADR-0026 §Instrument Integration](0026-Pitch-Representation-and-Operations.md#instrument-integration)), its mode kept. In a piece in D major, a clarinet in A, which sounds a minor third below written, is written in F major; a horn in F, a perfect fifth below written, in A major; a heckelphone, an octave below written, in D major.
+
+**A key of more than seven sharps or flats is written as its enharmonic equivalent.** The transposer keeps the letter spelling, so a transposed key can be a theoretical one: concert F♯ major for a clarinet in B♭ gives G♯ major, eight sharps, and the clarinet is written in A♭ major, four flats. A key of seven sharps or flats or fewer is written as the transposition gives it.
+
+A keyless piece is keyless on every stave, transposing or not: a keyless key signature has no tonic to transpose.
+
+### Instruments Without a Key Signature
+
+**Some instruments take no key signature, their accidentals written out**: horns and trumpets in old notation, and the timpani. Such an instrument carries a keyless key signature ([Keyless Mode](#keyless-mode)) at `[0 0]` among its key signature overrides. An instrument's override takes precedence over the piece's key signature wherever it is in force, so the instrument stays without a key signature through every key change of the piece, and every accidental it needs is written ([ADR-0035](0035-Remembered-Alterations.md)). No field of its own says so: its key signature overrides carry it.
+
+**The Instrument Library's entries for such instruments carry the override** ([ADR-0045](0045-Instrument-Library.md)), so that each arrives in a piece without a key signature.
+
 ## Validation
 
 Validation rules vary by mode type:
@@ -323,3 +344,4 @@ Validation rules vary by mode type:
 - [ADR-0026: Pitch Representation](0026-Pitch-Representation-and-Operations.md) (establishes sounding pitch principle)
 - [ADR-0033: Time Signature Architecture](0033-Time-Signature-Architecture.md) (similar ChangeSet usage pattern)
 - [ADR-0035: Remembered Alterations](0035-Remembered-Alterations.md) (accidental display algorithm and temporal tracking)
+- [ADR-0045: Instrument Library](0045-Instrument-Library.md) (the library's entries carry an instrument's key signature overrides)

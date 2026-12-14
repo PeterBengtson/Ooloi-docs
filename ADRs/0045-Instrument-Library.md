@@ -169,8 +169,10 @@ Assigning an instrument from the library to a piece uses the library record dire
 | `:comment` | string or nil | `nil` | Explanatory note shown in the Instrument Library window to help the user choose between variants (e.g. `"Old notation"`). Never used in scores — score labels come from `:name` and `:short-name` only. |
 | `:staves` | vector | `[]` | `Staff` defrecords; see **Staff Fields** below |
 | `:brackets` | vector | `[]` | The brackets and braces the instrument stands in that its family does not say, from the staves outwards: `[{:kind :brace}]` for a piano, `[{:group :violins :kind :brace}]` for the first violins, `[{:kind :brace :staves [0 1]}]` for an organ's manuals without its pedal ([ADR-0059 §Brackets and Braces as Data](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brackets-and-braces-as-data)) |
+| `:barline-break-before?` | boolean | `false` | Whether barlines break between this instrument and the one before it ([ADR-0059 §Barlines Joined and Broken](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#barlines-joined-and-broken)) |
+| `:barline-break-after?` | boolean | `false` | Whether barlines break between this instrument and the one after it. A piano, a harp, a choir and a solo voice break them both before and after, so that their barlines join their own staves and no others. |
 | `:next-id` | integer | `1` | Internal counter for voice ID generation |
-| `:key-signature-overrides` | ChangeSet | empty | Overrides of piece-level key signatures. Hierarchically resolved by timewalk: stave overrides instrument overrides piece. |
+| `:key-signature-overrides` | ChangeSet | empty | Overrides of piece-level key signatures. Hierarchically resolved by timewalk: stave overrides instrument overrides piece. An instrument that takes no key signature, a horn in old notation or the timpani, carries a keyless key signature at `[0 0]` ([ADR-0034 §Instruments Without a Key Signature](0034-Key-Signature-Architecture.md#instruments-without-a-key-signature)). |
 
 **Display ordering**: instruments are displayed in the order they appear in the vector. Vector
 position is the sort order. The full-replace API (`set-instrument-library` sends the complete
@@ -188,6 +190,8 @@ Every instrument must declare its staves. Each stave is a `Staff` defrecord:
 | `:short-name` | string | `""` | Abbreviated name, e.g. `"Man."` |
 | `:clefs` | map | `{:sounding {:default-clef :treble} :written {:default-clef :treble}}` | Consolidated clef specification; see below |
 | `:num-lines` | integer | `5` | Number of stave lines |
+| `:barline-break-before?` | boolean | `false` | Whether barlines break between this stave and the one before it within its instrument: an organ's pedal stave breaks them before it, so that they join the two manual staves and stop there |
+| `:barline-break-after?` | boolean | `false` | Whether barlines break between this stave and the one after it within its instrument |
 | `:measures` | vector | `[]` | Measure contents (empty in library instruments) |
 | `:key-signature-overrides` | ChangeSet | empty | Overrides of instrument-level key signature overrides |
 | `:clef-changes` | ChangeSet | empty | Clef changes over time within this stave |
@@ -779,7 +783,7 @@ window and is saved permanently to the user's library file.
  :excluded  #{<keyword> ...}}
 ```
 
-Both the bundled EDN and the user file store instruments as **plain maps**, not as defrecord tagged literals. `load-bundle` and `load-user-library` construct real Instrument/Staff records from plain maps on load. `persist!` converts records back to plain maps before writing. This keeps EDN files human-readable, avoids coupling the serialization format to Clojure class names, and requires no custom EDN readers for round-trip.
+Both the bundled EDN and the user file store instruments as **plain maps**, not as defrecord tagged literals. `load-bundle` and `load-user-library` construct real Instrument/Staff records from plain maps on load. `persist!` converts records back to plain maps before writing. An instrument's key signature overrides are written as a map of position to the plain map of each key signature's fields, `{[0 0] {:mode :keyless}}`, each read back through `create-key-signature`. This keeps EDN files human-readable, avoids coupling the serialization format to Clojure class names, and requires no custom EDN readers for round-trip.
 
 The write is **atomic**, through the shared writer every file under the platform directory uses: the new content is staged in a sibling temp file and moved over the target, so a write that fails part-way leaves the previous library intact. The whole file is rewritten on every mutation, and it is the only record of every instrument the user has added, renamed or deleted across all sessions — so an in-place write that failed would lose all of them at once, and lose them quietly, since the failure does not propagate (below) and merge-on-load reads the file back at initialisation.
 
