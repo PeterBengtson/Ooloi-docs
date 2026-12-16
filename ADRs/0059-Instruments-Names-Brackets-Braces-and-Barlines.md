@@ -172,7 +172,7 @@ The form is chosen by the span the brace covers, its height in stave spaces, not
 
 ![Braces over one, two, three, four and six staves: braceSmall, brace, braceLarge, braceLarger and braceFlat](../img/braces_brackets/brace-forms.png)
 
-*The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y) or that it is elongated algorithmically, the span it covers and the white between the staves. The large and larger braces are narrowed across to the maximum width, and the flat brace is elongated algorithmically. From the workbench, in Bravura.*
+*The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y) or that it is elongated algorithmically, the span it covers and the white between the staves. The small brace is 1.5 times as wide and 1.2 times as tall as the font draws it, the large and larger braces are narrowed across to the maximum width, and the flat brace, Finale Maestro's, is elongated algorithmically. From the workbench, in Bravura.*
 
 ### A Brace Is Never Wider Than Its Maximum
 
@@ -185,7 +185,7 @@ Either way the brace is exactly the maximum width. Its width and rightmost point
 
 ![Braces over one, two, three, four and six staves at a maximum width of 3.0](../img/braces_brackets/brace-forms-max-width-3.png)
 
-*The same braces at a Brace maximum width of 3.0: the small, standard, large and larger braces at their own proportions, the flat brace elongated algorithmically. From the workbench, in Bravura.*
+*The same braces at a Brace maximum width of 3.0: the standard, large and larger braces at their own proportions; the small brace scaled as before, and the flat brace, which has a maximum width of its own, as before. From the workbench, in Bravura.*
 
 ### A Brace Elongated Algorithmically
 
@@ -203,7 +203,7 @@ The values are placeholders, found on the workbench.
 
 ![Braces over three, four, five, six and ten staves, each elongated by stretching and algorithmically](../img/braces_brackets/brace-elongation.png)
 
-*The braces example at three, four, five, six and ten staves, 6.5 stave spaces apart, each brace twice: elongated by stretching, with its proportion across (x/y), then elongated algorithmically. From the workbench, in Bravura.*
+*The braces example at three, four, five, six and ten staves, 6.5 stave spaces apart, each brace twice: elongated by stretching, with its proportion across (x/y), then elongated algorithmically; the flat braces Finale Maestro's. From the workbench, in Bravura.*
 
 ### A Form a Font Lacks Is Bravura's
 
