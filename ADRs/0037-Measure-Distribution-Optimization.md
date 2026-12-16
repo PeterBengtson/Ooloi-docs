@@ -363,7 +363,7 @@ The algorithm implements **capacity-constrained segmentation with spring-based w
 **What each record holds** ([ADR-0058](0058-Variants-at-a-Break.md#every-barline-is-a-discretionary-break)):
 
 - `interior[i]` — everything from stack `i`'s first column to its closing barline, which it owns in the form the barline takes at a system's end; the same in every layout
-- `mid[k]` — stack `k`'s leading gap in its mid-system form, with any key or time change before its first note, a key change with its cancellation naturals, and what only a barline inside a system has: the start part of a combined repeat `:||:` or of a start repeat at the boundary, after any key or time change taking effect there
+- `mid[k]` — stack `k`'s leading gap in its mid-system form, with any key or time change before its first note, a key change with its cancellation naturals, and what only a barline inside a system has: the start part of a barline that starts a section at the boundary, of a combined repeat `:||:` or a start repeat among them ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)), after any key or time change taking effect there
 - `end[k]` — the postamble block, for the changes taking effect at stack `k`
 - `start[k]` — the preamble block, the row after it, and stack `k`'s leading gap in its system-start form, measured from the block's right edge
 
@@ -528,7 +528,7 @@ Collisions are resolved upstream (Stages 1–2), so the distribution never has t
 
 ### The Gutter: System-Start Width Delta
 
-What a system start needs is specified by [ADR-0058](0058-Variants-at-a-Break.md) as `start[k]`, the system-start record of the barline before the system's first stack: the preamble block, the row after it (a time signature taking effect there, a start repeat that a break moves there), and the leading gap's system-start form, a spring measured from the block's right edge. Courtesy accidentals for tied-to notes are part of the first atom's system-start contour, and tie continuations and glissando ends are constraints inside the start form ([ADR-0058](0058-Variants-at-a-Break.md#material-goes-where-it-is-anchored)). No separate fixed area, a gutter, stands between the preamble and the first measure. Stage 3 reads `start[k]` as numbers before breaking, so it knows exactly what every system start needs, and Stage 5 draws into room already reserved.
+What a system start needs is specified by [ADR-0058](0058-Variants-at-a-Break.md) as `start[k]`, the system-start record of the barline before the system's first stack: the preamble block, the row after it (a time signature taking effect there, the form at a system's start of a barline that starts a section, which a break moves there), and the leading gap's system-start form, a spring measured from the block's right edge. Courtesy accidentals for tied-to notes are part of the first atom's system-start contour, and tie continuations and glissando ends are constraints inside the start form ([ADR-0058](0058-Variants-at-a-Break.md#material-goes-where-it-is-anchored)). No separate fixed area, a gutter, stands between the preamble and the first measure. Stage 3 reads `start[k]` as numbers before breaking, so it knows exactly what every system start needs, and Stage 5 draws into room already reserved.
 
 ### The Preamble: System-Start Clef and Key Signature Width
 
@@ -1700,7 +1700,7 @@ The equality is exact, not approximate: `r` solves the system's equation exactly
 
 Each stack carries its interior, and each barline its three records ([ADR-0058](0058-Variants-at-a-Break.md)). A system uses `start[s]`, its interiors, the mids of its inner barlines and `end[t]`. Stage 3 never consults the preamble table: Stage 2 has already added each entry's width to `start[k]`. The records' fixed widths:
 - Are reserved from system width before the springs are fitted: `available = system_width - fixed(s, t)`
-- Do not scale—they are rigid blocks and rows (the preamble, the postamble, a time signature or start repeat after a preamble), and what only a barline inside a system has
+- Do not scale—they are rigid blocks and rows (the preamble, the postamble, a time signature or a barline's form at a system's start after a preamble), and what only a barline inside a system has
 - Do not participate in cost computation
 - Are returned per record by `allocate-widths` for rendering coordination
 
