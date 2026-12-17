@@ -402,6 +402,7 @@ Timewalk results always contain compact VPDs, making them efficient for transmis
 The timewalk supports optional behavior flags:
 
 - **`:grace-end-markers?`** (default `false`): When `true`, emits `[:end :Grace nil]` tuples after processing all children of Grace containers. Used for grace note accidental scope tracking and positioning algorithms. The `??` predicates accept tuples with ≥3 elements, enabling transducer pipelines to pass extended tuple formats when additional context is required.
+- **`:skip`** (default `nil`): A predicate, given the object itself, as `tree-seq`'s `branch?` is given the node, so the `?` predicates fit it and the `??` ones, which take tuples, do not. The walk asks it once about the boundary and about every object it passes on its way down to the measures in scope: musicians, instruments, staves and measures, and, since the piece also holds its layouts, each layout, page view, system view, staff view and measure view, and the glyphs and curves a measure view holds. It is never asked about a voice or an item. An object for which it answers true is not in the stream, and nothing under it is: the walk does not descend into it, a measure it answers true for is not walked, and a walk bounded at an object it answers true for emits nothing. The predicate is the caller's, and the option knows nothing of why an object is left out. With no predicate the walk is unchanged.
 
 ### 3. Transducer Integration Examples
 

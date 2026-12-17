@@ -138,12 +138,13 @@ These helpers transform the timewalker from a low-level traversal tool into a re
 
 A filter only behaves as you expect when you know what arrives in the stream, and the stream holds more than notes. In order (`walk!`, `walk-measure!`, `walk-voice!` and `walk-item!` in `ooloi.shared.ops.timewalk`):
 
-1. **The boundary object comes first**, at position 0: the piece when the options name no `:boundary-vpd`, the instrument for `[:m 0 0]`, and so on. If the boundary is itself a measure, the measure is the first tuple.
+1. **The boundary object comes first**, at position 0: the piece when the options name no `:boundary-vpd`, the instrument for `[:m 0 0]`, and so on. If the boundary is itself a measure, the measure is the first tuple. If `:skip` answers true for the boundary, the stream is empty (point 7).
 2. **Then measure by measure.** Every measure numbered N within the boundary, stave by stave in structural order, comes before any measure numbered N+1. Each measure is emitted at position 0, followed by its voices; each voice is emitted at position 0, followed by its items.
 3. **Musicians, instruments and staves below the boundary are not emitted.** The walker descends through them to find the measures and passes nothing on.
 4. **Items arrive container first.** A tuplet, tremolando or grace group is emitted before its contents, which follow at their own positions.
 5. **Chord pitches and attachments are tuples of their own**, at the position of the item they belong to, with VPDs ending in `:pitches k` or `:attachments k`. `(filter pitch??)` therefore yields the pitches inside chords as well as the single notes; to keep only the single notes, drop the tuples whose VPD contains `:pitches`.
 6. **`:start-position` and `:end-position` filter only the items directly in a voice**, by the position at which each starts. The contents of a tuplet that starts inside the window are emitted in full, wherever they end.
+7. **`:skip` leaves out what its predicate answers true for, and everything under it.** The predicate is given the object itself, once each: the boundary, and every musician, instrument, stave and measure on the way down, as well as each layout and its views, since the walk passes through those too; never a voice or an item. A measure it answers true for is not in the stream, nor are its voices and items; a musician, instrument or stave it answers true for contributes none of its measures; and when it answers true for the boundary itself, the stream is empty. A layout adds nothing to the stream either way, as it holds no measures; skipping one saves the descent through its views.
 
 ```clojure
 ;; The opening of a walk over a piece with one stave, one measure, one voice
@@ -1122,6 +1123,7 @@ The options, with their defaults (`timewalk` in `ooloi.shared.ops.timewalk`):
 | `:end-measure` | `nil` (the last measure) | Last measure index walked, inclusive |
 | `:end-position` | `nil` (end of measure) | Last position walked within the end measure, inclusive |
 | `:grace-end-markers?` | `false` | Emit `[:end :Grace nil]` after each grace group |
+| `:skip` | `nil` (nothing skipped) | A predicate given each object on the way down to the measures, the boundary included; what it answers true for is left out, with everything under it |
 
 Let's explore the scope control options available.
 
