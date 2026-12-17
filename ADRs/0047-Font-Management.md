@@ -159,7 +159,7 @@ Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shar
 | Finale Legacy | Traditional engraved (Petrucci style) | MakeMusic | SIL OFL |
 | Leland (v0.80) | Traditional engraved (SCORE-inspired) | MuseScore | SIL OFL |
 | Sebastian (v1.35) | Traditional engraved (distinct character) | Florian Kretlow & Ben Byram-Wigfield | SIL OFL |
-| Eugene (v1.44) | Traditional engraved (French, c. 1900) | Mikko Patama | SIL OFL |
+| Eugene (v1.45) | Traditional engraved (French, c. 1900) | Mikko Patama | SIL OFL |
 | Petaluma (v1.065) | Handwritten (Real Book jazz) | Steinberg | SIL OFL |
 | Finale Jazz | Handwritten (bold jazz) | MakeMusic | SIL OFL |
 | Finale Broadway | Handwritten (theatre/copyist) | MakeMusic | SIL OFL |

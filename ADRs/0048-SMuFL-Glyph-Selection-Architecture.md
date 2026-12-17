@@ -269,7 +269,7 @@ The counts are of glyphs present. A glyph that lacks an anchor its use needs is 
 | Petaluma | 1,877 | Handwritten (Real Book jazz) |
 | Sebastian | 1,036 | Traditional engraved (distinct character) |
 | Finale Jazz | 713 | Handwritten (bold jazz) |
-| Eugene | 627 | Traditional engraved (French, c. 1900) |
+| Eugene | 629 | Traditional engraved (French, c. 1900) |
 | Finale Engraver | 534 | Traditional engraved (Urtext influence) |
 | Leland | 489 | Traditional engraved (SCORE-inspired) |
 | Finale Broadway | 427 | Handwritten (theatre/copyist) |
