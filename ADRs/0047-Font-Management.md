@@ -50,7 +50,7 @@ Two distinct rendering paths consume the same font data. The Skija GPU rendering
 
 ### Font Registry Component
 
-The font registry is an Integrant component with a standard lifecycle. Its state is a map of registered fonts keyed by font family name. Each entry contains:
+The font registry is an Integrant component with a standard lifecycle. Its state is a map of registered fonts keyed by family and style, as each font's name table gives them: Edwin's regular, italic, bold and bold italic are four fonts of one family. Each entry contains:
 
 | Field | Type | Description |
 |---|---|---|
