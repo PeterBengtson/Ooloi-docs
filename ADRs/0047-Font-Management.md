@@ -147,7 +147,7 @@ Computing a font's profiles takes from seconds to about three minutes, depending
 
 ### Bundled Fonts
 
-Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shared/resources/smufl-fonts/`, each with its companion SMuFL metadata JSON. Text fonts for lyrics, expression markings, and other text-alongside-music live in `shared/resources/music-text-fonts/`: the notation fonts' companions, and Old Standard, a text font of its own. The bundled fonts are read only from there, on the classpath of all three projects: the standalone backend lays pieces out with the fonts and their profiles, the frontend draws with them, and the packaged application holds each file once.
+Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shared/resources/smufl-fonts/`, each with its companion SMuFL metadata JSON. Text fonts for lyrics, expression markings, and other text-alongside-music live in `shared/resources/music-text-fonts/`: the notation fonts' companions, and six text fonts of their own: Old Standard, Common Serif, Crimson Pro, Edwin, Nepomuk and Splentinex. The bundled fonts are read only from there, on the classpath of all three projects: the standalone backend lays pieces out with the fonts and their profiles, the frontend draws with them, and the packaged application holds each file once.
 
 **Bundled notation fonts:**
 
@@ -165,13 +165,20 @@ Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shar
 | Finale Broadway | Handwritten (theatre/copyist) | MakeMusic | SIL OFL |
 | Finale Ash | Handwritten (legendary AshMusic) | MakeMusic | SIL OFL |
 
-**Bundled text font of its own:**
+**Bundled text fonts of their own:**
 
 | Font | Style | Developer | License |
 |---|---|---|---|
 | Old Standard (v2.7) | Modern serif of late 19th- and early 20th-century editions; Latin, Greek and Cyrillic; small capitals; regular, italic, bold and bold italic | Alexey Kryukov, revised by Robert Alessi and Antonis Tsolomitis | SIL OFL, without Reserved Font Names (`OldStandard-OFL.txt` beside the fonts) |
+| Common Serif (v1.050) | Book serif derived from Libertinus Serif; Latin, Greek, Cyrillic and Hebrew; small capitals; regular, medium, semi-bold and bold, each with its italic | Stefan Peev, from the work of Philipp H. Poll and Khaled Hosny | SIL OFL, with Reserved Font Names 'Common Serif', 'Linux Libertine', 'Biolinum' and 'STIX Fonts' (`CommonSerif-OFL.txt` beside the fonts) |
+| Crimson Pro (v1.004) | Old-style book serif, a redesign of Crimson; Latin; no small capitals; regular, medium, semi-bold and bold, each with its italic | Jacques Le Bailly, from Sebastian Kosch's Crimson | SIL OFL, no Reserved Font Name declared (`CrimsonPro-OFL.txt` beside the fonts) |
+| Edwin (v0.54) | New Century Schoolbook; Latin, Greek and Cyrillic; no small capitals; regular, italic, bold and bold italic | MuseScore, from URW++'s C059 | SIL OFL, with Reserved Font Name 'Edwin' (`Edwin-OFL.txt` beside the fonts) |
+| Nepomuk (v2.65) | The text type of engraved music plates, late 19th to mid-20th century; Latin, with Greek in the regular; small capitals in the regular and bold; regular, italic, bold and bold italic | Florian Kretlow and Ben Byram-Wigfield | SIL OFL, with Reserved Font Name 'Nepomuk' (`Nepomuk-OFL.txt` beside the fonts) |
+| Splentinex (v1.000) | Plantin revival; Latin; small capitals in the regular; regular, italic, bold and bold italic | Ben Byram-Wigfield, reworked by Daniel Benjamin Miller | SIL OFL, no Reserved Font Name declared (`Splentinex-OFL.txt` beside the fonts) |
 
 Old Standard is the revision CTAN's OldStandard package carries, the more comprehensive of the design's two builds. The other, Google Fonts' Old Standard TT, is TrueType, in three styles without a bold italic, with about 940 glyphs against CTAN's 1,850 to 1,930, no small capitals and no Greek, though its version number, 3.000, is the higher. A replacement is taken from CTAN, never from the higher number.
+
+Academico and Splentino are not bundled. Academico is, like Edwin, a version of New Century Schoolbook, and is distributed only inside another program's installer. So is Splentino, whose name is reserved; Splentinex is its freely distributed derivative.
 
 Bravura is the canonical fallback: it is always available, always loads first, and is the default music font of a piece whose house style names no other.
 
