@@ -39,6 +39,8 @@
 11. [Collaboration and Transport Switching](#11-collaboration-and-transport-switching)
 12. [Testing Model](#12-testing-model)
     - [12.5 Test Isolation Infrastructure](#125-test-isolation-infrastructure)
+      - [The Keyboard Does Nothing Until a Window Is Clicked](#the-keyboard-does-nothing-until-a-window-is-clicked)
+      - [Java Dies in `objc_msgSend` During Start-Up](#java-dies-in-objc_msgsend-during-start-up)
 13. [Architectural Invariants](#13-architectural-invariants)
 14. [Concluding Perspective](#14-concluding-perspective)
 - [Appendix: Key Bindings](#appendix-key-bindings)
@@ -364,7 +366,7 @@ Every managed Stage carries a `focused-listener` on its `focusedProperty` (attac
 
 `active-piece-id` (in `ui.core.active-window`) is one consumer: it resolves the **piece the foremost window belongs to** — a piece window's `:window/id`, the `:window/piece-id` of a window a piece owns, else `nil` — by reading the atom and looking the id up in the window registry (so a closed id self-corrects to `nil`). Save and Save As read it, so with a layout or Preferences window in front they act on the owning piece. Close asks a different question, through `active-closable-window-id`: the foremost window itself, when it is a piece window or one a piece owns. Close follows the *window* rather than the piece, because with an owned window in front it closes that window and leaves the piece window open ([ADR-0053](../ADRs/0053-Piece-Window-and-Piece-Preferences.md) §7). Both the command and its enablement read the same query, and the menu re-evaluates on `:window-focused`. Reading a *settled* value avoids the race a live-focus read hits when a *window* event (such as a close) triggers the refresh mid-transition.
 
-Beside it the UI Manager keeps a second piece of windowing state: the **focus-order record**, a vector of window ids with the most recently focused at the front, maintained by the same listener. Where the active-window id names *the* window the user is in, the record orders the ones beneath it, and it answers the question a single id cannot — which window comes next. Closing the foremost window reads it to bring the next survivor forward and focus it, which is what stops a close from leaving the application with no focused window at all (on macOS, where every window is owned by the hidden menu-bar host, activation would otherwise return to a window the user cannot see). The Quit save pass reads it to ask about open pieces from the top down, and the session snapshot serialises it as z-order.
+Beside it the UI Manager keeps a second piece of windowing state: the **focus-order record**, a vector of window ids with the most recently focused at the front, maintained by the same listener. Where the active-window id names *the* window the user is in, the record orders the ones beneath it, and it answers the question a single id cannot — which window comes next. Closing the foremost window reads it to bring the next survivor forward and focus it, so the window that has the focus next is the one the user was in before, not whichever the window system picks. The Quit save pass reads it to ask about open pieces from the top down, and the session snapshot serialises it as z-order.
 
 A window enters the record **only on gaining focus**, never on being registered, so it records genuine focus history rather than an order nobody chose. One consequence is worth stating because it is not obvious: a window that declares it must not take focus when opened — the ambient indicators of [ADR-0042](../ADRs/0042-UI-Specification-Format.md) — is deliberately excluded, because JavaFX offers no way to show a Stage without activating it, so such a window really does take focus briefly and hand it back. Left in the record it would sit directly behind whatever regained focus, and the next close would raise it. The exclusion keys on the window's own declaration rather than on any category, so a floating palette that *wants* focus simply omits the declaration and behaves like any other window.
 
@@ -2293,8 +2295,9 @@ Three things are worth knowing before diagnosing a focus failure yourself, becau
 with confidence here and disproved by measurement:
 
 - **It is not window activation.** `util.frontend/await-window-focus!` waits until the UI Manager's
-  `:active-window-id` names the window — its own settled record of real OS focus-gain — and the
-  failure survives that, moving down to the node assertion.
+  `:active-window-id` names the window — its own settled record of real OS focus-gain — and until the
+  Stage itself reports `isFocused`. The failure was measured to survive a wait on the record, moving
+  down to the node assertion.
 - **It is not a detached node.** cljfx patches the scene graph on every render, so a held reference
   *could* be an orphan; `:node-in-scene true` says it is not.
 - **Polling for a settled focus owner makes it worse.** Waiting for a non-nil owner proves only that
@@ -2309,6 +2312,46 @@ The identity of the actual focus owner is what distinguishes every one of the ca
 A residue remains, roughly one run in twelve: `await-node-focus!` times out *and* the reclaim never
 fires, meaning the focus owner never changed at all — the request was ignored outright and no event
 followed. That case has no evidence-backed explanation. Measure it before theorising.
+
+#### The Keyboard Does Nothing Until a Window Is Clicked
+
+Ooloi shows two Stages nobody can see: the owner of the notification Popup, and on macOS the
+menu-bar host that owns every managed window. Each is one pixel large, transparent and off the
+screen. macOS gives the keyboard focus to any window that can take it, without being asked, and does
+so 50 to 250 ms after the first window has opened and had the focus. The call stack at that moment
+begins at `com.sun.glass.ui.Window.notifyFocus` and holds no Ooloi code. While a hidden window has
+the focus every key is lost, and a click in a window brings it back.
+
+So `init-notification-overlay!` and `init-menu-bar-host!` make their window unable to take it, with
+`setFocusable(false)` on its `com.sun.glass.ui.Window`, the switch JavaFX sets on its own popups.
+JavaFX has no public counterpart. The system menu bar does not need the host to have the focus:
+JavaFX looks for the menus from the window that has it and follows the owners up to the host, and
+with no managed window open the menus and their shortcuts still answer.
+
+In the suites the fault shows as tests that press a key after starting Ooloi and find that nothing
+received it. Two facts in `stacking_order_robot_test` hold it directly: each asks for the focus on one
+hidden window and requires that the window in front keeps it, and the comment above them says how to
+read a failure. To see who takes the focus in the running application, print the call stack from a
+listener on the hidden Stage's `focusedProperty`.
+
+#### Java Dies in `objc_msgSend` During Start-Up
+
+The JVM ends with SIGSEGV in `objc_msgSend` on the thread `QuantumRenderer-0`, with
+`MTLContext.nUpdateRenderTarget` called from `MTLSwapChain.createGraphics`, and leaves an
+`hs_err_pid` file in the project folder. A suite run exits with 134 and no Midje verdict, and the
+namespaces after the one running never run. It comes at an application start, while the notification
+overlay and the first window appear.
+
+It is a defect in JavaFX 27's Metal pipeline, which Ooloi corrects in its own copy of
+`com.sun.prism.mtl.MTLSwapChain` ([ADR-0005](../ADRs/0005-JavaFX-and-Skija.md) §Correcting a Defect
+in JavaFX). If it comes back, either the copy is not the class Java uses or JavaFX has changed
+beneath it. `ooloi.frontend.mtl-swap-chain-test` and `ooloi.shared.mtl-swap-chain-test` hold both,
+and each fact says what to do when it fails. `shared/dev/metal_crash_loop.clj` starts and stops the
+graphical application until it crashes; its docstring says how to run it, and how to give it JavaFX's
+own class, which on an Apple Silicon Mac crashes within a few hundred starts.
+
+On an Intel Mac every `lein` JVM and the bundle use the ES2 pipeline (`-Dprism.order=es2`), so the
+Metal swap chain does not run there.
 
 #### Waiting for Window Lifecycle Events
 

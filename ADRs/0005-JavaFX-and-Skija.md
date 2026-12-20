@@ -17,6 +17,7 @@ Under implementation
 - [Related Decisions](#related-decisions)
 - [Going Past the Toolkit: Native Platform Integration](#going-past-the-toolkit-native-platform-integration)
   - [The position on an unmaintained dependency](#the-position-on-an-unmaintained-dependency)
+- [Correcting a Defect in JavaFX](#correcting-a-defect-in-javafx)
 - [Theme Implementation](#theme-implementation)
 - [Copper Plate Aesthetic Principle](#copper-plate-aesthetic-principle)
 - [Notes](#notes)
@@ -138,7 +139,7 @@ A cross-platform toolkit is chosen for reach, and reach is bought with abstracti
 
 This is the first rationale point above — "native-like performance across different platforms" — taken to its conclusion. Native-*like* is where a toolkit stops; a music notation application that a professional will live inside all day has to go further, and the cost of doing so is bounded and known.
 
-**Today this bites in exactly one place: the macOS application menu** — the bold app-name menu carrying About, Hide, Hide Others, Show All and Quit. JavaFX has no first-class support for it, and its absence is conspicuous to any Mac user. Windows and Linux need no equivalent intervention, their menu conventions being close enough to JavaFX's own model. Three libraries supply what JavaFX does not:
+**Of native integration, today this bites in exactly one place: the macOS application menu** — the bold app-name menu carrying About, Hide, Hide Others, Show All and Quit. JavaFX has no first-class support for it, and its absence is conspicuous to any Mac user. Windows and Linux need no equivalent intervention, their menu conventions being close enough to JavaFX's own model. Three libraries supply what JavaFX does not:
 
 | Library | Version | Why it is here |
 |---|---|---|
@@ -163,6 +164,27 @@ The realistic prospects, in rough order of likelihood:
 **The escape hatch is what bounds the risk.** Any NSMenuFX defect is patchable at the Cocoa level from outside the library, by sending Objective-C messages directly and by replacing an item's native target and action with a direct pair. This has already been done once, for a real defect. Ooloi is therefore not held hostage to the library's state of repair for any individual menu item, which is what turns an unmaintained dependency from a structural risk into a maintenance cost.
 
 **The position, then:** stay on NSMenuFX while it works, patch specific defects at the Cocoa level as they arise, and escalate to option 3 or 4 only if the patch surface grows. This is where every serious JavaFX-on-macOS application stands; NSMenuFX is the de-facto standard precisely because no better option exists.
+
+## Correcting a Defect in JavaFX
+
+Going past the toolkit can also mean going into it. Where JavaFX has a defect that crashes Ooloi, no release Ooloi can move to fixes it, and nothing outside JavaFX avoids it without giving up Ooloi's own behaviour, Ooloi carries a corrected copy of the JavaFX class concerned, for as long as JavaFX has the defect.
+
+**One class is corrected: `com.sun.prism.mtl.MTLSwapChain`**, in JavaFX 27's Metal pipeline, the default on macOS. Glass replaces a window's Metal surface whenever the native view's live size changes. The swap chain wraps a new surface only when the size it last recorded changes, and its wrapper does not keep the surface it wraps alive. When the live size changes before the recorded one does, the swap chain draws through a surface that no longer exists, and the JVM dies with SIGSEGV in `objc_msgSend`, called from `MTLContext.nUpdateRenderTarget` and `MTLSwapChain.createGraphics`. OpenJDK has the defect as JDK-8397888. Any window that changes size can provoke it. Ooloi's notification overlay changes size with every notification, by design ([ADR-0042](0042-UI-Specification-Format.md) §Overlay geometry), and the crash comes during start-up, while the overlay and the first window appear.
+
+**The correction** keeps the address of the surface the swap chain wraps, and `lockResources` returns true when the window's surface is no longer that one at the same recorded size. That is JavaFX's own path for a lost surface: the caller builds a new Presentable, which wraps the current surface and repaints the whole scene. An ordinary resize goes JavaFX's own way. The copy differs from JavaFX's file in three places, each marked `Ooloi`.
+
+**Why not otherwise:**
+
+- Waiting for a JavaFX release that fixes it leaves the application crashing until then.
+- The ES2 pipeline hides the defect and gives up Metal, the native path on Apple Silicon ([ADR-0050](0050-Platform-Support-Policy.md) §GPU Rendering Path).
+- A notification overlay of fixed size takes the clicks in its corner of the screen, and one that does not animate loses its movement. Either way every other window that changes size stays exposed.
+- Keeping Ooloi's own resizes away from the paint does nothing for a window the user or the window system resizes.
+
+**How it is carried.** The source is `frontend/src/main/java/com/sun/prism/mtl/MTLSwapChain.java`, named in the `:java-source-paths` of the frontend and shared projects. Compiled into the project's `target/`, it comes before the JavaFX jars on the classpath, so the class loader takes it in their place. The application's jar holds only Ooloi's copy of the class, and the corrected source beside it. The file keeps Oracle's copyright header and its licence, GPL version 2 with the Classpath exception, under which a distribution of Ooloi that contains the corrected class makes that file's source available.
+
+**The guards.** `ooloi.frontend.mtl-swap-chain-test` and `ooloi.shared.mtl-swap-chain-test` hold that each project's class loader takes Ooloi's copy, that JavaFX is the version the copy is written against, and that the correction asks for a new Presentable when the surface has been replaced at the same size. Each fact says above it what to do when it fails. The version fact fails on the day JavaFX is upgraded, and says how to tell whether the copy can go. `shared/dev/metal_crash_loop.clj` starts and stops the graphical application until it crashes; given JavaFX's own class, it reproduces the crash within a few hundred starts on an Apple Silicon Mac.
+
+**When it goes.** When a JavaFX release fixes JDK-8397888, Ooloi moves to it, and the copy goes with its source-path entries and its tests.
 
 ## Theme Implementation
 
