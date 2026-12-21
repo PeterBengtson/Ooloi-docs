@@ -380,7 +380,7 @@ A bracket is drawn as SMuFL draws a bracket of variable height: a line, with `br
 
 Each end runs further out where its hook would come nearer than Minimum distance from bracket hooks to the music to the ink of its stave's first items: the clef, key and time signature of the outer staves, over which the hooks curl. The ink is measured on the glyphs' bottom and top profiles ([ADR-0056 §Four Profiles per Glyph](0056-Glyph-Geometry-from-Outlines.md#four-profiles-per-glyph)): `bracketBottom`'s highest ink against the lowest ink of the bottom stave's items, `bracketTop`'s lowest against the highest of the top stave's, wherever across x the two come within the clearance of each other. A glyph whose bands straddle the frame's counts in every band it meets, so that no profile understates the ink.
 
-<img src="../img/braces_brackets/bracket-system-starts.png" width="256" alt="A bracket over a five-line and a one-line stave at the starts of two systems, its hooks clear of the clef and the time signatures">
+<img src="../img/braces_brackets/bracket-system-starts.png" width="410" alt="A bracket over a five-line and a one-line stave at the starts of two systems, its hooks clear of the clef and the time signatures">
 
 *The Rite of Spring, the timpani and the gran cassa from 186, the starts of the first two systems on the part page: the bracket over a five-line and a one-line stave, its hooks clear of the bass clef and the time signatures, left of the page's margin. From the workbench, in Bravura.*
 
