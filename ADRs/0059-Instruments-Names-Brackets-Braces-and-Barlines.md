@@ -500,17 +500,20 @@ Brackets and braces nest to any depth. A bracket over the strings can hold a bra
 - **As near as ink allows**, the default: each moves in until its own ink stops it, so that a level of marks of different widths need not line up.
 - **In straight columns**: those of one level and one kind are moved alike, the one that needs most room deciding for all of them, so that a level stands in line however its marks differ.
 
-Five staves of one instrument, a bracket over the upper three and a sub-bracket over the lower two, and a brace outside each, the two braces at one level; as near as ink allows, the lower brace stands nearer its thinner sub-bracket, and in straight columns the two stand in line. From the reference model, in Bravura:
+The two placements differ only where the marks of one level and one kind need different room: where, at their heights, they face ink of different widths inside them.
+
+The woodwinds under a bracket, with a sub-bracket over the two flutes, and the strings under a long brace, with a sub-bracket over the two violins: the two sub-brackets stand at one level, the flutes' outside the bracket's line and the violins' outside the brace's upper arm. Each faces a thin line at its own height, so the two placements put them a tenth of a stave space apart, which no figure at this size shows. From the reference model, in Bravura:
 
 ```clojure
-;; the instrument's :brackets
-[{:kind :bracket :staves [0 2]}
- {:kind :sub-bracket :staves [3 4]}
- {:kind :brace :staves [0 2]}
- {:kind :brace :staves [3 4]}]
+;; the flutes
+[{:group :flutes :kind :sub-bracket}]
+;; the violins
+[{:group :violins :kind :sub-bracket}]
+;; the layout
+:sections {:woodwind :bracket, :strings :brace}
 ```
 
-<img src="../img/braces_brackets/nesting-ink.png" width="150" alt="As near as ink allows: the lower brace nearer its sub-bracket than the upper is to its bracket"> <img src="../img/braces_brackets/nesting-columns.png" width="150" alt="In straight columns: the two braces in line">
+<img src="../img/braces_brackets/nesting-ink.png" width="150" alt="Flutes under a sub-bracket outside the woodwinds' bracket, and violins under a sub-bracket outside the strings' long brace">
 
 **A bracket's ends stand where they would if it stood alone** at the opening line, clear of the clef, key and time signature of the staves it ends on, however far out it stands. So brackets that end on the same stave end at the same height.
 
