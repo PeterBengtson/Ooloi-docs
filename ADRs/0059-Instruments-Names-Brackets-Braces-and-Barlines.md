@@ -7,13 +7,13 @@ Accepted
 What a score shows of its instruments at the start of each system, and how they divide its barlines: their names, the brackets and braces that group their staves, and where a barline runs on from one stave to the next and where it breaks.
 
 - **The instruments decide.** An instrument's full name, short name and staves are defined in the Instrument Library and copied into the piece with the instrument ([ADR-0045](0045-Instrument-Library.md)); each layout draws the instruments it lists ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)). Where brackets and braces go follows from what those instruments say, where barlines break from what the instruments, their staves and the musicians who play them say, and both from whether the layout is organised in sections, each by a rule of its own.
-- **A barline's type is the most specific one given**: a stave's, an instrument's, a section's or the piece's. Where two neighbouring staves' types differ, or both are tick barlines or both short barlines, the barline breaks between them, and it is as wide as its widest stroke.
-- **The user can override both**: join or break any barline between any two neighbouring staves, hide any part of it, and add, remove or change any bracket or brace. The layout holds all of it.
-- **A label is centred on the staves it covers.** Where a named stave stands above unnamed ones, its name covers them too.
 - **Brackets and braces stand in the left margin.** Left of the system's opening line, they follow the system's x and its place's inset, and move no spring.
+- **Four kinds of mark.** Beside the bracket and the brace, a bar, a bracket without hooks, and a sub-bracket, a thin line with square hooks.
 - **A bracket clears the ink beside it.** Its ends run further out where a hook would come too near its stave's clef, key or time signature, measured on the glyphs' bottom and top profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)).
 - **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, the flat brace from a font of the user's choosing, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
-- **Four kinds of mark.** Beside the bracket and the brace, a bar, a bracket without hooks, and a sub-bracket, a thin line with square hooks.
+- **A label is centred on the staves it covers.** Where a named stave stands above unnamed ones, its name covers them too.
+- **A barline's type is the most specific one given**: a stave's, an instrument's, a section's or the piece's. Where two neighbouring staves' types differ, or both are tick barlines or both short barlines, the barline breaks between them, and it is as wide as its widest stroke.
+- **The user can override both**: join or break any barline between any two neighbouring staves, hide any part of it, and add, remove or change any bracket or brace. The layout holds all of it.
 
 Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. The value of that distance, which name each system shows, and where names stand across the margin are open items.
 
@@ -25,9 +25,12 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
   - [Where It Is Drawn](#where-it-is-drawn)
   - [Brace Forms in the Fonts](#brace-forms-in-the-fonts)
 - [Decision](#decision)
-  - [The Left Margin Stands Outside the System](#the-left-margin-stands-outside-the-system)
   - [What Each Object Says](#what-each-object-says)
+  - [What Decides](#what-decides)
   - [Instrument Groups](#instrument-groups)
+  - [Brackets and Braces as Data](#brackets-and-braces-as-data)
+  - [The User's Changes, by the Staves Covered](#the-users-changes-by-the-staves-covered)
+  - [The Left Margin Stands Outside the System](#the-left-margin-stands-outside-the-system)
   - [Brackets](#brackets)
   - [A Bracket Clears the Ink Beside It](#a-bracket-clears-the-ink-beside-it)
   - [Bars and Sub-brackets](#bars-and-sub-brackets)
@@ -38,8 +41,7 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
   - [A Form a Font Lacks Is Bravura's](#a-form-a-font-lacks-is-bravuras)
   - [Braces over Reduced Staves](#braces-over-reduced-staves)
   - [Nesting](#nesting)
-  - [Brackets and Braces as Data](#brackets-and-braces-as-data)
-  - [The User's Changes, by the Staves Covered](#the-users-changes-by-the-staves-covered)
+  - [Names](#names)
   - [Barlines Joined and Broken](#barlines-joined-and-broken)
   - [A Barline's Type](#a-barlines-type)
   - [Barlines as Data](#barlines-as-data)
@@ -49,7 +51,6 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
     - [Examples, from the Simplest](#examples-from-the-simplest)
     - [What the Rule Gives](#what-the-rule-gives)
   - [Gestures on the Score Page](#gestures-on-the-score-page)
-  - [Names](#names)
   - [Settings](#settings)
 - [Invariants and Property Tests](#invariants-and-property-tests)
 - [Alternatives Considered](#alternatives-considered)
@@ -95,9 +96,7 @@ Petaluma declares its four alternates without bounding boxes in its metadata; th
 
 ## Decision
 
-### The Left Margin Stands Outside the System
-
-Brackets and braces stand wholly left of the system's opening line, a bracket's hooks excepted, which curl over the outer staves. Each is placed from the system's x, the opening line, so it follows the system wherever the page puts it, its place's inset among it ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). Neither moves a spring, a note or a break: Stages 1 to 4 compute the same with or without them.
+The decision has three parts. The left margin: which brackets and braces stand, how they are stated, how each is drawn and nested, and the names beside them. The barlines: where each joins and breaks, its type, how they are stated, and what the rule gives. And what the user does to both on the score page, with the settings that govern the drawing.
 
 ### What Each Object Says
 
@@ -121,6 +120,53 @@ In the visual hierarchy, what stands in a score or part is decided on the layout
 
 Which brackets and braces stand is decided once for the layout, so a change to one of them, wherever it is made, is stored there and holds for all its systems. Each covers those of its staves that a system shows, since a stave silent throughout a system can be suppressed there ([B12](#open-items)). One that joins instruments, a section's, a group's or the user's, is not drawn in a system that shows only one of them, having nothing to join there. How one of them looks in one system, moved or reshaped there, is an adjustment to what is drawn. It is the user's data too, held with the view that draws it, and reformatting takes it in and never discards it ([ADR-0028 §Staleness](0028-Hierarchical-Rendering-Pipeline.md#a-stale-mark-names-work-it-never-licenses-discarding-an-adjustment)). How it follows when its measures move to another system is an open item ([B10](#open-items)).
 
+### What Decides
+
+Every question the left margin and the barlines answer has a default, and the objects above can each say something more specific. The most specific statement decides; where nothing more specific is said, what is below it stands. Each table runs from the default, at the top, to what decides over everything, at the bottom.
+
+**Which brackets and braces stand** over a run of staves:
+
+| From the default up | Stated in | Counts in | Stands |
+| --- | --- | --- | --- |
+| Nothing | | every layout | |
+| A section's mark | the instruments' `:family`, which says what section each is in, and the layout's `:sections`, which says which families are sections and the kind of each | a layout organised in sections; a section of one instrument of one stave only where the layout's `:bracket-one-stave-sections?` is on | nearest the staves |
+| A group's mark | an entry with a `:group` in the `:brackets` of each instrument of the group ([Instrument Groups](#instrument-groups)) | a layout organised in sections, over two or more neighbours of one family that name the same group | outside its section's mark, in the order of the instruments' lists, from the staves outwards |
+| An instrument's own mark | an entry without a `:group` in the instrument's `:brackets` | every layout | outside its section's mark, in the order of the instrument's list, from the staves outwards |
+| The user's change | the layout's `:brackets` | that layout alone | in the place of what the instruments and the sections put over the same staves; over other staves, added outside every larger mark it overlaps and inside every smaller ([The User's Changes](#the-users-changes-by-the-staves-covered)) |
+
+**A stave's type at a barline** ([A Barline's Type](#a-barlines-type)):
+
+| From the default up | Stated in |
+| --- | --- |
+| Thin | |
+| The piece's type | the piece's `:barline-types` |
+| Its family's type | the piece's `:family-barline-types` |
+| Its instrument's type | the instrument's `:barline-types` |
+| Its own type | the stave's `:barline-types` |
+
+**Whether a barline joins two neighbouring staves** ([Barlines Joined and Broken](#barlines-joined-and-broken)):
+
+| From the default up | Stated in |
+| --- | --- |
+| Joined | |
+| Broken by a stated break: by the upper's musician after it or the lower's before it, where they are two; by the upper's instrument after it or the lower's before it, where they are two; by the upper stave after it or the lower before it, within one instrument; or, in a layout organised in sections, by a change of section | `:barline-break-before?` and `:barline-break-after?` of the musician, the instrument and the stave; the layout's `:sections` |
+| Joined, where the barline's type is one that runs through every stave | the piece's setting `:barline-joins-by-type`, `#{:final}` by default |
+| The user's entry for the two at every barline | the layout's `:barlines`, under `:every` |
+| The user's entry for the two at that barline | the layout's `:barlines`, under the measure the barline closes |
+| Broken, whatever is stated, where the two staves' types differ there, or both are tick barlines or both short barlines | the types, as the second table gives them |
+
+**Whether a part of a barline is drawn** ([The Layout's Barlines](#the-layouts-barlines)): a part between two staves the barline does not join is never drawn; any other part is decided so:
+
+| From the default up | Stated in the layout's `:barlines` |
+| --- | --- |
+| Drawn | |
+| The whole stack's entry at every barline | `:all` under `:every` |
+| The part's own entry at every barline | the part under `:every` |
+| The whole stack's entry at that barline | `:all` under the measure |
+| The part's own entry at that barline | the part under the measure |
+
+An entry that shows a part therefore decides over a wider one that hides it, and whether a hidden part keeps its space is read with the entry that hides it.
+
 ### Instrument Groups
 
 In orchestral music the woodwinds, the brass and the strings have a bracket each, or in some scores a long brace. Pianos, harps and marimbas have none, and the percussion varies from score to score. In a chamber piece for flute, oboe and violin no section has a bracket, though one may stand around all three. What decides is how the score is organised, not how many play: an orchestral score has a woodwind section at the top, a brass section under it, a string section at the bottom or near it, and anything in between.
@@ -129,10 +175,197 @@ In orchestral music the woodwinds, the brass and the strings have a bracket each
 - **The layout says which families are sections, and what each stands under**: a bracket, a brace, a bar or a sub-bracket. Any family can be one, the percussion among them, and the strings can have a long brace or a bar where the woodwinds and the brass have brackets. Each section of two or more instruments stands under its kind, and barlines break between sections. A family the layout does not name has none.
 - **A section of one stave stands under its kind where the layout says so.** A section of one instrument with one stave, a lone horn among the brass, has nothing to join, and by default no bracket; where the layout's Bracket sections of one stave is on, it stands under its section's kind as a larger section does, as some publishers' scores show it. A section of one instrument of several staves is left as it is, its own brace or bracket saying what it needs.
 - **A layout is organised in sections where it names any.** By default it names none, and barlines run through from one family to the next. One that is put in sections starts with brackets on the woodwinds, the brass and the strings, for the user to change. Layouts of one piece can differ in this.
-- **An instrument can name a group within its section**, as the first and second violins do within the strings. In a layout in sections, two or more neighbours that name the same group stand under a bracket or brace of their own. The library gives an instrument the groups it starts with, and in a piece, where the instrument is its own copy, they can be changed.
+- **An instrument can name a group within its section**, as the first and second violins do within the strings, by an entry in its own `:brackets` whose `:group` is a keyword, `:violins` for the violins ([How a group is formed](#brackets-and-braces-as-data)). In a layout in sections, two or more neighbours that name the same group stand under a bracket or brace of their own. The library gives an instrument the groups it starts with, and in a piece, where the instrument is its own copy, they can be changed.
 - **The user has the last word.** Any bracket or brace can be added, removed or changed, and the layout holds the change, as it holds the overrides of barlines. So a bracket is put around all the instruments of a chamber piece, the strings' bracket is made to begin below a solo violin that stands above them, and the trumpets and the trombones of a big band are given one each.
 
+**How families and groups combine.** A family makes a section, and a group lies within one. They are two statements on the instrument, `:family` and an entry with a `:group`, and both count only where the layout is organised in sections. Take a string orchestra, Violino I, Violino II, Viola, Violoncello and Contrabbasso, each violin with `:group :violins`, as the library gives them:
+
+| The layout's `:sections` | What stands |
+| --- | --- |
+| `{}`, not organised in sections | nothing: neither the strings' section nor the violins' group counts |
+| `{:strings :bracket}` | a bracket over all five, the strings' section, nearest the staves; and a brace over the two violins, their group, outside it |
+| `{:strings :brace}` | a long brace over all five, and the violins' brace outside it |
+
+An instrument's own marks, which name no group, stand in every layout: a piano after these strings keeps its brace in each of the three, and stands in no section of theirs, its family being `:keyboard`.
+
 What an instrument says of its brackets and braces and what it says of its barlines ([Barlines Joined and Broken](#barlines-joined-and-broken)) are two statements.
+
+### Brackets and Braces as Data
+
+What stands in the left margin is stated in four fields, and each holds only what nothing else says. A field called `:brackets` holds braces, bars and sub-brackets as well.
+
+| Field | What it says | Its form |
+| --- | --- | --- |
+| The instrument's `:brackets` | what stands over its own staves, or is shared with its neighbours | a list, from the staves outwards |
+| The layout's `:sections` | which families are sections, and what each stands under | a map from family to kind |
+| The layout's `:bracket-one-stave-sections?` | whether a section of one instrument of one stave stands under its kind | a boolean, false by default |
+| The layout's `:brackets` | what the user has changed | a map from the staves covered, a set, to a list, from the staves outwards |
+
+One principle decides between a list and a set: **an order is written down only where nothing else knows it.** Which of two brackets stands nearer the staves is known nowhere else, so brackets are always in a list. Which of two staves stands higher is known by the layout, so the user's changes give their staves as a set.
+
+**The instrument's `:brackets`** is a list, from the staves outwards, of what its family does not say. The bracket or brace of its section is never in it. Each entry is a map:
+
+- **Every entry has a `:kind`**, `:bracket`, `:brace`, `:bar` or `:sub-bracket`: a bar is a bracket without hooks, and a sub-bracket a thin line with square hooks ([Bars and Sub-brackets](#bars-and-sub-brackets)). The rule that finds what stands treats every kind alike; what a kind looks like is decided where it is drawn.
+- **With `:group`**, an entry belongs to the group its `:group` gives, and covers the staves of every instrument in that group, as below; it is drawn only in a layout organised in sections.
+- **With `:staves`**, it covers those of the instrument's staves, the first and the last by position, counted from 0. The library's staves have no ids to be named by, so they are named by their places, and a place changes when staves do. An edit that adds, removes or moves a stave therefore adjusts the positions with it, so that the entry keeps to its staves.
+- **With neither**, it covers all the instrument's own staves, however many there are: a piano given a third stave keeps its brace over all of them.
+
+**How a group is formed.** A group is declared nowhere but in the instruments that make it up. Each of them holds, in its own `:brackets`, an entry with a `:group`, whose value is a Clojure keyword: in `{:group :violins :kind :brace}`, the group is `:violins`. That value is free. No list of groups exists, any keyword is valid, and whoever writes the entry chooses it; it is not the instrument's `:name`, and not its `:family`. In a layout organised in sections, and in no other, the groups are formed from the layout's instruments in order from the top:
+
+- **A group is a run of neighbours with the same `:group`.** Two or more instruments next to each other in the layout, each holding an entry whose `:group` is the same keyword, are one group, and its bracket or brace covers all their staves.
+- **A group lies within its section.** The run ends where the family changes, so that neighbours of two families with the same `:group` are two runs.
+- **One instrument is no group.** An instrument none of whose neighbours holds an entry with its `:group` has nothing drawn for it.
+- **An instrument without that `:group` splits the run.** Standing between two that have it, it leaves two runs, each a group only where it has two or more instruments.
+
+**The library's groups.** Every violin in the bundled library holds an entry with `:group :violins`: its 60 violin records, unnumbered, first, second and divisi, in each of its languages. Twelve carry `[{:group :violins :kind :brace}]`, and the 48 divisi records `[{:group :violins :kind :brace} {:kind :brace}]`, their own brace over their divisi staves standing outside the group's, the smaller outside the larger ([Nesting](#nesting)). No other instrument in the library holds a `:group`. A user makes a group by giving the instruments that are to form it entries with the same `:group`, in the piece, where each instrument is its own copy.
+
+| The layout's instruments, from the top, each with the `:group` of its entry where it has one | The groups formed, in a layout in sections |
+| --- | --- |
+| Violino I `:violins`, Violino II `:violins`, Viola, Violoncello | one: a brace over the two violins, outside the strings' bracket, as drawn below |
+| Violino I `:violins`, Viola, Violino II `:violins` | none: the viola splits the run into two runs of one instrument |
+| Violino I `:violins`, Viola, Violoncello | none: one instrument is no group |
+| Violino I `:violins`, Violino II `:violins`, Viola `:violins` | one: a brace over all three, the viola's entry having `:group :violins` too |
+| Flauto I `:flutes`, Flauto II `:flutes`, Oboe | one: a brace over the two flutes, a group the user has made |
+
+In a layout with no sections, none of these is drawn.
+
+Each figure in this section is the drawing of the data above it, cut to the system's start; from the reference model, in Bravura.
+
+```clojure
+;; a flute, a trumpet, violas
+[]
+```
+
+<img src="../img/braces_brackets/brackets-none.png" width="150" alt="A flute, a trumpet and violas, in a layout with no sections, with no bracket or brace">
+
+```clojure
+;; first violins, and second violins the same
+[{:group :violins :kind :brace}]
+```
+
+<img src="../img/braces_brackets/brackets-violins-group.png" width="150" alt="First and second violins, violas and a cello in a layout whose strings are a section under a bracket: the violins' brace outside the strings' bracket">
+
+In a layout whose strings are a section under a bracket, as here, the violins' brace stands outside it.
+
+```clojure
+;; a piano, a harp
+[{:kind :brace}]
+```
+
+<img src="../img/braces_brackets/brackets-piano.png" width="150" alt="A piano's two staves under its brace">
+
+```clojure
+;; an organ: the manuals
+[{:kind :brace :staves [0 1]}]
+```
+
+<img src="../img/braces_brackets/brackets-organ.png" width="150" alt="An organ's three staves, a brace over the two manual staves and none over the pedal stave">
+
+```clojure
+;; SSAATTBB
+[{:kind :bracket}
+ {:kind :brace :staves [0 1]}
+ {:kind :brace :staves [2 3]}
+ {:kind :brace :staves [4 5]}
+ {:kind :brace :staves [6 7]}]
+```
+
+<img src="../img/braces_brackets/brackets-ssaattbb.png" width="150" alt="A choir's eight staves under a bracket, with a brace over each pair outside it">
+
+```clojure
+;; Ligeti's piano: the larger brace outside the smaller
+[{:kind :brace :staves [1 2]}
+ {:kind :brace}]
+```
+
+<img src="../img/braces_brackets/brackets-ligeti.png" width="150" alt="A piano's three staves, a brace over the lower two and a larger brace over all three outside it">
+
+**The layout's `:sections`** gives each family that is a section its kind, and is empty where the layout is not organised in sections:
+
+```clojure
+:sections {:woodwind   :bracket
+           :brass      :bracket
+           :percussion :bracket
+           :strings    :brace}
+```
+
+<img src="../img/braces_brackets/brackets-sections.png" width="150" alt="A flute, an oboe, a horn, a trumpet, the timpani, a gran cassa, a violin, violas and a cello: the woodwind, the brass and the percussion each under a bracket, the strings under a long brace">
+
+**The layout's `:bracket-one-stave-sections?`** is true where a section of one instrument of one stave stands under its section's kind too, and false by default ([Instrument Groups](#instrument-groups)). A flute, an oboe, a horn, a violin and a cello, the woodwind, the brass and the strings each a section under a bracket: the horn, alone in its section, stands under none by default.
+
+```clojure
+:bracket-one-stave-sections? false
+```
+
+<img src="../img/braces_brackets/brackets-one-stave-off.png" width="150" alt="The horn, alone among the brass, with no bracket">
+
+With it on, the horn stands under its section's bracket:
+
+```clojure
+:bracket-one-stave-sections? true
+```
+
+<img src="../img/braces_brackets/brackets-one-stave-on.png" width="150" alt="The horn under a bracket of its own">
+
+**The layout's `:brackets`** holds what the user has changed.
+
+### The User's Changes, by the Staves Covered
+
+Each entry in the layout's `:brackets` answers two questions: which staves, and what stands over them.
+
+```clojure
+:brackets {#{flute oboe bassoon}    [{:kind :brace}]     ; another kind here
+           #{violin-1 violin-2}     []                   ; removed
+           #{timpani gran-cassa}    [{:kind :bracket}]}  ; added
+```
+
+A flute, an oboe, a bassoon, the timpani, a gran cassa and first and second violins, the woodwind and the strings each a section under a bracket and the violins naming their group's brace: first without these entries, then with them.
+
+<img src="../img/braces_brackets/brackets-user-before.png" width="150" alt="The woodwinds under a bracket, the timpani and the gran cassa under nothing, the violins under the strings' bracket with their brace outside it"> <img src="../img/braces_brackets/brackets-user-after.png" width="150" alt="The woodwinds under a brace, the timpani and the gran cassa under a bracket, the violins under nothing">
+
+- **The key says which staves**: the set of all the staves covered, by their ids, which the examples write as words.
+- **The value says what stands over them**: a list of everything that does, from the staves outwards as an instrument's list is, and empty where nothing does. So adding, changing and removing are one operation, writing the list for those staves.
+
+**The key is a set because the layout knows the order.** A layout lists its musicians, a musician its instruments, and an instrument its staves, and so the order of the staves on the page is stated once, there. A bracket stands from the highest to the lowest of its staves in that order, and covers every stave between the two. An entry therefore stays right, untouched, however the staves are moved or others put among them, and a stave that is gone is only dropped from it. A user has put a bracket around three woodwinds, `{#{flute oboe bassoon} [{:kind :bracket}]}`:
+
+| What happens | The staves, from the top | The bracket stands | As drawn, a violin below |
+| --- | --- | --- | --- |
+| Nothing | flute, oboe, bassoon | from the flute to the bassoon | <img src="../img/braces_brackets/user-bracket-nothing.png" width="150" alt="A bracket from the flute to the bassoon"> |
+| The bassoon is moved to the top | bassoon, flute, oboe | from the bassoon to the oboe | <img src="../img/braces_brackets/user-bracket-moved.png" width="150" alt="A bracket from the bassoon, now at the top, to the oboe"> |
+| A clarinet is put in among them | flute, oboe, clarinet, bassoon | from the flute to the bassoon, over the clarinet too | <img src="../img/braces_brackets/user-bracket-inserted.png" width="150" alt="A bracket from the flute to the bassoon, over the clarinet between them"> |
+| The bassoon is deleted, or taken out of the layout | flute, oboe | from the flute to the oboe | <img src="../img/braces_brackets/user-bracket-deleted.png" width="150" alt="A bracket from the flute to the oboe"> |
+| The bassoon is silent, and not shown in one system | flute, oboe, in that system | from the flute to the oboe in that system | <img src="../img/braces_brackets/user-bracket-suppressed.png" width="150" alt="The bassoon not shown: a bracket from the flute to the oboe"> |
+| All three are deleted | none of them | nowhere | <img src="../img/braces_brackets/user-bracket-all-deleted.png" width="150" alt="The violin alone, with no bracket"> |
+
+**The value is a list because only the user knows the order.** It is also what tells two apart that cover the same staves. Where a layout's only strings are first and second violins, the strings' bracket and the violins' brace cover the same two, and the entry says which of them remain:
+
+```clojure
+#{violin-1 violin-2}  [{:kind :bracket} {:kind :brace}]   ; as the family and the group have it
+```
+
+<img src="../img/braces_brackets/brackets-violins-both.png" width="150" alt="The two violins under the strings' bracket, their brace outside it">
+
+```clojure
+#{violin-1 violin-2}  [{:kind :bracket}]                  ; the user has removed the brace
+```
+
+<img src="../img/braces_brackets/brackets-violins-bracket.png" width="150" alt="The two violins under the bracket alone">
+
+```clojure
+#{violin-1 violin-2}  []                                  ; the user has removed both
+```
+
+<img src="../img/braces_brackets/brackets-violins-none.png" width="150" alt="The two violins under nothing">
+
+- **An entry takes the place of what the instruments and the sections say** from the same highest to the same lowest stave.
+- **One over other staves is added to them**, by the normal order: outside every larger one it overlaps, and inside every smaller. Two the user has added that are as large as each other and overlap in part stand in order from the top. A smaller one inside a larger, as in Ligeti's étude, stands within one instrument, whose own list states the order.
+- **What the map does not name follows the instruments and the sections**, and goes on following them when they change.
+- **Dragging an end to another stave** takes the bracket or brace from the old set's list and places it in the new set's, in one edit.
+- **A stave that is gone is dropped from every set that names it.** Deleting a stave, an instrument or a musician from the piece removes its staves' ids from the user's changes in every layout, and taking a musician out of a layout removes them from that layout's alone. An id that something in the piece still has is kept, so that an instrument moved to another musician keeps its brackets. An entry left with no staves is removed, and two left over the same staves become one holding both lists, the list of the one that covered more staves nearest the staves, and where they covered as many, the staves' ids decide which comes first, so that the result never depends on the order in which the map holds them. Cloning a piece, which gives every stave a new id, gives the sets the copies' ids, as it does the layout's references to its musicians ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)).
+
+### The Left Margin Stands Outside the System
+
+Brackets and braces stand wholly left of the system's opening line, a bracket's hooks excepted, which curl over the outer staves. Each is placed from the system's x, the opening line, so it follows the system wherever the page puts it, its place's inset among it ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). Neither moves a spring, a note or a break: Stages 1 to 4 compute the same with or without them.
 
 ### Brackets
 
@@ -147,7 +380,7 @@ A bracket is drawn as SMuFL draws a bracket of variable height: a line, with `br
 
 Each end runs further out where its hook would come nearer than Minimum distance from bracket hooks to the music to the ink of its stave's first items: the clef, key and time signature of the outer staves, over which the hooks curl. The ink is measured on the glyphs' bottom and top profiles ([ADR-0056 §Four Profiles per Glyph](0056-Glyph-Geometry-from-Outlines.md#four-profiles-per-glyph)): `bracketBottom`'s highest ink against the lowest ink of the bottom stave's items, `bracketTop`'s lowest against the highest of the top stave's, wherever across x the two come within the clearance of each other. A glyph whose bands straddle the frame's counts in every band it meets, so that no profile understates the ink.
 
-![A bracket over a five-line and a one-line stave at the starts of two systems, its hooks clear of the clef and the time signatures](../img/braces_brackets/bracket-system-starts.png)
+<img src="../img/braces_brackets/bracket-system-starts.png" width="256" alt="A bracket over a five-line and a one-line stave at the starts of two systems, its hooks clear of the clef and the time signatures">
 
 *The Rite of Spring, the timpani and the gran cassa from 186, the starts of the first two systems on the part page: the bracket over a five-line and a one-line stave, its hooks clear of the bass clef and the time signatures, left of the page's margin. From the workbench, in Bravura.*
 
@@ -167,7 +400,7 @@ A string quartet under a bar, and first and second violins under a sub-bracket o
 :sections {:strings :bar}
 ```
 
-![A string quartet under a bar](../img/braces_brackets/bar.png)
+<img src="../img/braces_brackets/bar.png" width="150" alt="A string quartet under a bar">
 
 ```clojure
 ;; first and second violins
@@ -176,15 +409,15 @@ A string quartet under a bar, and first and second violins under a sub-bracket o
 :sections {:strings :bracket}
 ```
 
-![The violins' sub-bracket outside the strings' bracket](../img/braces_brackets/sub-bracket.png)
+<img src="../img/braces_brackets/sub-bracket.png" width="150" alt="The violins' sub-bracket outside the strings' bracket">
 
 **A sub-bracket outside a vertical surface** keeps a distance of its own from it. Where the mark inside it is a bracket, a bar or another sub-bracket, whose ink it faces is a vertical line, it keeps Sub-bracket distance from vertical surface from that line in place of Nested minimum distance, so that at 0 its hooks' tips touch the line, as most contemporary scores draw it. Outside a brace it keeps Nested minimum distance, and a bracket or a bar standing outside a sub-bracket keeps it too. The distance is chosen pair by pair as the nesting measures each mark against each one inside it, so it holds at every height, also where a sub-bracket meets a brace at some heights and a bracket at others. The violins' sub-bracket above stands at its default, 0.4; at 0 its hooks' tips touch the bracket's line:
 
-![The violins' sub-bracket, its hooks' tips touching the strings' bracket](../img/braces_brackets/sub-bracket-touching.png)
+<img src="../img/braces_brackets/sub-bracket-touching.png" width="150" alt="The violins' sub-bracket, its hooks' tips touching the strings' bracket">
 
 **Its hooks can run on to the opening line**, a common variation: where Sub-bracket hooks to the opening line says so, a sub-bracket at the second level, with only brackets or bars inside it, has its hooks continue across them exactly to the opening line, whatever the distance. It stands where nesting puts it, placed by its ordinary hooks; only its hooks are drawn longer. A sub-bracket at the first level, at any further level, or with another sub-bracket or a brace inside it keeps its hooks as they are. The violins' sub-bracket with Sub-bracket hooks to the opening line on:
 
-![The violins' sub-bracket, its hooks running across the strings' bracket to the opening line](../img/braces_brackets/sub-bracket-to-opening.png)
+<img src="../img/braces_brackets/sub-bracket-to-opening.png" width="150" alt="The violins' sub-bracket, its hooks running across the strings' bracket to the opening line">
 
 ### Braces
 
@@ -193,7 +426,7 @@ A brace covers the staves from the top line of its upper stave to the bottom lin
 - **Brace extension** takes every brace's ends past its outer lines, or short of them where it is negative, alike at both ends, from −1 to 1 stave space, 0 by default. The form is still chosen by the span, from line to line; the brace is drawn to the height its ends give it.
 - **Small brace scale X** and **Small brace scale Y** scale the small brace, the brace over one stave, across and upwards, so that it can be heavier than the font draws it, since the font's own is too slight over one stave. X makes it that many times as wide as its proportions give, 1.5 by default; Y makes it that many times as tall as its stave, 1.2 by default, scaled about the stave's middle so that it runs past each outer line by half what it gains, as a larger glyph would. The two are independent: its width is X times its proportions' whatever Y is. Brace extension adds to its ends after the scaling. The maximum width still bounds it.
 
-![A piano's two staves under one brace at the start of Ondine](../img/braces_brackets/brace-ondine.png)
+<img src="../img/braces_brackets/brace-ondine.png" width="487" alt="A piano's two staves under one brace at the start of Ondine">
 
 *Ondine, the opening measures: the piano's two staves under one brace. From the workbench, in Bravura.*
 
@@ -201,7 +434,7 @@ A brace covers the staves from the top line of its upper stave to the bottom lin
 
 The form is chosen by the span the brace covers, its height in stave spaces, not by the number of staves. Four settings give the forms their bands, each the span its form covers above the one before: Small brace from no span, then Standard brace, Large brace and Larger brace, and above them all the flat brace. A span at a band's end takes the next form. The defaults are midway between the spans of one, two, three, four or five, and six staves 6.5 stave spaces apart, so that the forms change at 9.25, 19.75, 30.25 and 51.25: the small brace for one stave, the standard brace for two, the large brace for three and the larger brace for four or five. Dragging the staves of a grand staff apart moves its brace on to a flatter form. A band of 0 covers no span, so its form is never used; with all four at 0 every brace is the flat brace.
 
-![Braces over one, two, three, four and six staves: braceSmall, brace, braceLarge, braceLarger and braceFlat](../img/braces_brackets/brace-forms.png)
+<img src="../img/braces_brackets/brace-forms.png" width="932" alt="Braces over one, two, three, four and six staves: braceSmall, brace, braceLarge, braceLarger and braceFlat">
 
 *The braces example at one, two, three, four and six staves, 6.5 stave spaces apart, at the default settings: `braceSmall`, `brace`, `braceLarge`, `braceLarger` and `braceFlat`, each with its proportion across (x/y) or that it is elongated algorithmically, the span it covers and the white between the staves. The small brace is 1.5 times as wide and 1.2 times as tall as the font draws it, the large and larger braces are narrowed across to the maximum width, and the flat brace, Finale Maestro's, is elongated algorithmically. From the workbench, in Bravura.*
 
@@ -214,7 +447,7 @@ A brace is scaled proportionally, as SMuFL has it, except that it is never wider
 
 Either way the brace is exactly the maximum width. Its width and rightmost point are read from its left and right profiles.
 
-![Braces over one, two, three, four and six staves at a maximum width of 3.0](../img/braces_brackets/brace-forms-max-width-3.png)
+<img src="../img/braces_brackets/brace-forms-max-width-3.png" width="932" alt="Braces over one, two, three, four and six staves at a maximum width of 3.0">
 
 *The same braces at a Brace maximum width of 3.0: the standard, large and larger braces at their own proportions; the small brace scaled as before, and the flat brace, which has a maximum width of its own, as before. From the workbench, in Bravura.*
 
@@ -232,7 +465,7 @@ Engraved braces stop growing wider after two or three staves; above that only th
 
 The values are placeholders, found on the workbench.
 
-![Braces over three, four, five, six and ten staves, each elongated by stretching and algorithmically](../img/braces_brackets/brace-elongation.png)
+<img src="../img/braces_brackets/brace-elongation.png" width="1978" alt="Braces over three, four, five, six and ten staves, each elongated by stretching and algorithmically">
 
 *The braces example at three, four, five, six and ten staves, 6.5 stave spaces apart, each brace twice: elongated by stretching, with its proportion across (x/y), then elongated algorithmically; the flat braces Finale Maestro's. From the workbench, in Bravura.*
 
@@ -246,7 +479,7 @@ Every font has every form. A form the font lacks is drawn from Bravura, which ha
 
 A brace over reduced staves is computed in those staves' own stave spaces, and its gap, its bands and its maximum width are scaled with them, as every profile on a reduced stave is scaled by its factor ([ADR-0056 §Transformations](0056-Glyph-Geometry-from-Outlines.md#transformations)): a harmonium's brace above a piano at a smaller size is the piano's brace at that size. A brace over staves of different sizes is an open item ([B7](#open-items)).
 
-![A harmonium's two smaller staves and a piano's two staves, each pair under its own brace](../img/braces_brackets/braces-two-sizes.png)
+<img src="../img/braces_brackets/braces-two-sizes.png" width="533" alt="A harmonium's two smaller staves and a piano's two staves, each pair under its own brace">
 
 *A harmonium over a piano at Rastral 3: each instrument's brace, the harmonium's at its staves' smaller size. From the workbench, in Bravura.*
 
@@ -277,167 +510,29 @@ A piano's five staves, a bracket over the upper three and a sub-bracket over the
  {:kind :brace :staves [3 4]}]
 ```
 
-![As near as ink allows: the lower brace nearer its sub-bracket than the upper is to its bracket](../img/braces_brackets/nesting-ink.png)
+<img src="../img/braces_brackets/nesting-ink.png" width="150" alt="As near as ink allows: the lower brace nearer its sub-bracket than the upper is to its bracket">
 
-![In straight columns: the two braces in line](../img/braces_brackets/nesting-columns.png)
+<img src="../img/braces_brackets/nesting-columns.png" width="150" alt="In straight columns: the two braces in line">
 
 **A bracket's ends stand where they would if it stood alone** at the opening line, clear of the clef, key and time signature of the staves it ends on, however far out it stands. So brackets that end on the same stave end at the same height.
 
 `allocation.left_margin` places them all. The distance's value is an open item ([B1](#open-items)).
 
-### Brackets and Braces as Data
+### Names
 
-What stands in the left margin is stated in four fields, and each holds only what nothing else says. A field called `:brackets` holds braces, bars and sub-brackets as well.
+An instrument's names are its full name and short name, and its staves' own, composed with its number by ADR-0054's function.
 
-| Field | What it says | Its form |
+Which staves have names says what each label covers, and a label is centred on the staves it covers:
+
+| Staves with names | For instance | Where the labels stand |
 | --- | --- | --- |
-| The instrument's `:brackets` | what stands over its own staves, or is shared with its neighbours | a list, from the staves outwards |
-| The layout's `:sections` | which families are sections, and what each stands under | a map from family to kind |
-| The layout's `:bracket-one-stave-sections?` | whether a section of one instrument of one stave stands under its kind | a boolean, false by default |
-| The layout's `:brackets` | what the user has changed | a map from the staves covered, a set, to a list, from the staves outwards |
+| None | A piano, a harp | The instrument's name, centred on all its staves |
+| The upper of a pair | An organ: Manual, –, Pedal; an eight-part choir: Soprano, –, Alto, –, Tenor, –, Bass, – | "Manual" and each voice's name, centred between the two staves of its pair; "Pedal" at its own stave |
+| Every stave | A choir on four staves: Soprano, Alto, Tenor, Bass | Each name at its own stave |
 
-One principle decides between a list and a set: **an order is written down only where nothing else knows it.** Which of two brackets stands nearer the staves is known nowhere else, so brackets are always in a list. Which of two staves stands higher is known by the layout, so the user's changes give their staves as a set.
+So a named stave above an unnamed one is the sign that the name is centred between them, and no field says it separately. The bundled library never names the hands of a keyboard instrument: the instrument's name is the label for both staves.
 
-**The instrument's `:brackets`** is a list, from the staves outwards, of what its family does not say. The bracket or brace of its section is never in it. Each figure in this section is the drawing of the data above it, cut to the system's start; from the reference model, in Bravura.
-
-```clojure
-;; a flute, a trumpet, violas
-[]
-```
-
-![A flute, a trumpet and violas, in a layout with no sections, with no bracket or brace](../img/braces_brackets/brackets-none.png)
-
-```clojure
-;; first violins, and second violins the same
-[{:group :violins :kind :brace}]
-```
-
-![First and second violins, violas and a cello in a layout whose strings are a section under a bracket: the violins' brace outside the strings' bracket](../img/braces_brackets/brackets-violins-group.png)
-
-In a layout whose strings are a section under a bracket, as here, the violins' brace stands outside it.
-
-```clojure
-;; a piano, a harp
-[{:kind :brace}]
-```
-
-![A piano's two staves under its brace](../img/braces_brackets/brackets-piano.png)
-
-```clojure
-;; an organ: the manuals
-[{:kind :brace :staves [0 1]}]
-```
-
-![An organ's three staves, a brace over the two manual staves and none over the pedal stave](../img/braces_brackets/brackets-organ.png)
-
-```clojure
-;; SSAATTBB
-[{:kind :bracket}
- {:kind :brace :staves [0 1]}
- {:kind :brace :staves [2 3]}
- {:kind :brace :staves [4 5]}
- {:kind :brace :staves [6 7]}]
-```
-
-![A choir's eight staves under a bracket, with a brace over each pair outside it](../img/braces_brackets/brackets-ssaattbb.png)
-
-```clojure
-;; Ligeti's piano: the larger brace outside the smaller
-[{:kind :brace :staves [1 2]}
- {:kind :brace}]
-```
-
-![A piano's three staves, a brace over the lower two and a larger brace over all three outside it](../img/braces_brackets/brackets-ligeti.png)
-
-- **Every entry has a `:kind`**, `:bracket`, `:brace`, `:bar` or `:sub-bracket`. The rule that finds what stands treats every kind alike; what a kind looks like is decided where it is drawn.
-- **With `:group`**, an entry covers the instrument and its neighbours that name the same group, and is drawn only in a layout organised in sections.
-- **With `:staves`**, it covers those of the instrument's staves, the first and the last by position, counted from 0. The library's staves have no ids to be named by, so they are named by their places, and a place changes when staves do. An edit that adds, removes or moves a stave therefore adjusts the positions with it, so that the entry keeps to its staves.
-- **With neither**, it covers all the instrument's own staves, however many there are: a piano given a third stave keeps its brace over all of them.
-
-**The layout's `:sections`** gives each family that is a section its kind, and is empty where the layout is not organised in sections:
-
-```clojure
-:sections {:woodwind   :bracket
-           :brass      :bracket
-           :percussion :bracket
-           :strings    :brace}
-```
-
-![A flute, an oboe, a horn, a trumpet, the timpani, a gran cassa, a violin, violas and a cello: the woodwind, the brass and the percussion each under a bracket, the strings under a long brace](../img/braces_brackets/brackets-sections.png)
-
-**The layout's `:bracket-one-stave-sections?`** is true where a section of one instrument of one stave stands under its section's kind too, and false by default ([Instrument Groups](#instrument-groups)). A flute, an oboe, a horn, a violin and a cello, the woodwind, the brass and the strings each a section under a bracket: the horn, alone in its section, stands under none by default.
-
-```clojure
-:bracket-one-stave-sections? false
-```
-
-![The horn, alone among the brass, with no bracket](../img/braces_brackets/brackets-one-stave-off.png)
-
-With it on, the horn stands under its section's bracket:
-
-```clojure
-:bracket-one-stave-sections? true
-```
-
-![The horn under a bracket of its own](../img/braces_brackets/brackets-one-stave-on.png)
-
-**The layout's `:brackets`** holds what the user has changed.
-
-### The User's Changes, by the Staves Covered
-
-Each entry in the layout's `:brackets` answers two questions: which staves, and what stands over them.
-
-```clojure
-:brackets {#{flute oboe bassoon}    [{:kind :brace}]     ; another kind here
-           #{violin-1 violin-2}     []                   ; removed
-           #{timpani gran-cassa}    [{:kind :bracket}]}  ; added
-```
-
-A flute, an oboe, a bassoon, the timpani, a gran cassa and first and second violins, the woodwind and the strings each a section under a bracket and the violins naming their group's brace: first without these entries, then with them.
-
-![The woodwinds under a bracket, the timpani and the gran cassa under nothing, the violins under the strings' bracket with their brace outside it](../img/braces_brackets/brackets-user-before.png)
-
-![The woodwinds under a brace, the timpani and the gran cassa under a bracket, the violins under nothing](../img/braces_brackets/brackets-user-after.png)
-
-- **The key says which staves**: the set of all the staves covered, by their ids, which the examples write as words.
-- **The value says what stands over them**: a list of everything that does, from the staves outwards as an instrument's list is, and empty where nothing does. So adding, changing and removing are one operation, writing the list for those staves.
-
-**The key is a set because the layout knows the order.** A layout lists its musicians, a musician its instruments, and an instrument its staves, and so the order of the staves on the page is stated once, there. A bracket stands from the highest to the lowest of its staves in that order, and covers every stave between the two. An entry therefore stays right, untouched, however the staves are moved or others put among them, and a stave that is gone is only dropped from it. A user has put a bracket around three woodwinds, `{#{flute oboe bassoon} [{:kind :bracket}]}`:
-
-| What happens | The staves, from the top | The bracket stands | As drawn, a violin below |
-| --- | --- | --- | --- |
-| Nothing | flute, oboe, bassoon | from the flute to the bassoon | <img src="../img/braces_brackets/user-bracket-nothing.png" width="150" alt="A bracket from the flute to the bassoon"> |
-| The bassoon is moved to the top | bassoon, flute, oboe | from the bassoon to the oboe | <img src="../img/braces_brackets/user-bracket-moved.png" width="150" alt="A bracket from the bassoon, now at the top, to the oboe"> |
-| A clarinet is put in among them | flute, oboe, clarinet, bassoon | from the flute to the bassoon, over the clarinet too | <img src="../img/braces_brackets/user-bracket-inserted.png" width="150" alt="A bracket from the flute to the bassoon, over the clarinet between them"> |
-| The bassoon is deleted, or taken out of the layout | flute, oboe | from the flute to the oboe | <img src="../img/braces_brackets/user-bracket-deleted.png" width="150" alt="A bracket from the flute to the oboe"> |
-| The bassoon is silent, and not shown in one system | flute, oboe, in that system | from the flute to the oboe in that system | <img src="../img/braces_brackets/user-bracket-suppressed.png" width="150" alt="The bassoon not shown: a bracket from the flute to the oboe"> |
-| All three are deleted | none of them | nowhere | <img src="../img/braces_brackets/user-bracket-all-deleted.png" width="150" alt="The violin alone, with no bracket"> |
-
-**The value is a list because only the user knows the order.** It is also what tells two apart that cover the same staves. Where a layout's only strings are first and second violins, the strings' bracket and the violins' brace cover the same two, and the entry says which of them remain:
-
-```clojure
-#{violin-1 violin-2}  [{:kind :bracket} {:kind :brace}]   ; as the family and the group have it
-```
-
-![The two violins under the strings' bracket, their brace outside it](../img/braces_brackets/brackets-violins-both.png)
-
-```clojure
-#{violin-1 violin-2}  [{:kind :bracket}]                  ; the user has removed the brace
-```
-
-![The two violins under the bracket alone](../img/braces_brackets/brackets-violins-bracket.png)
-
-```clojure
-#{violin-1 violin-2}  []                                  ; the user has removed both
-```
-
-![The two violins under nothing](../img/braces_brackets/brackets-violins-none.png)
-
-- **An entry takes the place of what the instruments and the sections say** from the same highest to the same lowest stave.
-- **One over other staves is added to them**, by the normal order: outside every larger one it overlaps, and inside every smaller. Two the user has added that are as large as each other and overlap in part stand in order from the top. A smaller one inside a larger, as in Ligeti's étude, stands within one instrument, whose own list states the order.
-- **What the map does not name follows the instruments and the sections**, and goes on following them when they change.
-- **Dragging an end to another stave** takes the bracket or brace from the old set's list and places it in the new set's, in one edit.
-- **A stave that is gone is dropped from every set that names it.** Deleting a stave, an instrument or a musician from the piece removes its staves' ids from the user's changes in every layout, and taking a musician out of a layout removes them from that layout's alone. An id that something in the piece still has is kept, so that an instrument moved to another musician keeps its brackets. An entry left with no staves is removed, and two left over the same staves become one holding both lists, the list of the one that covered more staves nearest the staves, and where they covered as many, the staves' ids decide which comes first, so that the result never depends on the order in which the map holds them. Cloning a piece, which gives every stave a new id, gives the sets the copies' ids, as it does the layout's references to its musicians ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)).
+Which name each system shows, and where names stand across the margin, are open items ([B2](#open-items)).
 
 ### Barlines Joined and Broken
 
@@ -454,29 +549,7 @@ What stands in the left margin and where the barlines inside the score break are
 - **The user has the last word.** Any barline can be joined or broken between any two neighbouring staves, whatever the musicians, the instruments, the staves and the types forced to join say, except where the two staves' types differ there, which leaves nothing one stroke could join, or where both are tick barlines or both short barlines, which are never drawn between staves ([A Barline's Type](#a-barlines-type)).
 - **The user can hide any part of a barline**: its stretch across a stave, its stretch between two staves, or the whole of it, through the full stack. Barlines hidden across the staves and drawn between them are the *Mensurstriche* of early-music editions. A hidden part is not drawn, and by default it gives up its space: each stave keeps room for the widest of the strokes still drawn at it, its own and those between it and its neighbours, so that *Mensurstriche* keep room for their strokes and a barline hidden through the full stack leaves none. Where the user chooses, a hidden part keeps its place and its space instead, and guards the ink beside it as if it were drawn; the choice is made with the parts hidden, and stays with them, so that one score can have *Mensurstriche* in one passage and a hidden barline that keeps its space in another. A hidden part that keeps its space is read only in Stage 5 and moves nothing; one that gives it up is an input to Stage 2, as a break is.
 
-A flute, an oboe, a horn, a trumpet, a violin and a cello in a layout organised in sections: the barlines join within each section and break between them. Each figure here is the drawing of the data above it, from the reference model, in Bravura.
-
-```clojure
-;; the layout
-:sections {:woodwind :bracket, :brass :bracket, :strings :bracket}
-```
-
-![Six staves in three sections, each under a bracket, the barlines joined within each section and broken between them](../img/barlines/sections-break.png)
-
-A violin, a piano and a cello, the piano breaking barlines before and after it: broken around the piano.
-
-```clojure
-;; the piano
-:barline-break-before? true, :barline-break-after? true
-```
-
-![A violin, a piano and a cello, the barlines broken above and below the piano](../img/barlines/suppressed-shown.png)
-
-The piano suppressed in the system: the violin and the cello stand together there and are joined, since what the piano says of its barlines says nothing of theirs.
-
-![The violin and the cello alone in the system, their barlines joined](../img/barlines/suppressed-hidden.png)
-
-**The layout holds the overrides and what is hidden**, as it holds its locks: user data that formatting reads and never writes ([ADR-0037 §Layout Is a Function of the Piece](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)). Two staves are neighbours only in a layout, and another layout may have an instrument between them. An override says join or break for one barline and one pair of staves, and holds in every system where the two stand together, also where a stave between them is suppressed there ([B12](#open-items)). Where there is none, the barline follows the instruments and its type, and goes on following them when they change. Overrides and hidden parts refer to their staves by their ids, so they are kept consistent with the piece as the layout's references to its musicians are ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)): remapped when the piece is cloned, and removed when a stave they refer to is deleted.
+The fields that state all of this are in [Barlines as Data](#barlines-as-data), and each case is drawn in its [examples](#examples-from-the-simplest).
 
 ### A Barline's Type
 
@@ -486,34 +559,13 @@ The piano suppressed in the system: the violin and the cello stand together ther
 
 **Tick and short barlines are never joined.** Two neighbouring staves are broken where the barline is a tick barline on both or a short barline on both, before the user's entries and the types forced to join, since each is a single thin line on its own stave and is never drawn between staves ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)).
 
-**A winged repeat's wings stand at the outer ends of each run of staves its barline joins**: a top wing on the run's highest stave and a bottom wing on its lowest, so that a run of joined staves takes one pair of wings and a stave joined to nothing takes both ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). In a piano trio, the piano breaking barlines before and after it; each figure in this section is the drawing of the data above it, from the reference model, in Bravura:
+**A winged repeat's wings stand at the outer ends of each run of staves its barline joins**: a top wing on the run's highest stave and a bottom wing on its lowest, so that a run of joined staves takes one pair of wings and a stave joined to nothing takes both ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)).
 
-```clojure
-;; the piece
-:barline-types {1 :winged-end-repeat}
-```
+**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: the cautionaries after a final barline, the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A section's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else.
 
-![A winged end repeat in a piano trio, its wings at the top of the violin and the bottom of the cello, and at the top and the bottom of the piano](../img/barlines/winged-runs.png)
+**A barline that starts a section, split by a system break, follows its barline in both its parts**: its form at the system's end and its form at the next system's start ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)) take the barline's joins, its types and its hidden parts, an override or a hidden part at the barline reaching both. Each of its forms is taken from the staves that count a stroke at it, so such a barline hidden through the full stack and giving up its space takes no room at either end, nor within a system.
 
-**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: the cautionaries after a final barline, the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A section's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else. A violin and a cello, the violin's own double barline over the cello's thin one, broken between them and ending at one x:
-
-```clojure
-;; the violin
-:barline-types {1 :double}
-```
-
-![After the second measure, a double barline on the violin and a thin barline on the cello, broken between them, their right edges in line](../img/barlines/narrower-stroke.png)
-
-**A barline that starts a section, split by a system break, follows its barline in both its parts**: its form at the system's end and its form at the next system's start ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)) take the barline's joins, its types and its hidden parts, an override or a hidden part at the barline reaching both. Each of its forms is taken from the staves that count a stroke at it, so such a barline hidden through the full stack and giving up its space takes no room at either end, nor within a system. Eight measures cast off on two systems, a combined repeat where they break: an end repeat ends the first system and a start repeat starts the next.
-
-```clojure
-;; the piece
-:barline-types {2 :combined-repeat}
-```
-
-![A violin and a cello on two systems, the first ending with an end repeat and the second starting with a start repeat](../img/barlines/split-repeat.png)
-
-**What is drawn of a barline** is given by the rule for each stave a system shows and each two neighbouring staves: drawn, hidden giving up its space, or hidden keeping it. A part between two staves the barline does not join is never drawn, and hiding it changes nothing. A part is hidden by the first entry that hides or shows it: its own at that barline, that barline's for the whole stack, its own at every barline, and the whole stack's at every barline; an entry that shows it overrides a wider one that hides it, and whether a hidden part keeps its space is read with the entry that hides it. Stage 5 draws each stave's own stroke, of its own type, its right edge on the barline's.
+The types themselves are listed in [Barline Types](#barline-types), and each of these cases is drawn in the [examples](#examples-from-the-simplest).
 
 ### Barlines as Data
 
@@ -566,6 +618,8 @@ A type is one of seventeen keywords, the types of [ADR-0055 §Barlines](0055-Hor
 
 The layout's `:barlines` holds the user's entries, each for one part of one barline: a map from the barline to a map from the part to the entry.
 
+**The layout holds the overrides and what is hidden**, as it holds its locks: user data that formatting reads and never writes ([ADR-0037 §Layout Is a Function of the Piece](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)). Two staves are neighbours only in a layout, and another layout may have an instrument between them. An override says join or break for one barline and one pair of staves, and holds in every system where the two stand together, also where a stave between them is suppressed there ([B12](#open-items)). Where there is none, the barline follows the instruments and its type, and goes on following them when they change. Overrides and hidden parts refer to their staves by their ids, so they are kept consistent with the piece as the layout's references to its musicians are ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)): remapped when the piece is cloned, and removed when a stave they refer to is deleted.
+
 | Outer key | The barline |
 | --- | --- |
 | a measure, counted from 0 | the barline that closes it |
@@ -586,20 +640,14 @@ The layout's `:barlines` holds the user's entries, each for one part of one barl
 | `:retain-space` | `true` | a part with `:hidden true` | the hidden part keeps its space |
 
 - **An entry holds `:barline`, `:hidden` or both**, and `:retain-space` stands only beside `:hidden true`. `:barline` stands only for two staves, since a join or a break is between two.
-- **The ids refer to staves of the piece.** The two staves of a pair are a set because the layout knows their order, as with the user's brackets ([The User's Changes, by the Staves Covered](#the-users-changes-by-the-staves-covered)). An entry is removed when a stave it refers to is deleted, and is given the copies' ids when the piece is cloned.
-- **A part is hidden or shown by the first entry that says**: its own at that barline, then that barline's `:all`, then its own at `:every`, then `:all` at `:every`. Whether a hidden part keeps its space is read with the entry that hides it.
+- **The ids refer to staves of the piece.** The two staves of a pair are a set because the layout knows their order, as with the user's brackets ([The User's Changes, by the Staves Covered](#the-users-changes-by-the-staves-covered)).
+- **A part is hidden or shown by the most specific entry that says**, and whether a hidden part keeps its space is read with the entry that hides it.
 
-**What decides** whether a barline joins two neighbouring staves: they are broken where their types differ there, or where both are tick barlines or both short barlines ([A Barline's Type](#a-barlines-type)); otherwise the first of these that applies decides:
-
-1. the user's entry for that barline;
-2. the user's entry for every barline;
-3. its type, where the piece names it among those that run through;
-4. a break stated by a musician, an instrument or a stave: by the upper's musician after it or the lower's before it, where they are two; by the upper's instrument after it or the lower's before it, where they are two; by the upper stave after it or the lower before it, within one instrument; or, in a layout organised in sections, a change of section;
-5. otherwise it joins them.
+What decides whether a barline joins two neighbouring staves, and whether a part of it is drawn, is in [What Decides](#what-decides).
 
 #### Examples, from the Simplest
 
-Staves are given by their ids, which the examples write as words. Each figure is the drawing of the data above it, over four measures in 4/4; from the reference model, in Bravura.
+Staves are given by their ids, which the examples write as words. Each figure is the drawing of the data above it, in 4/4, over four measures unless the example says otherwise; from the reference model, in Bravura.
 
 **Nothing stated.** Every field is at its default: every barline is thin, and joins every two neighbouring staves in a layout not organised in sections. Here a violin, a cello and a piano, the piano's two staves under its own brace.
 
@@ -612,7 +660,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barlines {}
 ```
 
-![A violin, a cello and a piano over four measures, every barline thin and joined through all four staves](../img/barlines/nothing-stated.png)
+<img src="../img/barlines/nothing-stated.png" width="306" alt="A violin, a cello and a piano over four measures, every barline thin and joined through all four staves">
 
 **A final barline.** The four measures end with one. It runs through every stave, since the piece's setting names `:final` by default.
 
@@ -621,7 +669,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-types {3 :final}
 ```
 
-![The same, the barline after the fourth measure a final barline through all four staves](../img/barlines/final-barline.png)
+<img src="../img/barlines/final-barline.png" width="306" alt="The same, the barline after the fourth measure a final barline through all four staves">
 
 **Several types.** A double barline after the first measure, a start repeat after the second, an end repeat after the third and a final barline after the fourth:
 
@@ -630,7 +678,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-types {0 :double, 1 :start-repeat, 2 :end-repeat, 3 :final}
 ```
 
-![The same with a double barline, a start repeat, an end repeat and a final barline](../img/barlines/several-types.png)
+<img src="../img/barlines/several-types.png" width="306" alt="The same with a double barline, a start repeat, an end repeat and a final barline">
 
 **A piano among other instruments.** Its barlines join its own two staves and no others: in a piano trio they join the violin and the cello, and break at the piano.
 
@@ -639,7 +687,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-break-before? true, :barline-break-after? true
 ```
 
-![The piano trio, its barlines joined between the violin and the cello and between the piano's two staves, and broken above the piano](../img/barlines/piano-trio.png)
+<img src="../img/barlines/piano-trio.png" width="306" alt="The piano trio, its barlines joined between the violin and the cello and between the piano's two staves, and broken above the piano">
 
 **An organ.** The pedal stave breaks barlines before it, so that they join the two manual staves and stop there.
 
@@ -648,7 +696,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-break-before? true
 ```
 
-![An organ's three staves, the barlines joined between the two manual staves and broken above the pedal stave](../img/barlines/organ.png)
+<img src="../img/barlines/organ.png" width="286" alt="An organ's three staves, the barlines joined between the two manual staves and broken above the pedal stave">
 
 **A player who doubles.** A percussionist playing tam-tam and gran cassa, laid out by player between a flute and a violin: the barlines join the player's instruments and break from the neighbours.
 
@@ -657,7 +705,29 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-break-before? true, :barline-break-after? true
 ```
 
-![A flute, a tam-tam, a gran cassa and a violin, the barlines joined between the two percussion staves and broken above and below them](../img/barlines/player-who-doubles.png)
+<img src="../img/barlines/player-who-doubles.png" width="300" alt="A flute, a tam-tam, a gran cassa and a violin, the barlines joined between the two percussion staves and broken above and below them">
+
+**A layout in sections.** A flute, an oboe, a horn, a trumpet, a violin and a cello, over three measures, in a layout organised in sections: the barlines join within each section and break between them.
+
+```clojure
+;; the layout
+:sections {:woodwind :bracket, :brass :bracket, :strings :bracket}
+```
+
+<img src="../img/barlines/sections-break.png" width="304" alt="Six staves in three sections, each under a bracket, the barlines joined within each section and broken between them">
+
+**A stave suppressed.** A violin, a piano and a cello, over three measures, the piano breaking barlines before and after it: broken around the piano.
+
+```clojure
+;; the piano
+:barline-break-before? true, :barline-break-after? true
+```
+
+<img src="../img/barlines/suppressed-shown.png" width="306" alt="A violin, a piano and a cello, the barlines broken above and below the piano">
+
+The piano suppressed in the system: the violin and the cello stand together there and are joined, since what the piano says of its barlines says nothing of theirs.
+
+<img src="../img/barlines/suppressed-hidden.png" width="301" alt="The violin and the cello alone in the system, their barlines joined">
 
 **A family's type.** A flute, a violin and a cello. The strings close the second measure with a dashed barline, where the flute's is thin, and the flute and the violin are broken there, their types differing.
 
@@ -666,7 +736,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :family-barline-types {:strings {1 :dashed}}
 ```
 
-![After the second measure, a thin barline on the flute and a dashed barline through the violin and the cello, broken between the flute and the violin](../img/barlines/family-type.png)
+<img src="../img/barlines/family-type.png" width="301" alt="After the second measure, a thin barline on the flute and a dashed barline through the violin and the cello, broken between the flute and the violin">
 
 **An instrument's type.** A trumpet, the timpani and a violin. The timpani keep a thin barline where the piece has a double one.
 
@@ -677,7 +747,16 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-types {1 :thin}
 ```
 
-![After the second measure, a double barline on the trumpet and the violin and a thin one on the timpani, broken between them](../img/barlines/instrument-type.png)
+<img src="../img/barlines/instrument-type.png" width="286" alt="After the second measure, a double barline on the trumpet and the violin and a thin one on the timpani, broken between them">
+
+**A stave's type, narrower than another's.** A violin and a cello, over three measures, the violin's own double barline over the cello's thin one, broken between them and ending at one x:
+
+```clojure
+;; the violin
+:barline-types {1 :double}
+```
+
+<img src="../img/barlines/narrower-stroke.png" width="301" alt="After the second measure, a double barline on the violin and a thin barline on the cello, broken between them, their right edges in line">
 
 **The types that run through every stave.** A harmonium and a piano, each breaking barlines before and after it, a double barline after the second measure and a final barline after the fourth. By default the final barline alone runs through both instruments.
 
@@ -688,7 +767,7 @@ Staves are given by their ids, which the examples write as words. Each figure is
 :barline-joins-by-type #{:final}
 ```
 
-![A harmonium and a piano, the double barline broken between them and the final barline through both](../img/barlines/forced-default.png)
+<img src="../img/barlines/forced-default.png" width="310" alt="A harmonium and a piano, the double barline broken between them and the final barline through both">
 
 With none named, the final barline breaks where the others do:
 
@@ -697,7 +776,7 @@ With none named, the final barline breaks where the others do:
 :barline-joins-by-type #{}
 ```
 
-![The same, the final barline broken between the two instruments too](../img/barlines/forced-none.png)
+<img src="../img/barlines/forced-none.png" width="310" alt="The same, the final barline broken between the two instruments too">
 
 With the double barline named too, it runs through both:
 
@@ -706,7 +785,25 @@ With the double barline named too, it runs through both:
 :barline-joins-by-type #{:final :double}
 ```
 
-![The same, the double barline and the final barline through both instruments](../img/barlines/forced-double.png)
+<img src="../img/barlines/forced-double.png" width="310" alt="The same, the double barline and the final barline through both instruments">
+
+**A winged repeat.** In a piano trio over three measures, the piano breaking barlines before and after it, a winged end repeat after the second measure: a pair of wings on the violin and the cello, which it joins, and a pair on the piano.
+
+```clojure
+;; the piece
+:barline-types {1 :winged-end-repeat}
+```
+
+<img src="../img/barlines/winged-runs.png" width="306" alt="A winged end repeat in a piano trio, its wings at the top of the violin and the bottom of the cello, and at the top and the bottom of the piano">
+
+**A repeat split by a system break.** Eight measures cast off on two systems, a combined repeat where they break: an end repeat ends the first system and a start repeat starts the next.
+
+```clojure
+;; the piece
+:barline-types {2 :combined-repeat}
+```
+
+<img src="../img/barlines/split-repeat.png" width="323" alt="A violin and a cello on two systems, the first ending with an end repeat and the second starting with a start repeat">
 
 **Two staves joined at one barline.** In the piano trio, the cello and the piano's upper stave, which the piano's break parts, joined at the barline after the second measure:
 
@@ -715,7 +812,7 @@ With the double barline named too, it runs through both:
 :barlines {1 {#{cello piano-upper} {:barline :join}}}
 ```
 
-![The piano trio, the barline after the second measure joined between the cello and the piano](../img/barlines/joined-at-one-barline.png)
+<img src="../img/barlines/joined-at-one-barline.png" width="306" alt="The piano trio, the barline after the second measure joined between the cello and the piano">
 
 **Two staves broken at every barline.** The piano's two staves, barred apart throughout:
 
@@ -724,7 +821,7 @@ With the double barline named too, it runs through both:
 :barlines {:every {#{piano-upper piano-lower} {:barline :break}}}
 ```
 
-![The piano trio, every barline broken between the piano's two staves](../img/barlines/broken-at-every-barline.png)
+<img src="../img/barlines/broken-at-every-barline.png" width="306" alt="The piano trio, every barline broken between the piano's two staves">
 
 **A part hidden.** The barline after the second measure, not drawn across the violin:
 
@@ -733,7 +830,7 @@ With the double barline named too, it runs through both:
 :barlines {1 {violin {:hidden true}}}
 ```
 
-![The piano trio, the barline after the second measure missing across the violin's stave](../img/barlines/part-hidden.png)
+<img src="../img/barlines/part-hidden.png" width="306" alt="The piano trio, the barline after the second measure missing across the violin's stave">
 
 **A whole barline hidden.** A violin and a cello in quarter notes. The barline after the second measure is hidden and gives up its space, so that the notes run on as within a measure; the one after the third is hidden and keeps its space.
 
@@ -743,7 +840,7 @@ With the double barline named too, it runs through both:
            2 {:all {:hidden true, :retain-space true}}}
 ```
 
-![A violin and a cello in quarter notes, the barline after the second measure gone with its space, the one after the third gone with its space kept](../img/barlines/whole-barline-hidden.png)
+<img src="../img/barlines/whole-barline-hidden.png" width="301" alt="A violin and a cello in quarter notes, the barline after the second measure gone with its space, the one after the third gone with its space kept">
 
 **One barline's entry over the entry for every barline.** *Mensurstriche* for four voices, each breaking barlines before and after it, the piece ending with a final barline: at every barline, joined between the staves and hidden across them. The final barline is shown whole, its own `:all` coming before the entries for every barline.
 
@@ -759,7 +856,7 @@ With the double barline named too, it runs through both:
            3      {:all {:hidden false}}}
 ```
 
-![Four voices, the barlines drawn between the staves alone, and the final barline whole](../img/barlines/mensurstriche.png)
+<img src="../img/barlines/mensurstriche.png" width="286" alt="Four voices, the barlines drawn between the staves alone, and the final barline whole">
 
 **A score and its part.** An entry holds in its own layout alone: the piano's two staves are barred apart in the score, and joined in the piano's part, which has no entry.
 
@@ -768,14 +865,14 @@ With the double barline named too, it runs through both:
 :barlines {:every {#{piano-upper piano-lower} {:barline :break}}}
 ```
 
-![The piano trio's score, the piano's two staves barred apart at every barline](../img/barlines/score.png)
+<img src="../img/barlines/score.png" width="306" alt="The piano trio's score, the piano's two staves barred apart at every barline">
 
 ```clojure
 ;; the piano's part
 :barlines {}
 ```
 
-![The piano's part, its two staves joined](../img/barlines/part.png)
+<img src="../img/barlines/part.png" width="303" alt="The piano's part, its two staves joined">
 
 #### What the Rule Gives
 
@@ -788,7 +885,7 @@ For each barline of a system, the rule gives four things, each in order from the
 | `:across` | stave | the part across the stave: `{}` drawn, `{:hidden true}` hidden and giving up its space, `{:hidden true, :retain-space true}` hidden and keeping it |
 | `:between` | two neighbouring staves | the part between them, in the same form |
 
-A part between two staves the barline does not join is never drawn, whatever `:between` says ([A Barline's Type](#a-barlines-type)).
+**What is drawn of a barline** is given by the rule for each stave a system shows and each two neighbouring staves: drawn, hidden giving up its space, or hidden keeping it, by the first entry that hides or shows the part ([The Layout's Barlines](#the-layouts-barlines)). A part between two staves the barline does not join is never drawn, whatever `:between` says, and hiding it changes nothing. Stage 5 draws each stave's own stroke, of its own type, its right edge on the barline's.
 
 ### Gestures on the Score Page
 
@@ -817,27 +914,11 @@ What the user does to barlines and instruments on the score page, and in the edi
 - **"Between Staves"** keeps a bare "Break" on a barline from reading as a system break.
 - **Whether the menu bar offers these commands too**, and their shortcuts, are an open item ([B13](#open-items)).
 
-**A barline's type is also given by a drop**: dropped on a barline, a type goes to every segment of it where none of its segments, or all of them, are selected, and to the selected segments alone where some are, so that one measure can close with different barlines on different staves; a selection of segments between staves alone counts as none, a gap having no type of its own. Dropped on a barline that has selected segments, the type goes to every barline that has them, each in the same way; dropped on one that has none, to that barline alone.
+**A barline's type is also given by a drop**: dropped on a barline, a type goes to every segment of it where none of its segments, or all of them, are selected, and to the selected segments alone where some are, so that one measure can close with different barlines on different staves; a selection of segments between staves alone counts as none, a gap having no type of its own. A type that goes to every segment is the piece's for that barline, and clears the staves', the instruments' and the families' own types there, so that the barline ends as asked; one that goes to the selected segments alone is each of their staves' own. Dropped on a barline that has selected segments, the type goes to every barline that has them, each in the same way; dropped on one that has none, to that barline alone.
 
 **The barline palette** holds the seventeen types' icons in one row: thin, double, thick, double thick, dashed, double dashed, dotted, tick, short, start repeat, end repeat, double repeat, winged start repeat, winged end repeat, winged double repeat, reverse final and final. The double repeat's icon shows the form its setting gives ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)), so that the palette shows what a drop draws. Dropped on a barline, an icon gives it its type, as above; and each is a button with two states, pressed where the piece runs its type through every stave (`:barline-joins-by-type`, [Barlines as Data](#barlines-as-data)), the final barline's alone by default, but the tick's and the short barline's, which have no pressed state, since neither is ever drawn between staves. It is a button for each type on a field, as the instrument palette's names are, with no title, and looks so wherever it appears: on the workbench, in Ooloi's editors and on the score page. The palette on the workbench is the template for the barline controls of Ooloi's editors.
 
 **An instrument on the score page** follows [ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §4's grammar of drags, drops and deletions. An instrument dragged in from the Instrument Library shows a line in every system at the boundary between instruments where it would land, and dropped there it is a new musician in that place. An instrument's name is the handle for the instrument: a click selects it, glowing as the segments do, Shift-click and Cmd-click extending; dragged, its line shows where it would go, and it moves there; dragged off the score, deleted with Delete, or deleted from its menu, a context click on its name, it is deleted, guarded as ADR-0053 guards a deletion. The brackets, braces and barlines then follow the instruments as they stand.
-
-### Names
-
-An instrument's names are its full name and short name, and its staves' own, composed with its number by ADR-0054's function.
-
-Which staves have names says what each label covers, and a label is centred on the staves it covers:
-
-| Staves with names | For instance | Where the labels stand |
-| --- | --- | --- |
-| None | A piano, a harp | The instrument's name, centred on all its staves |
-| The upper of a pair | An organ: Manual, –, Pedal; an eight-part choir: Soprano, –, Alto, –, Tenor, –, Bass, – | "Manual" and each voice's name, centred between the two staves of its pair; "Pedal" at its own stave |
-| Every stave | A choir on four staves: Soprano, Alto, Tenor, Bass | Each name at its own stave |
-
-So a named stave above an unnamed one is the sign that the name is centred between them, and no field says it separately. The bundled library never names the hands of a keyboard instrument: the instrument's name is the label for both staves.
-
-Which name each system shows, and where names stand across the margin, are open items ([B2](#open-items)).
 
 ### Settings
 
