@@ -500,7 +500,7 @@ Brackets and braces nest to any depth. A bracket over the strings can hold a bra
 - **As near as ink allows**, the default: each moves in until its own ink stops it, so that a level of marks of different widths need not line up.
 - **In straight columns**: those of one level and one kind are moved alike, the one that needs most room deciding for all of them, so that a level stands in line however its marks differ.
 
-A piano's five staves, a bracket over the upper three and a sub-bracket over the lower two, and a brace outside each, the two braces at one level; as near as ink allows, the lower brace stands nearer its thinner sub-bracket, and in straight columns the two stand in line. From the reference model, in Bravura:
+Five staves of one instrument, a bracket over the upper three and a sub-bracket over the lower two, and a brace outside each, the two braces at one level; as near as ink allows, the lower brace stands nearer its thinner sub-bracket, and in straight columns the two stand in line. From the reference model, in Bravura:
 
 ```clojure
 ;; the instrument's :brackets
@@ -510,9 +510,7 @@ A piano's five staves, a bracket over the upper three and a sub-bracket over the
  {:kind :brace :staves [3 4]}]
 ```
 
-<img src="../img/braces_brackets/nesting-ink.png" width="150" alt="As near as ink allows: the lower brace nearer its sub-bracket than the upper is to its bracket">
-
-<img src="../img/braces_brackets/nesting-columns.png" width="150" alt="In straight columns: the two braces in line">
+<img src="../img/braces_brackets/nesting-ink.png" width="150" alt="As near as ink allows: the lower brace nearer its sub-bracket than the upper is to its bracket"> <img src="../img/braces_brackets/nesting-columns.png" width="150" alt="In straight columns: the two braces in line">
 
 **A bracket's ends stand where they would if it stood alone** at the opening line, clear of the clef, key and time signature of the staves it ends on, however far out it stands. So brackets that end on the same stave end at the same height.
 
@@ -594,23 +592,23 @@ A type is one of seventeen keywords, the types of [ADR-0055 §Barlines](0055-Hor
 
 | Keyword | The barline | As drawn |
 | --- | --- | --- |
-| `:thin` | a thin line | <img src="../img/barlines/type-thin.png" width="240" alt="A thin barline through two staves"> |
-| `:double` | two thin lines | <img src="../img/barlines/type-double.png" width="240" alt="A double barline through two staves"> |
-| `:final` | a thin and a thick line | <img src="../img/barlines/type-final.png" width="240" alt="A final barline through two staves"> |
-| `:thick` | a thick line | <img src="../img/barlines/type-thick.png" width="240" alt="A thick barline through two staves"> |
-| `:double-thick` | two thick lines | <img src="../img/barlines/type-double-thick.png" width="240" alt="A double thick barline through two staves"> |
-| `:dashed` | a dashed line | <img src="../img/barlines/type-dashed.png" width="240" alt="A dashed barline through two staves and between them"> |
-| `:double-dashed` | two dashed lines | <img src="../img/barlines/type-double-dashed.png" width="240" alt="A double dashed barline through two staves and between them"> |
-| `:dotted` | a line of dots | <img src="../img/barlines/type-dotted.png" width="240" alt="A dotted barline through two staves and between them"> |
-| `:tick` | a stroke across the stave's top line, never drawn between staves | <img src="../img/barlines/type-tick.png" width="240" alt="A tick barline across each stave's top line, nothing between the staves"> |
-| `:short` | a line across the middle of the stave, never drawn between staves | <img src="../img/barlines/type-short.png" width="240" alt="A short barline across the middle of each stave, nothing between the staves"> |
-| `:end-repeat` | dots, a thin and a thick line | <img src="../img/barlines/type-end-repeat.png" width="240" alt="An end repeat through two staves"> |
-| `:winged-end-repeat` | an end repeat with wings | <img src="../img/barlines/type-winged-end-repeat.png" width="240" alt="A winged end repeat through two staves, its wings at the top and the bottom"> |
-| `:start-repeat` | a thick and a thin line, and dots | <img src="../img/barlines/type-start-repeat.png" width="240" alt="A start repeat through two staves"> |
-| `:combined-repeat` | an end repeat and a start repeat in one, in the form a setting gives | <img src="../img/barlines/type-combined-repeat.png" width="240" alt="A combined repeat through two staves"> |
-| `:reverse-final` | a thick and a thin line | <img src="../img/barlines/type-reverse-final.png" width="240" alt="A reverse final barline through two staves"> |
-| `:winged-start-repeat` | a start repeat with wings | <img src="../img/barlines/type-winged-start-repeat.png" width="240" alt="A winged start repeat through two staves, its wings at the top and the bottom"> |
-| `:winged-combined-repeat` | a combined repeat with wings | <img src="../img/barlines/type-winged-combined-repeat.png" width="240" alt="A winged combined repeat through two staves, its wings at the top and the bottom"> |
+| `:thin` | a thin line | <img src="../img/barlines/type-thin.png" width="270" alt="A thin barline through two staves"> |
+| `:double` | two thin lines | <img src="../img/barlines/type-double.png" width="270" alt="A double barline through two staves"> |
+| `:final` | a thin and a thick line | <img src="../img/barlines/type-final.png" width="270" alt="A final barline through two staves"> |
+| `:thick` | a thick line | <img src="../img/barlines/type-thick.png" width="270" alt="A thick barline through two staves"> |
+| `:double-thick` | two thick lines | <img src="../img/barlines/type-double-thick.png" width="270" alt="A double thick barline through two staves"> |
+| `:dashed` | a dashed line | <img src="../img/barlines/type-dashed.png" width="270" alt="A dashed barline through two staves and between them"> |
+| `:double-dashed` | two dashed lines | <img src="../img/barlines/type-double-dashed.png" width="270" alt="A double dashed barline through two staves and between them"> |
+| `:dotted` | a line of dots | <img src="../img/barlines/type-dotted.png" width="270" alt="A dotted barline through two staves and between them"> |
+| `:tick` | a stroke across the stave's top line, never drawn between staves | <img src="../img/barlines/type-tick.png" width="270" alt="A tick barline across each stave's top line, nothing between the staves"> |
+| `:short` | a line across the middle of the stave, never drawn between staves | <img src="../img/barlines/type-short.png" width="270" alt="A short barline across the middle of each stave, nothing between the staves"> |
+| `:end-repeat` | dots, a thin and a thick line | <img src="../img/barlines/type-end-repeat.png" width="270" alt="An end repeat through two staves"> |
+| `:winged-end-repeat` | an end repeat with wings | <img src="../img/barlines/type-winged-end-repeat.png" width="270" alt="A winged end repeat through two staves, its wings at the top and the bottom"> |
+| `:start-repeat` | a thick and a thin line, and dots | <img src="../img/barlines/type-start-repeat.png" width="270" alt="A start repeat through two staves"> |
+| `:combined-repeat` | an end repeat and a start repeat in one, in the form a setting gives | <img src="../img/barlines/type-combined-repeat.png" width="270" alt="A combined repeat through two staves"> |
+| `:reverse-final` | a thick and a thin line | <img src="../img/barlines/type-reverse-final.png" width="270" alt="A reverse final barline through two staves"> |
+| `:winged-start-repeat` | a start repeat with wings | <img src="../img/barlines/type-winged-start-repeat.png" width="270" alt="A winged start repeat through two staves, its wings at the top and the bottom"> |
+| `:winged-combined-repeat` | a combined repeat with wings | <img src="../img/barlines/type-winged-combined-repeat.png" width="270" alt="A winged combined repeat through two staves, its wings at the top and the bottom"> |
 
 **A stave's type at a barline** is the most specific given: its own, else its instrument's, else its family's, else the piece's, and `:thin` where none gives one ([A Barline's Type](#a-barlines-type)).
 
