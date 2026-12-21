@@ -160,9 +160,31 @@ Two more kinds of mark stand where a bracket or a brace can: in an instrument's 
 
 Neither runs past the staves, and neither clears the music beside it as a bracket's hooks do, since nothing of either curls over a stave. In nesting, a sub-bracket's ink is its line and its hooks, so the hooks' tips keep the minimum distance from whatever stands inside it, measured on the ink like every other mark's ([Nesting](#nesting)). Over a one-line stave alone a sub-bracket has no height, and is its hooks alone; a bar there has no ink.
 
-**A sub-bracket outside a vertical surface** keeps a distance of its own from it. Where the mark inside it is a bracket, a bar or another sub-bracket, whose ink it faces is a vertical line, it keeps Sub-bracket distance from vertical surface from that line in place of Nested minimum distance, so that at 0 its hooks' tips touch the line, as most contemporary scores draw it. Outside a brace it keeps Nested minimum distance, and a bracket or a bar standing outside a sub-bracket keeps it too. The distance is chosen pair by pair as the nesting measures each mark against each one inside it, so it holds at every height, also where a sub-bracket meets a brace at some heights and a bracket at others.
+A string quartet under a bar, and first and second violins under a sub-bracket outside the strings' bracket; each figure in this section is the drawing of the data above it, cut to the system's start, from the reference model, in Bravura:
 
-**Its hooks can run on to the opening line**, a common variation: where Sub-bracket hooks to the opening line says so, a sub-bracket at the second level, with only brackets or bars inside it, has its hooks continue across them exactly to the opening line, whatever the distance. It stands where nesting puts it, placed by its ordinary hooks; only its hooks are drawn longer. A sub-bracket at the first level, at any further level, or with another sub-bracket or a brace inside it keeps its hooks as they are.
+```clojure
+;; the layout
+:sections {:strings :bar}
+```
+
+![A string quartet under a bar](../img/braces_brackets/bar.png)
+
+```clojure
+;; first and second violins
+[{:group :violins :kind :sub-bracket}]
+;; the layout
+:sections {:strings :bracket}
+```
+
+![The violins' sub-bracket outside the strings' bracket](../img/braces_brackets/sub-bracket.png)
+
+**A sub-bracket outside a vertical surface** keeps a distance of its own from it. Where the mark inside it is a bracket, a bar or another sub-bracket, whose ink it faces is a vertical line, it keeps Sub-bracket distance from vertical surface from that line in place of Nested minimum distance, so that at 0 its hooks' tips touch the line, as most contemporary scores draw it. Outside a brace it keeps Nested minimum distance, and a bracket or a bar standing outside a sub-bracket keeps it too. The distance is chosen pair by pair as the nesting measures each mark against each one inside it, so it holds at every height, also where a sub-bracket meets a brace at some heights and a bracket at others. The violins' sub-bracket above stands at its default, 0.4; at 0 its hooks' tips touch the bracket's line:
+
+![The violins' sub-bracket, its hooks' tips touching the strings' bracket](../img/braces_brackets/sub-bracket-touching.png)
+
+**Its hooks can run on to the opening line**, a common variation: where Sub-bracket hooks to the opening line says so, a sub-bracket at the second level, with only brackets or bars inside it, has its hooks continue across them exactly to the opening line, whatever the distance. It stands where nesting puts it, placed by its ordinary hooks; only its hooks are drawn longer. A sub-bracket at the first level, at any further level, or with another sub-bracket or a brace inside it keeps its hooks as they are. The violins' sub-bracket with Sub-bracket hooks to the opening line on:
+
+![The violins' sub-bracket, its hooks running across the strings' bracket to the opening line](../img/braces_brackets/sub-bracket-to-opening.png)
 
 ### Braces
 
@@ -244,6 +266,20 @@ Brackets and braces nest to any depth. A bracket over the strings can hold a bra
 
 - **As near as ink allows**, the default: each moves in until its own ink stops it, so that a level of marks of different widths need not line up.
 - **In straight columns**: those of one level and one kind are moved alike, the one that needs most room deciding for all of them, so that a level stands in line however its marks differ.
+
+A piano's five staves, a bracket over the upper three and a sub-bracket over the lower two, and a brace outside each, the two braces at one level; as near as ink allows, the lower brace stands nearer its thinner sub-bracket, and in straight columns the two stand in line. From the reference model, in Bravura:
+
+```clojure
+;; the instrument's :brackets
+[{:kind :bracket :staves [0 2]}
+ {:kind :sub-bracket :staves [3 4]}
+ {:kind :brace :staves [0 2]}
+ {:kind :brace :staves [3 4]}]
+```
+
+![As near as ink allows: the lower brace nearer its sub-bracket than the upper is to its bracket](../img/braces_brackets/nesting-ink.png)
+
+![In straight columns: the two braces in line](../img/braces_brackets/nesting-columns.png)
 
 **A bracket's ends stand where they would if it stood alone** at the opening line, clear of the clef, key and time signature of the staves it ends on, however far out it stands. So brackets that end on the same stave end at the same height.
 
@@ -374,7 +410,7 @@ A flute, an oboe, a bassoon, the timpani, a gran cassa and first and second viol
 | The bassoon is moved to the top | bassoon, flute, oboe | from the bassoon to the oboe | <img src="../img/braces_brackets/user-bracket-moved.png" width="150" alt="A bracket from the bassoon, now at the top, to the oboe"> |
 | A clarinet is put in among them | flute, oboe, clarinet, bassoon | from the flute to the bassoon, over the clarinet too | <img src="../img/braces_brackets/user-bracket-inserted.png" width="150" alt="A bracket from the flute to the bassoon, over the clarinet between them"> |
 | The bassoon is deleted, or taken out of the layout | flute, oboe | from the flute to the oboe | <img src="../img/braces_brackets/user-bracket-deleted.png" width="150" alt="A bracket from the flute to the oboe"> |
-| The bassoon is silent, and not shown in one system | flute, oboe, in that system | from the flute to the oboe in that system | |
+| The bassoon is silent, and not shown in one system | flute, oboe, in that system | from the flute to the oboe in that system | <img src="../img/braces_brackets/user-bracket-suppressed.png" width="150" alt="The bassoon not shown: a bracket from the flute to the oboe"> |
 | All three are deleted | none of them | nowhere | <img src="../img/braces_brackets/user-bracket-all-deleted.png" width="150" alt="The violin alone, with no bracket"> |
 
 **The value is a list because only the user knows the order.** It is also what tells two apart that cover the same staves. Where a layout's only strings are first and second violins, the strings' bracket and the violins' brace cover the same two, and the entry says which of them remain:
@@ -418,6 +454,28 @@ What stands in the left margin and where the barlines inside the score break are
 - **The user has the last word.** Any barline can be joined or broken between any two neighbouring staves, whatever the musicians, the instruments, the staves and the types forced to join say, except where the two staves' types differ there, which leaves nothing one stroke could join, or where both are tick barlines or both short barlines, which are never drawn between staves ([A Barline's Type](#a-barlines-type)).
 - **The user can hide any part of a barline**: its stretch across a stave, its stretch between two staves, or the whole of it, through the full stack. Barlines hidden across the staves and drawn between them are the *Mensurstriche* of early-music editions. A hidden part is not drawn, and by default it gives up its space: each stave keeps room for the widest of the strokes still drawn at it, its own and those between it and its neighbours, so that *Mensurstriche* keep room for their strokes and a barline hidden through the full stack leaves none. Where the user chooses, a hidden part keeps its place and its space instead, and guards the ink beside it as if it were drawn; the choice is made with the parts hidden, and stays with them, so that one score can have *Mensurstriche* in one passage and a hidden barline that keeps its space in another. A hidden part that keeps its space is read only in Stage 5 and moves nothing; one that gives it up is an input to Stage 2, as a break is.
 
+A flute, an oboe, a horn, a trumpet, a violin and a cello in a layout organised in sections: the barlines join within each section and break between them. Each figure here is the drawing of the data above it, from the reference model, in Bravura.
+
+```clojure
+;; the layout
+:sections {:woodwind :bracket, :brass :bracket, :strings :bracket}
+```
+
+![Six staves in three sections, each under a bracket, the barlines joined within each section and broken between them](../img/barlines/sections-break.png)
+
+A violin, a piano and a cello, the piano breaking barlines before and after it: broken around the piano.
+
+```clojure
+;; the piano
+:barline-break-before? true, :barline-break-after? true
+```
+
+![A violin, a piano and a cello, the barlines broken above and below the piano](../img/barlines/suppressed-shown.png)
+
+The piano suppressed in the system: the violin and the cello stand together there and are joined, since what the piano says of its barlines says nothing of theirs.
+
+![The violin and the cello alone in the system, their barlines joined](../img/barlines/suppressed-hidden.png)
+
 **The layout holds the overrides and what is hidden**, as it holds its locks: user data that formatting reads and never writes ([ADR-0037 §Layout Is a Function of the Piece](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)). Two staves are neighbours only in a layout, and another layout may have an instrument between them. An override says join or break for one barline and one pair of staves, and holds in every system where the two stand together, also where a stave between them is suppressed there ([B12](#open-items)). Where there is none, the barline follows the instruments and its type, and goes on following them when they change. Overrides and hidden parts refer to their staves by their ids, so they are kept consistent with the piece as the layout's references to its musicians are ([ADR-0053 §The Ordinary Musician API, on a Layout](0053-Piece-Window-and-Piece-Preferences.md#the-ordinary-musician-api-on-a-layout)): remapped when the piece is cloned, and removed when a stave they name is deleted.
 
 ### A Barline's Type
@@ -428,11 +486,32 @@ What stands in the left margin and where the barlines inside the score break are
 
 **Tick and short barlines are never joined.** Two neighbouring staves are broken where the barline is a tick barline on both or a short barline on both, before the user's entries and the types forced to join, since each is a single thin line on its own stave and is never drawn between staves ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)).
 
-**A winged repeat's wings stand at the outer ends of each run of staves its barline joins**: a top wing on the run's highest stave and a bottom wing on its lowest, so that a run of joined staves takes one pair of wings and a stave joined to nothing takes both ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)).
+**A winged repeat's wings stand at the outer ends of each run of staves its barline joins**: a top wing on the run's highest stave and a bottom wing on its lowest, so that a run of joined staves takes one pair of wings and a stave joined to nothing takes both ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). In a piano trio, the piano breaking barlines before and after it; each figure in this section is the drawing of the data above it, from the reference model, in Bravura:
 
-**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: the cautionaries after a final barline, the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A section's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else.
+```clojure
+;; the piece
+:barline-types {1 :winged-end-repeat}
+```
 
-**A barline that starts a section, split by a system break, follows its barline in both its parts**: its form at the system's end and its form at the next system's start ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)) take the barline's joins, its types and its hidden parts, an override or a hidden part at the barline reaching both. Each of its forms is taken from the staves that count a stroke at it, so such a barline hidden through the full stack and giving up its space takes no room at either end, nor within a system.
+![A winged end repeat in a piano trio, its wings at the top of the violin and the bottom of the cello, and at the top and the bottom of the piano](../img/barlines/winged-runs.png)
+
+**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: the cautionaries after a final barline, the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A section's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else. A violin and a cello, the violin's own double barline over the cello's thin one, broken between them and ending at one x:
+
+```clojure
+;; the violin
+:barline-types {1 :double}
+```
+
+![After the second measure, a double barline on the violin and a thin barline on the cello, broken between them, their right edges in line](../img/barlines/narrower-stroke.png)
+
+**A barline that starts a section, split by a system break, follows its barline in both its parts**: its form at the system's end and its form at the next system's start ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)) take the barline's joins, its types and its hidden parts, an override or a hidden part at the barline reaching both. Each of its forms is taken from the staves that count a stroke at it, so such a barline hidden through the full stack and giving up its space takes no room at either end, nor within a system. Eight measures cast off on two systems, a combined repeat where they break: an end repeat ends the first system and a start repeat starts the next.
+
+```clojure
+;; the piece
+:barline-types {2 :combined-repeat}
+```
+
+![A violin and a cello on two systems, the first ending with an end repeat and the second starting with a start repeat](../img/barlines/split-repeat.png)
 
 **What is drawn of a barline** is given by the rule for each stave a system shows and each two neighbouring staves: drawn, hidden giving up its space, or hidden keeping it. A part between two staves the barline does not join is never drawn, and hiding it changes nothing. A part is hidden by the first entry that hides or shows it: its own at that barline, that barline's for the whole stack, its own at every barline, and the whole stack's at every barline; an entry that shows it overrides a wider one that hides it, and whether a hidden part keeps its space is read with the entry that hides it. Stage 5 draws each stave's own stroke, of its own type, its right edge on the barline's.
 
