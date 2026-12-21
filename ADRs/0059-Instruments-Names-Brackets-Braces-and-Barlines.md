@@ -426,7 +426,7 @@ A brace covers the staves from the top line of its upper stave to the bottom lin
 - **Brace extension** takes every brace's ends past its outer lines, or short of them where it is negative, alike at both ends, from −1 to 1 stave space, 0 by default. The form is still chosen by the span, from line to line; the brace is drawn to the height its ends give it.
 - **Small brace scale X** and **Small brace scale Y** scale the small brace, the brace over one stave, across and upwards, so that it can be heavier than the font draws it, since the font's own is too slight over one stave. X makes it that many times as wide as its proportions give, 1.5 by default; Y makes it that many times as tall as its stave, 1.2 by default, scaled about the stave's middle so that it runs past each outer line by half what it gains, as a larger glyph would. The two are independent: its width is X times its proportions' whatever Y is. Brace extension adds to its ends after the scaling. The maximum width still bounds it.
 
-<img src="../img/braces_brackets/brace-ondine.png" width="487" alt="A piano's two staves under one brace at the start of Ondine">
+<img src="../img/braces_brackets/brace-ondine.png" width="600" alt="A piano's two staves under one brace at the start of Ondine">
 
 *Ondine, the opening measures: the piano's two staves under one brace. From the workbench, in Bravura.*
 
