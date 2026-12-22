@@ -194,7 +194,9 @@ Beneath the API, `ooloi.shared.ops.vpd` holds the functions that operate on VPDs
 
 3. Know that VPDs are an option when referencing elements within a piece. You don't need to use them for everything.
 
-4. When creating new API functions, you must support VPDs as arguments for consistency with the rest of the system. Declaring the multimethod in `interfaces.clj` with a `:vpd-category` is all it takes: `ooloi.shared.models.core` reads that metadata and generates the VPD form, with nothing to call or list by hand. Adding `:api true` exposes the operation through `api` and `SRV`.
+4. When creating new API functions, you must support VPDs as arguments for consistency with the rest of the system. For an operation that only reads or writes the field its name says, declaring the multimethod in `interfaces.clj` with a `:vpd-category` is all it takes: `ooloi.shared.models.core` reads that metadata and generates the VPD form, with nothing to call or list by hand. Adding `:api true` exposes the operation through `api` and `SRV`.
+
+   The generated form of a mutator writes the one field its name says, and never calls the object form ([ADR-0052 §2](../ADRs/0052-Change-Detection-and-Event-Generation.md)). An operation whose object form checks what it is given, or changes more than that one field, therefore needs a VPD form of its own, written in `models/core.clj`: an `:around` method that applies the object form inside `vpd-transact`, as `set-key-signature` and `remove-musician` have. Without it a client is not held to the check, and a test of the object form alone does not show it.
 
 5. Always provide the piece or piece ID when using API functions with VPDs.
 

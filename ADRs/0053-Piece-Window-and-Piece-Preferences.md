@@ -22,6 +22,7 @@ Implemented
     - [References, not copies](#references-not-copies)
     - [The ordinary musician API, on a layout](#the-ordinary-musician-api-on-a-layout)
     - [The complete verb family, and two layers](#the-complete-verb-family-and-two-layers)
+    - [A layout never refers to what is gone](#a-layout-never-refers-to-what-is-gone)
     - [A musician appears at most once in a layout](#a-musician-appears-at-most-once-in-a-layout)
     - [One gesture is one transaction](#one-gesture-is-one-transaction)
     - [An inline edit is one call, unless a name is derived from it](#an-inline-edit-is-one-call-unless-a-name-is-derived-from-it)
@@ -172,17 +173,32 @@ geometry.
 
 | On a layout `[:l n]` | Effect on `:musician-uuids` |
 |---|---|
-| `add-musician … M` | append `(:id M)` (idempotent — at most once) |
+| `add-musician … M` | append `(:id M)`, `M` a musician of the piece (idempotent — at most once) |
 | `remove-musician … idx` | drop the idx-th reference; the musician stays in the piece |
 | `reorder-musician … ids target` | id-based block reorder of the references |
 | `get-musician … idx` | resolve the idx-th reference → the referenced `Musician` |
 | `get-musicians …` | resolve every reference → the `Musician`s, in the layout's order |
-| `set-musician … idx M` | set the idx-th reference `= (:id M)` |
-| `set-musicians … Ms` | set the whole vector `= (mapv :id Ms)` |
+| `set-musician … idx M` | set the idx-th reference `= (:id M)`, `M` a musician of the piece |
 | `move-musician … from to` | index-based reposition of one reference |
 | `copy-musician … src to` | **refused (throws)** — a layout lists each musician at most once, so a reference cannot be duplicated |
 
-Reads resolve to `Musician` records in the layout's order (not the piece's). **`copy-musician` on a layout is refused — it throws**: a layout lists each musician at most once (uniqueness — `add-musician` is idempotent), so a reference cannot be duplicated, and there is no `individuate` to rescue it (a `[:l n idx]` VPD cannot descend into a musician). To place a distinct copy of a musician in a layout, clone it at the piece (`copy-musician []` clones — a structural copy is a fresh-id clone) and reference the clone with `add-musician [:l n]`. `copy` is the one musician verb that does not extend to a layout. These are the api/SRV surface. Beneath them is a second, **backend-only** family — the internal accessors of the `:musician-uuids` vector itself: `get-`/`set-musician-uuid`, `get-`/`set-musician-uuids`, `add-`/`remove-musician-uuid`, declared `:vpd-category` **without `:api`**. No client ever calls a `*-musician-uuid` operation or writes `:musician-uuids` directly; the public verb maintains the vector on the caller's behalf, through the reference-maintenance family, which uses those internal accessors as its primitives. `set-musician-uuids` (internal primitive) and `set-musicians [:l n]` (public verb) are different operations at different layers, not two names for one. The internal vector is declared `:no-move :no-copy` (and, without `:has-id`, has no `reorder-musician-uuid`): not a claim that a layout cannot be moved-within — it plainly can, through `move-musician [:l n]` — but only that the redirects maintain the vector through whole-vector `set-musician-uuids`, so per-item mover primitives on the internal vector are never needed. (`copy-musician [:l n]` is refused, above — a reference cannot be duplicated — which is a separate matter from the internal vector's `:no-copy`.)
+Reads resolve to `Musician` records in the layout's order (not the piece's). **`copy-musician` on a layout is refused — it throws**: a layout lists each musician at most once (uniqueness — `add-musician` is idempotent), so a reference cannot be duplicated, and there is no `individuate` to rescue it (a `[:l n idx]` VPD cannot descend into a musician). To place a distinct copy of a musician in a layout, clone it at the piece (`copy-musician []` clones — a structural copy is a fresh-id clone) and reference the clone with `add-musician [:l n]`. `copy` is the one musician verb that does not extend to a layout. These are the api/SRV surface. Beneath them is a second, **backend-only** family — the internal accessors of the `:musician-uuids` vector itself: `get-`/`set-musician-uuid`, `get-`/`set-musician-uuids`, `add-`/`remove-musician-uuid`, declared `:vpd-category` **without `:api`**. No client ever calls a `*-musician-uuid` operation or writes `:musician-uuids` directly; the public verb maintains the vector on the caller's behalf, through the reference-maintenance family, which uses those internal accessors as its primitives. `set-musician-uuids` (internal primitive) and `set-musician [:l n]` (public verb) are different operations at different layers, not two names for one. The internal vector is declared `:no-move :no-copy` (and, without `:has-id`, has no `reorder-musician-uuid`): not a claim that a layout cannot be moved-within — it plainly can, through `move-musician [:l n]` — but only that the redirects maintain the vector through whole-vector `set-musician-uuids`, so per-item mover primitives on the internal vector are never needed. (`copy-musician [:l n]` is refused, above — a reference cannot be duplicated — which is a separate matter from the internal vector's `:no-copy`.)
+
+#### A layout never refers to what is gone
+
+**No operation leaves a layout referring to a musician or a stave the piece does not have.** A layout refers by id to its musicians, in `:musician-uuids`, and to staves, in the user's brackets and braces and in its barlines (`:brackets` and `:barlines`, [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md)). No musician, instrument or stave knows that a layout refers to it. Each operation keeps the references right by itself, by VPD and, where it has the piece in hand, in its object form, since a plugin may call any one of them; nothing is repaired afterwards.
+
+| Operation | What it does about the references |
+|---|---|
+| `remove-musician`, `remove-instrument`, `remove-staff` | drops those to what is gone: from every layout where it is deleted from the piece, from the one layout where a musician is taken out of it. An id that something in the piece still has is kept, so that an instrument moved to another musician keeps its brackets |
+| `set-musician`, `set-instrument`, `set-staff`, `set-layout` | writes the same object back, edited, and throws where its id is not the one in that position. References to staves the edited object no longer has are dropped. On a layout, `set-musician` changes which musician the position refers to, and the references to the staves of the one no longer listed are dropped |
+| `add-layout`, `set-layout` | drops references to staves of musicians the layout does not list, and throws for an id that nothing in the piece has |
+| `add-musician`, `set-musician`, `set-brackets` and `set-barlines` on a layout, and the operations on its selected barlines | throws for an id that is no musician's, or no stave's, in the piece; `set-brackets` also for a stave of a musician the layout does not list |
+| `individuate` | throws on a musician, an instrument or a stave where a layout refers to it, or to one of its staves, and nothing else in the piece has that id. A copy just added passes |
+
+A refusal is thrown inside the transaction, so that nothing is written, and its message holds the id, the operation and the layout, since only the message reaches a client ([Polymorphic API Guide](../guides/POLYMORPHIC_API_GUIDE.md#error-surfacing-contract-response-data-client-side-throw)).
+
+**Musicians, instruments, staves and layouts are set one at a time.** No operation gives a whole list of them: adding, removing, reordering, copying and setting one cover every use. An id is read with `get-id`, and no client sets one.
 
 #### A musician appears at most once in a layout
 

@@ -443,6 +443,10 @@ TimeSignature implements RhythmicItem trait from ADR-0023 (Shared Model Contract
    - Rare: only for pickup measures or local metric changes
    - Overrides piece-level signature if present
 
+**A piece always has a time signature at its start**, position `[0 0]`: 4/4 in a new piece. Another can be set in its place, but removing it throws, and so does giving the piece a whole set of time signatures with none there.
+
+**`nil` is never a piece's time signature.** The piece is the bottom level, with nothing beneath it for `nil` to let through, so `set-time-signature` and `set-time-signatures` refuse it at every position. `remove-time-signature` takes a change away, and the time signature before it goes on. On a measure `nil` is the ordinary case: the piece's time signature is in force there.
+
 ### Accessor/Mutator Methods
 
 **Polymorphic methods** following ADR-0023 patterns:

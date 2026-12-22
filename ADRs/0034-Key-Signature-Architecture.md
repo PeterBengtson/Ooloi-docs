@@ -17,6 +17,7 @@ Accepted
   - [Accidentals Structure Summary](#accidentals-structure-summary)
 - [Integration with Engraving](#integration-with-engraving)
 - [Storage in Piece](#storage-in-piece)
+  - [Overrides on an Instrument or a Stave](#overrides-on-an-instrument-or-a-stave)
 - [Transposing Instruments](#transposing-instruments)
   - [The Written Key](#the-written-key)
   - [Instruments Without a Key Signature](#instruments-without-a-key-signature)
@@ -299,6 +300,26 @@ Key signature changes can occur:
 
 **Rationale:**
 Mid-measure key signature changes appear in contemporary music, polytonal passages, and modulating sequences where the key change must align with specific rhythmic events rather than barlines.
+
+**A piece always has a key signature at its start**, position `[0 0]`: C major in a new piece. Another can be set in its place, a keyless one among them, but removing it throws, and so does giving the piece a whole set of key signatures with none there.
+
+### Overrides on an Instrument or a Stave
+
+**An instrument and a stave can each have a key signature of their own**, in a `ChangeSet` on their `:key-signature-overrides`. The key in force on a stave at a position is the first found going down the levels: the stave's override, the instrument's, the piece's key signature. The piece always has one, so there is always a key in force.
+
+**`nil` ends an override.** From the position it is given at, the level below is in force again:
+
+```clojure
+;; This instrument is in E♭ major from measure 8, whatever the piece's key signature
+(set-key-signature-override instrument [8 0] (create-key-signature :mode :major :tonic "Eb"))
+
+;; From measure 24 it has the piece's key signature again
+(set-key-signature-override instrument [24 0] nil)
+```
+
+Removing an override is something else: `remove-key-signature-override` takes the change away, and an earlier override goes on. An override can be removed or ended anywhere, the start included.
+
+**`nil` is never a piece's key signature.** The piece is the bottom level, with nothing beneath it for `nil` to let through, so `set-key-signature` and `set-key-signatures` refuse it at every position. A passage without a key signature is [keyless](#keyless-mode), which is a key signature of its own.
 
 ## Transposing Instruments
 

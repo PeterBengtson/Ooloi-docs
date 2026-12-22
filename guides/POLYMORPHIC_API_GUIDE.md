@@ -148,8 +148,7 @@ You write `add-musician` and mean "put this musician in that layout"; that the l
 | `reorder-musician … ids target` | id-based block reorder of the references |
 | `get-musician … idx` | resolve the idx-th reference → the referenced `Musician` |
 | `get-musicians …` | resolve every reference → the `Musician`s, in the layout's order |
-| `set-musician … idx M` | set the idx-th reference `= (:id M)` |
-| `set-musicians … Ms` | set the whole vector `= (mapv :id Ms)` |
+| `set-musician … idx M` | set the idx-th reference `= (:id M)`, `M` a musician of the piece |
 | `move-musician … from to` | index-based reposition of one reference |
 | `copy-musician … src to` | **refused (throws)** — a layout lists each musician at most once, so a reference cannot be duplicated |
 
@@ -160,11 +159,21 @@ Reads return `Musician` records — resolved from the piece, in the *layout's* o
 - **`:musician-uuids` and its internal accessors** — `get-`/`set-musician-uuid`, `get-`/`set-musician-uuids`, `add-`/`remove-musician-uuid`. They carry `:vpd-category` (for VPD integration) but **deliberately no `:api`**, so they are **off the api/SRV surface entirely** — the backend's private primitives for editing the reference vector.
 - **The public `*-musician` verbs** — the api/SRV surface, and on a layout target the *only* way to touch its musicians. The backend `:around` redirect **maintains `:musician-uuids` on the caller's behalf**, through the reference-maintenance family in `ooloi.shared.traits.structural`, which in turn uses those internal accessors.
 
-> **As a caller, you will never call a `*-musician-uuid` operation — ever.** Not from the frontend, not over `SRV/`, not from a script, a plugin, or a test's client path. `get-musician-uuid`, `set-musician-uuids`, `add-musician-uuid` and their kin have **no `:api`**, so they are not exported to `api`/`SRV` at all — they are invisible to you. You never read or write `:musician-uuids` directly; the frontend sees the slot only as a projected field of `get-piece-structure`. If you catch yourself reaching for a `*-musician-uuid` name, you are one layer too low: the operation you want is the plain `*-musician` verb on a `[:l n]` target — `get-musicians [:l 0]`, never `get-musician-uuids`; `set-musicians [:l 0]`, never `set-musician-uuids` — and the backend maintains the vector for you.
+> **As a caller, you will never call a `*-musician-uuid` operation — ever.** Not from the frontend, not over `SRV/`, not from a script, a plugin, or a test's client path. `get-musician-uuid`, `set-musician-uuids`, `add-musician-uuid` and their kin have **no `:api`**, so they are not exported to `api`/`SRV` at all — they are invisible to you. You never read or write `:musician-uuids` directly; the frontend sees the slot only as a projected field of `get-piece-structure`. If you catch yourself reaching for a `*-musician-uuid` name, you are one layer too low: the operation you want is the plain `*-musician` verb on a `[:l n]` target — `get-musicians [:l 0]`, never `get-musician-uuids`; `set-musician [:l 0]`, never `set-musician-uuids` — and the backend maintains the vector for you.
 
-So `set-musician-uuids` (internal primitive) and `set-musicians [:l n]` (public verb) are **different things at different layers**: the public verb is what a caller writes; it *happens* to maintain the vector by calling the internal primitive underneath. A caller uses the public verb and never learns the internal one exists.
+So `set-musician-uuids` (internal primitive) and `set-musician [:l n]` (public verb) are **different things at different layers**: the public verb is what a caller writes; it *happens* to maintain the vector by calling the internal primitive underneath. A caller uses the public verb and never learns the internal one exists.
 
 **Why the internal vector declares `:no-move :no-copy`.** The reference vector is defined `(defvector Layout :musician-uuid :no-move true :no-copy true)` — and, lacking `:has-id`, generates no `reorder-musician-uuid` either. This says **nothing** about whether a layout supports move or reorder — it plainly does, through the public verbs above. It says only that the redirects maintain the vector through **whole-vector `set-musician-uuids`**: each reference-maintenance helper computes the new vector and writes it in one call, so per-item `move`/`reorder` primitives *on the internal vector* are never needed. Read `:no-move` as "the internal vector has no per-item mover of its own", never as "a layout cannot be moved-within". `move-musician [:l n]` is wired exactly like `add`/`remove`/`reorder`. `copy-musician [:l n]` is a different case entirely: it is **refused** — it throws — because duplicating a reference violates a layout's at-most-once invariant, not because the internal vector lacks a copier.
+
+### A layout's references stay right
+
+A layout refers by id to its musicians, and to staves in its brackets and its barlines. You never have to tidy those references: every operation leaves them right by itself ([ADR-0053](../ADRs/0053-Piece-Window-and-Piece-Preferences.md#a-layout-never-refers-to-what-is-gone)).
+
+- **Removing** a musician, an instrument or a stave drops what the layouts said of its staves.
+- **Setting** one, with `set-musician`, `set-instrument`, `set-staff` or `set-layout`, writes the same object back, edited. It throws where the object's id is not the one in that position; to put another object there, remove the one and add the other. A musician set on a *layout* is the exception, since that only changes which musician the position refers to.
+- **Referring** to a musician or a stave the piece does not have throws, and nothing is written.
+
+There is no operation that sets a whole list of musicians, instruments, staves or layouts. Add, remove, reorder, copy and set them one at a time, and compose several into one step with [`SRV/atomic`](#remote-atomic-operations-srvatomic).
 
 ### The item can be a reference, too — a VPD as the thing to add
 
@@ -735,7 +744,7 @@ The **VPD vs object dispatch** is the foundation of Ooloi's polymorphic architec
 
 ;; Object-based dispatch (object first argument) — written in the model
 ;; namespace. This one line in ooloi.shared.models.musical.piece defines
-;; get-/set-musician, get-/set-musicians, add-, remove-, move- and
+;; get-/set-musician, get-musicians, add-, remove-, move- and
 ;; copy-musician, and (because of :has-id) reorder-musician, for a Piece:
 (xs/defvector Piece :musician :has-id true)
 
@@ -774,6 +783,8 @@ The **VPD vs object dispatch** is the foundation of Ooloi's polymorphic architec
 ```
 
 The piece holds the key signatures; an instrument and a stave each hold a sparse change set of overrides, and the effective key at a position is the first one found from stave to instrument to piece. A musician holds neither.
+
+`nil` given to an override ends it: from there on, the level below is in force again. The piece is the bottom level, so its own key signatures, time signatures and tempos refuse `nil`, and it always keeps a key signature and a time signature at its start ([ADR-0034](../ADRs/0034-Key-Signature-Architecture.md#overrides-on-an-instrument-or-a-stave)).
 
 ### Automatic Transaction Management
 
@@ -1012,6 +1023,44 @@ Two families reorder a vector, and they differ in how they address the items.
 The reorder is computed as a single splice — remove the selected items, resolve the target position in what remains, then reinsert the selection there (`remaining ++ ordered`). Done as one splice, a multi-item reorder is contiguous by construction and needs no sequence of single moves (which would each have to account for the previous move shifting the next one's indices). Because it matches on `:id`, `reorder-<elem>` exists only for the id-bearing **Structural** entities — musicians, instruments, staves, layouts — while `move-<elem>` remains the index primitive for everything else.
 
 A drag-and-drop reorder in the UI composes exactly one such call inside an [`SRV/atomic`](#remote-atomic-operations-srvatomic) batch: the client sends only the selected `:id`s and the target `:id` — never the items themselves — and the backend performs the arrangement server-side.
+
+### Operations on a selection: the barline commands
+
+Most operations are given a place and a value. The commands on a score page's barlines are given a **selection** instead: which barlines, and which parts of each. A barline is given by the measure it closes, counted from 0. A part is a stave's `:id`, for the stroke across that stave, or a set of two staves' `:id`s, for the stretch between them ([ADR-0059](../ADRs/0059-Instruments-Names-Brackets-Braces-and-Barlines.md#gestures-on-the-score-page)):
+
+```clojure
+(def selection
+  {:barlines {15 #{violin-1 #{violin-1 violin-2}}   ; across the first violins, and between them and the seconds
+              16 #{:all}}})                         ; the whole barline
+
+(SRV/break-barlines   [:l 0] piece-id selection)          ; in this layout
+(SRV/invert-barlines  [:l 0] piece-id selection)
+(SRV/set-barline-type []     piece-id selection :double)  ; in the piece, and so in every layout
+```
+
+| Command | Operation |
+|---|---|
+| Join Between Staves | `join-barlines` |
+| Break Between Staves | `break-barlines` |
+| Remove Override | `remove-barline-overrides` |
+| Hide | `hide-barlines` |
+| Hide, Retaining Space | `hide-barlines-retaining-space` |
+| Show | `show-barlines` |
+| Invert | `invert-barlines` |
+| Barline Type | `set-barline-type` |
+
+All but the last are addressed to a layout, since joins, breaks and hidden parts belong to one. A barline's type is the same in every layout, so `set-barline-type` is addressed to the piece.
+
+Each changes exactly what is selected. `:all` stands for every stave of the layout and every two that are neighbours in it, and each of them gets an entry of its own: nothing is stored for the barline as a whole, so any part can be changed back by itself. For `set-barline-type`, `:all` gives the piece's type for that barline. A call is one transaction and one undo step, and one that changes nothing returns the piece it was given, so that it neither marks the piece as modified nor adds an undo step ([ADR-0052 §5](../ADRs/0052-Change-Detection-and-Event-Generation.md#5-the-dirty-flag)).
+
+**`get-barline-commands` tells which of them would change something**, and is what a context menu asks before it opens. It reads, and changes nothing:
+
+```clojure
+(SRV/get-barline-commands [:l 0] piece-id {:barlines {15 #{#{violin-1 violin-2}}}})
+;; => #{:break-barlines :hide-barlines :hide-barlines-retaining-space :invert-barlines}
+```
+
+**The object forms** of the first six take the layout. `invert-barlines` and `get-barline-commands` take the piece and the layout's `:id`, because what a barline does where the layout says nothing is decided by the piece, its musicians, its instruments and its staves. Only these two and `set-barline-type` take `:all` in the object form: a layout in hand does not know its staves.
 
 ### No whole-piece transfer — you address into the piece
 
