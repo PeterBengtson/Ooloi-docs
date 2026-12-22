@@ -50,6 +50,7 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
     - [The Layout's Barlines](#the-layouts-barlines)
     - [Examples, from the Simplest](#examples-from-the-simplest)
     - [What the Rule Gives](#what-the-rule-gives)
+  - [No Hidden State](#no-hidden-state)
   - [Gestures on the Score Page](#gestures-on-the-score-page)
   - [Settings](#settings)
 - [Invariants and Property Tests](#invariants-and-property-tests)
@@ -896,6 +897,28 @@ For each barline of a system, the rule gives four things, each in order from the
 
 **What is drawn of a barline** is given by the rule for each stave a system shows and each two neighbouring staves: drawn, hidden giving up its space, or hidden keeping it, by the part's own entry ([The Layout's Barlines](#the-layouts-barlines)). A part between two staves the barline does not join is never drawn, whatever `:between` says, and hiding it changes nothing. Stage 5 draws each stave's own stroke, of its own type, its right edge on the barline's.
 
+### No Hidden State
+
+**Hidden state is anything Ooloi keeps that will decide what happens later, with nothing to show the user that it will.** An order to break every barline, kept and obeyed in measures not yet written, would be hidden state: a measure added long afterwards would be broken between its staves, and nothing on the page would say why. The commands on the score page leave none behind.
+
+The reasons are the user's:
+
+- **It cannot be foreseen.** Adding a measure would do more than add a measure, and what more it did would depend on something done long before, perhaps by somebody else.
+- **It cannot be explained.** The page shows the broken barline and not its cause, so that it looks like a fault.
+- **It cannot be undone where it is seen.** Mending that barline leaves the cause in place, and the next measure added is broken too.
+
+What follows for the commands and for what they store:
+
+- **A command acts once, on what is selected.** "Every barline" can mean each barline there is, or each there will ever be. A command means the first.
+- **Select All selects everything, and a command changes all of it**, the final barline with the rest. Nothing selected is left out on the user's behalf, since an exception is one more thing to discover. To keep the final barline as it is, the user takes it out of the selection, or sets it again afterwards.
+- **What is to hold throughout is said of what it is true of**: the breaks of a musician, an instrument or a stave, a layout's sections, and the types that run through every stave, which the barline palette shows as pressed. Each can be found, read and changed, and a measure added later follows it.
+- **What is stored is what the user did, at the place where it was done.** Each stave and each two neighbouring staves have an entry of their own, so there is one place to look for what the user has changed, and one place to change it back.
+- **An entry can be found where it was made.** A hidden segment glows when it is selected, and the context menu offers Show there; it offers Remove Override wherever the user has joined or broken two staves, even where the entry has no effect at present.
+
+An entry for two staves is without effect while their types differ, or while a stave shown between them keeps them apart. It is kept, and holds again when they can be joined: it is the user's own choice for those two staves at that barline, and is never applied anywhere else.
+
+The price is a step now and then: the final barline set again after a change to everything, or a change given again to measures added later. In both cases the page shows the user what is left to do.
+
 ### Gestures on the Score Page
 
 What the user does to barlines and instruments on the score page, and in the editors, which follow it.
@@ -917,7 +940,7 @@ What the user does to barlines and instruments on the score page, and in the edi
 | Invert | any segment | what is drawn is hidden and what is not drawn is drawn, two staves the barline does not join joined, by the least change that does it, so that inverting twice comes back to where it began |
 | Barline Type | segments across staves | the type, chosen from the types' icons, as a drop gives it |
 
-- **A command changes exactly what is selected**: every selected segment it applies to, a final barline's among them, and no other. Where whole barlines are selected, a command gives each stave and each two neighbouring staves it applies to an entry of their own at each of those barlines, and stores nothing for the barline as a whole, so that any of them can be changed back by itself. A measure or a stave added later has no entry: the barlines there are drawn, joined and broken as the rule says ([What Decides](#what-decides)).
+- **A command changes exactly what is selected** ([No Hidden State](#no-hidden-state)): every selected segment it applies to, a final barline's among them, and no other. Where whole barlines are selected, a command gives each stave and each two neighbouring staves it applies to an entry of their own at each of those barlines, and stores nothing for the barline as a whole, so that any of them can be changed back by itself. A measure or a stave added later has no entry: the barlines there are drawn, joined and broken as the rule says ([What Decides](#what-decides)).
 - **Breaking and hiding are both offered between two staves.** Breaking settles whether the barline joins them, and joining or removing the override undoes it; hiding settles whether the stroke is seen, and showing undoes it, the joins as they were. With hiding's default, a hidden stretch between two staves is drawn and spaced as a broken one; hiding a whole barline, and showing it again with its joins intact, is what needs both.
 - **Break Between Staves and then Invert give *Mensurstriche*** over the passage selected, and inverting again gives barlines through the staves alone, so neither needs a command of its own.
 - **"Between Staves"** keeps a bare "Break" on a barline from reading as a system break.
