@@ -216,6 +216,8 @@ One principle decides between a list and a set: **an order is written down only 
 - **A group lies within its section.** The run ends where the family changes, so that neighbours of two families with the same `:group` are two runs.
 - **One instrument is no group.** An instrument none of whose neighbours holds an entry with its `:group` has nothing drawn for it.
 - **An instrument without that `:group` splits the run.** Standing between two that have it, it leaves two runs, each a group only where it has two or more instruments.
+- **The topmost instrument's kind is drawn.** Where the instruments of a group give it different kinds, the group stands under the kind of the topmost instrument's entry.
+- **A group stands at the place furthest from the staves.** Where its instruments hold its entry at different places in their lists, the group stands at the furthest of those places.
 
 **The library's groups.** Every violin in the bundled library holds an entry with `:group :violins`: its 60 violin records, unnumbered, first, second and divisi, in each of its languages. Twelve carry `[{:group :violins :kind :brace}]`, and the 48 divisi records `[{:group :violins :kind :brace} {:kind :brace}]`, their own brace over their divisi staves standing outside the group's, the smaller outside the larger ([Nesting](#nesting)). No other instrument in the library holds a `:group`. A user makes a group by giving the instruments that are to form it entries with the same `:group`, in the piece, where each instrument is its own copy.
 
