@@ -87,7 +87,7 @@ great staves, the cimbalom, the zither, every choir and every solo voice. Their 
 their own staves and no others. Within an organ the pedal stave breaks them before it, so that
 they join the two manual staves and stop there; within a choir every stave does, leaving the
 words between the staves clear. Every other instrument says nothing, the percussion included,
-and is joined to its neighbours
+and is joined to its neighbours or broken from them as the rest of the score decides
 ([ADR-0059 §Barlines Joined and Broken](../ADRs/0059-Instruments-Names-Brackets-Braces-and-Barlines.md#barlines-joined-and-broken)).
 
 ---

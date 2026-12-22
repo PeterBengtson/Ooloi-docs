@@ -91,9 +91,11 @@ SMuFL defines `brace` and recommends four alternates of it: `braceSmall`, `brace
 | --- | --- | --- |
 | Bravura | all five | |
 | Finale Maestro, Leland, Petaluma | all five | |
-| Eugene | `braceSmall`, `brace`, `braceLarge`, `braceLarger` | `braceFlat` |
-| Sebastian | `brace` | the four alternates |
-| Finale Ash, Broadway, Engraver, Jazz, Legacy | none | all five |
+| Eugene | `braceSmall`, `brace`, `braceLarge`, `braceLarger` | |
+| Sebastian | `brace` | `braceSmall`, `braceLarge`, `braceLarger` |
+| Finale Ash, Broadway, Engraver, Jazz, Legacy | none | `braceSmall`, `brace`, `braceLarge`, `braceLarger` |
+
+Whatever the music font, the flat brace drawn is that of the Flat brace font, a setting of its own ([A Form a Font Lacks Is Bravura's](#a-form-a-font-lacks-is-bravuras)).
 
 Petaluma declares its four alternates without bounding boxes in its metadata; they are present, their boxes taken from their outlines. The five Finale fonts have no `bracketTop` or `bracketBottom` either.
 
@@ -474,7 +476,7 @@ The values are placeholders, found on the workbench.
 
 #### A Form a Font Lacks Is Bravura's
 
-Every font has every form. A form the font lacks is drawn from Bravura, which has all five, at the same rules, and so are a bracket's ends where the font lacks `bracketTop` and `bracketBottom`, as every glyph a font lacks is ([ADR-0047 §Bravura Supplies Every Missing Glyph](0047-Font-Management.md#bravura-supplies-every-missing-glyph)). A font that has the form but declares no bounding box for it has it, its box taken from its outline.
+Every font has every form. A form the font lacks, the flat brace excepted, is drawn from Bravura, which has all five, at the same rules, and so are a bracket's ends where the font lacks `bracketTop` and `bracketBottom`, as every glyph a font lacks is ([ADR-0047 §Bravura Supplies Every Missing Glyph](0047-Font-Management.md#bravura-supplies-every-missing-glyph)). A font that has the form but declares no bounding box for it has it, its box taken from its outline.
 
 **The flat brace comes from a font of its own.** Every flat brace is drawn from the Flat brace font, whatever the piece's music font, at the same rules: that font's outline, its measurement and its elongation, and its maximum width, Flat brace maximum width. The setting offers only the fonts that have a flat brace of their own: Bravura, Finale Maestro, Leland and Petaluma among those Ooloi bundles. Its default, Finale Maestro, was chosen on the workbench. Where the Flat brace font is the music font, the piece's own flat brace is drawn.
 
@@ -939,7 +941,7 @@ For each barline of a system, the rule gives four things, each in order from the
 
 ## No Hidden State
 
-**Hidden state is anything Ooloi keeps that will decide what happens later where the user has done nothing, with nothing there to show that it will.** An order to break every barline, kept and obeyed in measures not yet written, would be hidden state: a measure added long afterwards would be broken between its staves, and nothing on the page would say why. The commands on the score page leave none behind.
+**Hidden state is anything Ooloi keeps that will decide what happens later where the user has done nothing, with nothing to show the user that it will.** An order to break every barline, kept and obeyed in measures not yet written, would be hidden state: a measure added long afterwards would be broken between its staves, and nothing on the page would say why. The commands on the score page leave none behind.
 
 The reasons are the user's:
 
@@ -977,7 +979,7 @@ What the user does to barlines and instruments on the score page, and in the edi
 | Hide | any segment | `{:hidden true}`, the space given up |
 | Hide, Retaining Space | any segment | `{:hidden true, :retain-space true}`, the space kept |
 | Show | any segment | removes the segment's hiding |
-| Invert | any segment | what is drawn is hidden and what is not drawn is drawn, two staves the barline does not join joined, by the least change that does it, so that inverting twice draws again what was drawn at first; a hidden part that kept its space comes back without it |
+| Invert | any segment | what is drawn is hidden and what is not drawn is drawn, two staves the barline does not join joined, except where they can never be joined, which it leaves as they are, by the least change that does it, so that inverting twice draws again what was drawn at first; a hidden part that kept its space comes back without it |
 | Barline Type | segments across staves | the type, chosen from the types' icons, as a drop gives it |
 
 - **A command changes exactly what is selected** ([No Hidden State](#no-hidden-state)): every selected segment it applies to, a final barline's among them, and no other. Where whole barlines are selected, a command gives each stave and each two neighbouring staves it applies to an entry of their own at each of those barlines, and stores nothing for the barline as a whole, so that any of them can be changed back by itself. A measure or a stave added later has no entry: the barlines there are drawn, joined and broken as the rule says ([What Decides](#what-decides)).
@@ -1000,7 +1002,7 @@ What the user does to barlines and instruments on the score page, and in the edi
 4. **A bracket's hooks keep their clearance** from the ink of the outer staves' clefs, key and time signatures, measured on their bottom and top profiles.
 5. **Every form is there whatever the music font**: its own or Bravura's, the flat brace always the Flat brace font's.
 6. **An override decides.** Between the two staves it names, a barline joins or breaks as the override says, whatever the musicians, the instruments, the staves, the sections and the types that run through say, except where invariants 20 and 24 break it. With the override removed, it does what they say.
-7. **The left margin and the barlines are independent.** Changing a bracket, a brace or a name changes no join, and changing a join changes no bracket, brace or name.
+7. **The left margin and the barlines are independent.** Changing a bracket, a brace or a name changes no join, and changing a join changes no bracket, brace or name. Which families are sections is the one thing that decides both.
 8. **Hiding that keeps its space moves nothing.** Hiding any part of a barline, or all of it, with its space kept, leaves every column, ratio and break unchanged.
 9. **The order is the one stated.** Of two brackets or braces that overlap, the later stands outside the earlier, and in no system do they change places.
 10. **What the user has changed decides its own staves.** With the entry removed, what the instruments and the layout's sections say stands there again.
@@ -1018,7 +1020,7 @@ What the user does to barlines and instruments on the score page, and in the edi
 22. **Hiding joins and breaks nothing.** Hiding or showing any part of a barline changes no join and no type.
 23. **A split barline follows its barline.** Where a system break splits a barline that starts a section, both its parts have the barline's joins, types and hidden parts.
 24. **Tick and short barlines are never joined.** Two neighbouring staves whose barline is a tick barline on both or a short barline on both are never joined there, whatever the user's entries and the types forced to join say.
-25. **A command changes what is selected, and nothing else.** Every selected segment a command applies to ends as the command says; the entries and the types of every other segment are as they were, and a measure added later has no entry.
+25. **A command changes what is selected, and nothing else.** Every selected segment a command applies to ends as the command says, except that two staves invariants 20 and 24 break stay broken; the entries and the types of every other segment are as they were, and a measure added later has no entry.
 
 The reference model's allocation cases hold the bracket's and the brace's values for every font it computes: the bracket over staves with clefs and the brace over spans across every band, at two gaps, two sets of bands and three maximum widths; the same braces elongated algorithmically at two maximum widths; the flat brace from another font and at its own maximum; the small brace scaled across, upwards, and both ways, alike and apart; every brace extended past its staves and short of them; and brackets, braces, bars and sub-brackets nested up to four deep over one to ten staves, in straight columns and as near as the ink allows, the larger innermost and outermost. Its rule cases hold generated layouts of every kind of mark, the workbench's arrangements as published scores show them, and both again with sections of one stave bracketed ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). The barlines' rule cases hold each situation of the four steps and of the types, generated layouts, the arrangements and the orchestral example, with their hidden parts, and tick and short barlines broken whatever is stated, with generated layouts over all seventeen types; and the spacing's cases hold barlines of several types and barlines hidden, giving up their space or keeping it, a split repeat among them, every type added to the ten closing a measure and starting a section, at a break and with a key change there, and the dashes, ticks, short barlines and wings Stage 5 places, the wings at full size and reduced.
 
@@ -1061,7 +1063,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 
 ### Negative
 
-- A font that lacks a form draws Bravura's in its place, a brace whose style may differ from the font's own.
+- A font that lacks a form other than the flat brace draws Bravura's in its place, a brace whose style may differ from the font's own.
 - A form whose arm thickens and thins gradually along its whole length loses that taper when elongated algorithmically, its heavy middle growing long; elongating such a form by stretching keeps it, and by default every form but the flat brace is elongated by stretching.
 - The joins of barlines are an input to Stage 2, so a change to them, by an instrument, a barline's type or an override, can change widths, not only drawing; so can hiding a part that gives up its space.
 - A barline is as wide as its widest stroke, so a double barline given to one stave widens that barline for every stave of the stack.
@@ -1078,7 +1080,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
 | B2: Names | Which name each system shows, full or short; where names stand across the margin, beside the brackets and braces; where an instrument's own name stands when its staves have names | Design, on the workbench, then engraved scores |
 | B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
-| B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing, the percussion joined to its neighbours as an instrument that says nothing is; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
+| B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing. The percussion states no breaks of its own, and is joined or broken as the rule says; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |
 | B6: The left margin's width | Whether the names, brackets and braces set a system's inset, or the inset is the page's and they must fit within it. If they set the inset, they change the system's width and so its casting off, and invariant 1 holds only at a given inset | Design, with [ADR-0037](0037-Measure-Distribution-Optimization.md) |
 | B7: Braces over staves of different sizes | The scale of a brace whose staves are not all of one size | Design, on the workbench |
