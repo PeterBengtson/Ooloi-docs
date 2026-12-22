@@ -192,15 +192,17 @@ Each client's request processes independently. A slow request from one client do
 
 ### STM Concurrency Management
 
-Ooloi's backend uses Software Transactional Memory (STM) to coordinate concurrent modifications. Every VPD mutation — adders, removers, setters, movers — passes through one write funnel, `vpd-transact` in `shared/src/main/clojure/ooloi/shared/models/core.clj`, which runs it as a transaction on the piece's ref:
+Ooloi's backend uses Software Transactional Memory (STM) to coordinate concurrent modifications. Every VPD mutation but a setting's — adders, removers, setters, movers — passes through one write funnel, `vpd-transact` in `shared/src/main/clojure/ooloi/shared/models/core.clj`, which runs it as a transaction on the piece's ref. A setting's passes through a funnel of its own there, which runs it in the same way. `vpd-transact`:
 
 ```clojure
 (defn vpd-transact
   "Execute an STM transaction that applies an operation function to a VPD-resolved
-  location within a piece. Used by adders, removers, setters, movers, set-seq,
-  set-attribute, and change-set operations. After the mutation, notifies the change
-  detector (ADR-0052): a structural-slot change schedules one :piece-structure-changed,
-  deferred to commit."
+  location within a piece. Every VPD write but a setting's goes through it, the generated
+  forms and those written out below alike. The change detector (ADR-0052) is given the
+  piece before and after: a change marks the piece modified, and in a structural slot
+  schedules one :piece-structure-changed, deferred to commit. An operation function that
+  changes nothing has to return the piece it was given, since any other piece counts as a
+  change (ADR-0052 §5)."
   [op-fn vpd piece-or-id-or-ref attr-name args]
   (let [piece-ref (i/resolve-into-piece-ref piece-or-id-or-ref)]
     (dosync
