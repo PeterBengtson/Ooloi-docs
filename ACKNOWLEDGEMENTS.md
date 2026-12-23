@@ -18,6 +18,8 @@ The following people have contributed to Ooloi in ways that fall outside the usu
 
 **Mikko Patama** drew Eugene after the Paris first editions of Debussy's publisher Fromont, and made it free for everyone. Ooloi bundles it.
 
+**Đuro Živković** made Old Music Standard in 2021: Old Standard with the heavier strokes that words in a score need, and an italic *f* to match the forte of the music. The SemiBold and ExtraBold that complete the Old Standard family, and with them the look of text in Ooloi, began with his idea and the weight he chose.
+
 **Nando Florestan** read the draft licence with unusual care in October 2025 and pointed out that its anti-rebranding clause made Ooloi proprietary in practice. The clause was removed, and the licence is now MPL 2.0 without amendments.
 
 **Linus Ericsson** provided valuable Clojure guidance at the inception of the Ooloi project.
