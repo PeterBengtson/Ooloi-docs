@@ -147,7 +147,7 @@ Computing a font's profiles takes from seconds to about three minutes, depending
 
 ### Bundled Fonts
 
-Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shared/resources/smufl-fonts/`, each with its companion SMuFL metadata JSON. Text fonts for lyrics, expression markings, and other text-alongside-music live in `shared/resources/music-text-fonts/`: the notation fonts' companions, and six text fonts of their own: Old Standard, Common Serif, Crimson Pro, Edwin, Nepomuk and Splentinex. The bundled fonts are read only from there, on the classpath of all three projects: the standalone backend lays pieces out with the fonts and their profiles, the frontend draws with them, and the packaged application holds each file once.
+Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shared/resources/smufl-fonts/`, each with its companion SMuFL metadata JSON. Text fonts for lyrics, expression markings, and other text-alongside-music live in `shared/resources/music-text-fonts/`: the notation fonts' companions, and six text fonts of their own: Old Standard, in eight styles, Ooloi's default text font, and Common Serif, Crimson Pro, Edwin, Nepomuk and Splentinex. The bundled fonts are read only from there, on the classpath of all three projects: the standalone backend lays pieces out with the fonts and their profiles, the frontend draws with them, and the packaged application holds each file once.
 
 **Bundled notation fonts:**
 
@@ -169,18 +169,18 @@ Ooloi ships with eleven SMuFL-compliant notation fonts as JAR resources in `shar
 
 | Font | Style | Developer | License |
 |---|---|---|---|
-| Old Standard (v2.7) | Modern serif of late 19th- and early 20th-century editions; Latin, Greek and Cyrillic; small capitals; regular, italic, bold and bold italic | Alexey Kryukov, revised by Robert Alessi and Antonis Tsolomitis | SIL OFL, without Reserved Font Names (`OldStandard-OFL.txt` beside the fonts) |
+| Old Standard (v2.7; semi-bold and extra-bold v1.0) | Modern serif of late 19th- and early 20th-century editions; Latin, Greek and Cyrillic; small capitals; regular, semi-bold, bold and extra-bold, each with its italic | Alexey Kryukov, revised by Robert Alessi and Antonis Tsolomitis; semi-bold and extra-bold by Peter Bengtson, inspired by Đuro Živković's Old Music Standard | SIL OFL, without Reserved Font Names of its own; the semi-bold's and extra-bold's italic *f*, flat, natural and sharp are after those of Bravura, whose name is reserved (`OldStandard-OFL.txt` beside the fonts) |
 | Common Serif (v1.050) | Book serif derived from Libertinus Serif; Latin, Greek, Cyrillic and Hebrew; small capitals; regular, medium, semi-bold and bold, each with its italic | Stefan Peev, from the work of Philipp H. Poll and Khaled Hosny | SIL OFL, with Reserved Font Names 'Common Serif', 'Linux Libertine', 'Biolinum' and 'STIX Fonts' (`CommonSerif-OFL.txt` beside the fonts) |
 | Crimson Pro (v1.004) | Old-style book serif, a redesign of Crimson; Latin; no small capitals; regular, medium, semi-bold and bold, each with its italic | Jacques Le Bailly, from Sebastian Kosch's Crimson | SIL OFL, no Reserved Font Name declared (`CrimsonPro-OFL.txt` beside the fonts) |
 | Edwin (v0.54) | New Century Schoolbook; Latin, Greek and Cyrillic; no small capitals; regular, italic, bold and bold italic | MuseScore, from URW++'s C059 | SIL OFL, with Reserved Font Name 'Edwin' (`Edwin-OFL.txt` beside the fonts) |
 | Nepomuk (v2.65) | The text type of engraved music plates, late 19th to mid-20th century; Latin, with Greek in the regular; small capitals in the regular and bold; regular, italic, bold and bold italic | Florian Kretlow and Ben Byram-Wigfield | SIL OFL, with Reserved Font Name 'Nepomuk' (`Nepomuk-OFL.txt` beside the fonts) |
 | Splentinex (v1.000) | Plantin revival; Latin; small capitals in the regular; regular, italic, bold and bold italic | Ben Byram-Wigfield, reworked by Daniel Benjamin Miller | SIL OFL, no Reserved Font Name declared (`Splentinex-OFL.txt` beside the fonts) |
 
-Old Standard is the revision CTAN's OldStandard package carries, the more comprehensive of the design's two builds. The other, Google Fonts' Old Standard TT, is TrueType, in three styles without a bold italic, with about 940 glyphs against CTAN's 1,850 to 1,930, no small capitals and no Greek, though its version number, 3.000, is the higher. A replacement is taken from CTAN, never from the higher number.
+Old Standard is the [Old Standard font family](https://github.com/PeterBengtson/Old-Standard-font-family), release 1.0. Its regular, italic, bold and bold italic are the revision CTAN's OldStandard package carries, unchanged, the more comprehensive of the design's two builds. Its semi-bold and extra-bold, each with its italic, are made from them with every stroke thicker, so that words hold their own beside stave lines, stems and noteheads, and stay legible at the smallest sizes. The design's other build, Google Fonts' Old Standard TT, is TrueType, in three styles without a bold italic, with about 940 glyphs against CTAN's 1,850 to 1,930, no small capitals and no Greek, though its version number, 3.000, is the higher. A replacement is taken from the font family's releases, and that family's own regular, italic, bold and bold italic from CTAN, never from the higher number.
 
 Academico and Splentino are not bundled. Academico is, like Edwin, a version of New Century Schoolbook, and is distributed only inside another program's installer. So is Splentino, whose name is reserved; Splentinex is its freely distributed derivative.
 
-Bravura is the canonical fallback: it is always available, always loads first, and is the default music font of a piece whose house style names no other.
+Bravura is the canonical fallback: it is always available, always loads first, and is the default music font of a piece whose house style names no other. Old Standard's eight styles are Ooloi's default text fonts: its semi-bold is the default text font of a piece whose house style names no other.
 
 #### Bravura Supplies Every Missing Glyph
 
@@ -233,7 +233,7 @@ There is no single font for a piece. Each piece has a **default music font**, wh
 A piece has these font preferences:
 
 - **Default music font** is the font described above.
-- **Default text font** is the font the piece's text is set in. It is divided by semantic type of text, such as tempo indications and rehearsal letters: the piece has a setting for the default font of each type, so that the user need not choose a font for each text.
+- **Default text font** is the font the piece's text is set in, Old Standard's semi-bold by default. It is divided by semantic type of text, such as tempo indications and rehearsal letters: the piece has a setting for the default font of each type, so that the user need not choose a font for each text.
 - **Flat brace font** is a deviation with a preference and a default of its own: the font every flat brace is drawn from, so that no font takes Bravura's flat brace merely for lacking one of its own. It offers only the fonts that have a flat brace of their own, Finale Maestro by default ([ADR-0059 §A Form a Font Lacks Is Bravura's](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#a-form-a-font-lacks-is-bravuras)).
 
 A flat brace is measured, elongated and bounded by its own maximum width in the font it comes from, as every glyph's metrics come from the font that supplies it, and the manifest records that font as it records every deviation's.
@@ -340,4 +340,5 @@ The benefit — making bundled SMuFL fonts available to other applications — d
 
 - [SMuFL Specification](https://www.w3.org/2021/03/smufl14/index.html) — Standard Music Font Layout, W3C Community Group
 - [Bravura](https://github.com/steinbergmedia/bravura) — reference SMuFL font, canonical fallback for Ooloi
+- [Old Standard font family](https://github.com/PeterBengtson/Old-Standard-font-family) — Ooloi's default text font, in eight styles, free to download for use in other programs
 - [SMuFL metadata specification](https://www.w3.org/2021/03/smufl14/specification/font-specific-metadata.html) — JSON metadata format for glyph bounding boxes, anchors, and engraving defaults
