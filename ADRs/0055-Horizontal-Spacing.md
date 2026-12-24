@@ -190,7 +190,7 @@ Contours replace ADR-0028's four-directional extents. A box overstates the block
 **What Stage 5 may change.** No column moves after Stage 4, so every horizontal adjustment Stage 5 makes is of one of three kinds, and each element's formatter declares which applies to it ([Formatter Conditions and Plugins](#formatter-conditions-and-plugins)):
 
 - **Within a reserved envelope.** An adjustment bounded by a declared range stays, band by band, within the horizontal extent Stage 1's contours reserved for it. The contour reserves the envelope of the range: for a stem, every height its tip and any flag can reach; for an articulation, every position it can take.
-- **From a minimum form into given space.** An element whose comfortable form is wider than the least it can acceptably take declares both. Its contour holds the minimum form, so the blocking widths reflect what the music needs at its tightest. Stage 5 expands it toward its comfortable form only into space Stage 4 has given, checked against everything already placed. A tight system gets the minimum form and a loose one the comfortable form, and nothing flows back. Ledger lines are of this kind, lengthening toward their full extension, and so is an accidental taking its comfortable distance from its notehead where the system leaves room and the accidental position allows it ([Accidental Position](#accidental-position)). The minimum and comfortable forms are geometry, set by column assembly, glyph metrics and the settings that change glyph geometry, never by the clearances or any other spacing parameter, so Stage 1 stays independent of the spacing parameters (Invariant 4).
+- **From a minimum form into given space.** An element whose comfortable form is wider than the least it can acceptably take declares both. Its contour holds the minimum form, so the blocking widths reflect what the music needs at its tightest. Stage 5 expands it toward its comfortable form only into space Stage 4 has given, checked against everything already placed. A tight system gets the minimum form and a loose one the comfortable form, and nothing flows back. Ledger lines are of this kind, lengthening toward their full extension, and so is an accidental taking its comfortable distance from its notehead where the system leaves room and the accidental position allows it ([Accidental Position](#accidental-position)). The minimum and comfortable forms are geometry, set by column assembly, glyph metrics and the settings that change an atom's geometry, the vertical clearance among them, never by the other clearances or any other spacing parameter, so Stage 1 stays independent of the spacing parameters (Invariant 4).
 - **Into whatever room exists.** An element whose condition is loose, such as a text box, reserves nothing, and Stage 5 places it wherever the space allows, checked against everything already placed.
 
 Where two expansions compete for the same space, as the ledger lines of neighbouring notes do, or an accidental and the previous note's ledger line, they share it by a fixed rule, so the result is deterministic whatever order Stage 5 meets them in: equal shares, except that between an accidental with its own ledger lines and the previous note's ledger lines facing it the accidental position decides ([H22](#h22-minimum-forms), [Accidental Position](#accidental-position)).
@@ -296,11 +296,13 @@ A correction may depend on durations, stem directions, beams and the widths of n
 
 **Between two atoms of one stave at neighbouring columns**, the blocking width is the least distance between their origins at which no ink of the left atom comes nearer than the clearance between ink and ink to ink of the right atom at the same height. Bands of height count as meeting when they come within a vertical clearance of each other, so that ink at slightly different heights is still kept apart. Ink with a minimum form counts in that form. A ledger line and an accidental meet only where the accidental's ink comes within a vertical reach of the line's height: Stage 1 cuts the line against the accidental's outline and Stage 5 lengthens it into the room the springs give, so the vertical clearance between bands does not apply between them, and they keep a clearance of their own ([Minimum Protrusion](#minimum-protrusion), [H4](#h4-clearances)). The reach is 0 by default, so they meet only in the line's own band and a line can run in between a sharp's crossbars; raised, the accidental's ink above and below the line counts as well, and the line stops short of it.
 
+**The vertical clearance** is a setting, one value for every sign, 0.1 by default, and it may go below 0. Stage 1 reads it between an accidental and the other ink of its own atom, Stage 2 between atoms. At 0 and above it is how far apart in height two signs may be and still meet. Below 0 it is how far one sign may reach past the edge of another and still slide under or over it: where the bottom edge of one overlaps the top edge of the other, the two meet only if they share more height than that, and then at every height they share. A sign whose top and bottom both lie within another's height stands beside it and always meets it, as a ledger line meets a stem; otherwise a sign lower than the value would pass through a taller one. The edges are each sign's own, so below 0 the signs of two atoms are compared pair by pair, never through a contour that joins several. An accidental always counts as beside its own notehead. A ledger line takes no value below 0 against other ink, or the next notehead could stand over the line's end, and nor does ink beside a barline ([The Space Around a Barline](#the-space-around-a-barline)).
+
 **Rhythmic order.** Within a stave, a note's noteheads never begin before the previous note's noteheads and dots end: the right atom's noteheads keep a clearance from the left atom's noteheads and augmentation dots, at whatever height they stand. It is a rule of rhythmic order rather than of collision, so the vertical clearance plays no part in it, and a dotted note's dots count as part of its width. A rest counts as a notehead, its glyph the head and its dots its dots, on either side of the pair. Only the right atom's noteheads count: its accidental may still tuck under or over the left atom, as far as their contours allow. Ledger lines count in neither atom, since they reserve only their minimum forms. Like every distance between contours, it is a blocking width between neighbouring columns, and a constraint spanning several columns where other staves place columns between the two atoms ([Constraints Spanning Several Columns](#constraints-spanning-several-columns)). Its clearance is one value, whether a notehead or a dot ends the left atom ([H4](#h4-clearances)).
 
 **Atoms that are not neighbours.** An atom's ink can reach past its neighbour where the neighbour has none at that height, as a high articulation can over a low note. For every atom, Stage 2 also constrains each earlier atom of the same stave whose right profile can still reach it past the atoms between. It walks back until none can. These are constraints spanning several columns.
 
-**Clearances** are named by the situation they serve, in stave spaces, for legibility and not merely for avoiding collision ([H4](#h4-clearances)): between ink and ink, for every blocking width; between a ledger line and another note's accidental, which meet within the vertical reach between them; rhythmic order's; and, where a gap's ideal width is a clearance, the ideal clearance after a breath mark or caesura. Two further values complete them: the vertical clearance between bands, and that vertical reach. None is keyed by the glyphs that meet: the outline profiles already say where each glyph's ink is, so a new symbol needs no entry.
+**Clearances** are named by the situation they serve, in stave spaces, for legibility and not merely for avoiding collision ([H4](#h4-clearances)): between ink and ink, for every blocking width; between a ledger line and another note's accidental, which meet within the vertical reach between them; rhythmic order's; and, where a gap's ideal width is a clearance, the ideal clearance after a breath mark or caesura. Two further values complete them: the vertical clearance, and that vertical reach. None is keyed by the glyphs that meet: the outline profiles already say where each glyph's ink is, so a new symbol needs no entry.
 
 **A gap's blocking width** is the largest over the staves, and rows of text, that have atoms at both of its columns, and 0 where none has. A stave with an atom at the left column and none at the right meets its next atom further on. That distance spans several gaps and is a constraint ([Constraints Spanning Several Columns](#constraints-spanning-several-columns)).
 
@@ -310,28 +312,57 @@ A correction may depend on durations, stem directions, beams and the widths of n
   [a b]
   (= #{:ledger-line :accidental} (hash-set (:role a) (:role b))))
 
-(defn- bands-meet?
-  "Whether two bands meet: within the vertical clearance vpad of each other,
-   except a ledger line and an accidental, which meet within their vertical
-   reach ledger-vpad, by default 0: only where they share height."
+(defn- vertical-pad
+  "The height within which two bands meet: the vertical reach ledger-vpad
+   between a ledger line and an accidental, by default 0: only where they
+   share height; the vertical clearance vpad between all other ink, never
+   below 0 where either band is a ledger line's."
   [a b vpad ledger-vpad]
-  (let [pad (if (ledger-and-accidental? a b) ledger-vpad vpad)]
-    (and (< (:y0 a) (+ (:y1 b) pad))
-         (< (:y0 b) (+ (:y1 a) pad)))))
+  (cond (ledger-and-accidental? a b)            ledger-vpad
+        (some #{:ledger-line} (map :role [a b])) (max vpad 0)
+        :else                                   vpad))
+
+(defn- beside?
+  "Whether one band's sign stands beside the other's: its bottom and top both
+   within the other's height."
+  [a b]
+  (or (<= (:bottom a) (:bottom b) (:top b) (:top a))
+      (<= (:bottom b) (:bottom a) (:top a) (:top b))))
+
+(defn- slides-past?
+  "Whether, at a pad below 0, one band's sign passes under or over the
+   other's: neither is beside the other, and they share no more height than
+   the pad allows."
+  [a b pad]
+  (and (neg? pad)
+       (not (beside? a b))
+       (<= (- (min (:top a) (:top b)) (max (:bottom a) (:bottom b)))
+           (- pad))))
+
+(defn- bands-meet?
+  "Whether two bands meet: within their vertical pad of each other, and below
+   0 where they share height, unless the one's sign slides past the other's."
+  [a b vpad ledger-vpad]
+  (let [pad   (vertical-pad a b vpad ledger-vpad)
+        reach (max pad 0)]
+    (and (not (slides-past? a b pad))
+         (< (:y0 a) (+ (:y1 b) reach))
+         (< (:y0 b) (+ (:y1 a) reach)))))
 
 (defn blocking-width
   "The least distance between the origins of two atoms of one stave at which
    no ink of the left atom comes nearer than its clearance to ink of the right
-   atom. right-profile is the left atom's: bands {:y0 :y1 :x}, x its rightmost
-   ink in the band. left-profile is the right atom's, x its leftmost ink,
-   negative where ink lies left of its origin. Bands of ledger lines and
-   accidentals carry :role, :ledger-line or :accidental; this function reads
-   nothing else about what the ink is. Elements with a minimum form appear in
-   that form. clearance is the clearance between ink and ink,
+   atom. right-profile is the left atom's, the bands of each of its signs:
+   {:y0 :y1 :x :bottom :top}, x the sign's rightmost ink in the band, bottom
+   and top the sign's own edges. left-profile is the right atom's, x the
+   leftmost ink, negative where ink lies left of its origin. Bands of ledger
+   lines and accidentals carry :role, :ledger-line or :accidental; this
+   function reads nothing else about what the ink is. Elements with a minimum
+   form appear in that form. clearance is the clearance between ink and ink,
    ledger-clearance the clearance between a ledger line and an accidental
-   (H4), vpad the vertical clearance within which bands at different heights
-   still meet, and ledger-vpad the vertical reach within which a ledger line
-   and an accidental meet. Exact."
+   (H4), vpad the vertical clearance, which may be below 0, and ledger-vpad
+   the vertical reach within which a ledger line and an accidental meet.
+   Exact."
   [right-profile left-profile clearance ledger-clearance vpad ledger-vpad]
   (reduce max 0N
           (for [r right-profile
@@ -417,7 +448,7 @@ Each is a measurement in stave spaces from 0 up to the full extension `E`, or th
 2. records its comfortable offset, outside full-length lines on its side and at its comfortable distance from the notehead;
 3. builds the atom's contours with the accidental at its tightest offset, its own-side lines at whatever extent the tight accidental leaves them, up to `E`, and every end that faces a neighbour at `B′`.
 
-A line passing where the accidental’s ink is narrower therefore keeps more of its length than one beside its full width. At `B = :full` the accidental always stands outside full-length lines, and its tightest and comfortable offsets differ only where its comfortable distance from its notehead exceeds its least ([H22](#h22-minimum-forms)). The distance between an accidental and its own ledger lines belongs to the atom's geometry, set by column assembly, and so does how far above and below its own lines the accidental's ink counts, their vertical reach: the clearances govern distances between atoms ([H4](#h4-clearances)), the reach between a ledger line and another note's accidental among them, and Stage 1 reads none of them. A reach above 0 shortens the lines first, down to `B`; the accidental moves out, and the note takes more room, only where a line that short would still meet it.
+A line passing where the accidental’s ink is narrower therefore keeps more of its length than one beside its full width. At `B = :full` the accidental always stands outside full-length lines, and its tightest and comfortable offsets differ only where its comfortable distance from its notehead exceeds its least ([H22](#h22-minimum-forms)). The distance between an accidental and its own ledger lines belongs to the atom's geometry, set by column assembly, and so does how far above and below its own lines the accidental's ink counts, their vertical reach: the clearances govern distances between atoms ([H4](#h4-clearances)), the reach between a ledger line and another note's accidental among them, and Stage 1 reads none of them but the vertical clearance ([Blocking Widths](#blocking-widths)). A reach above 0 shortens the lines first, down to `B`; the accidental moves out, and the note takes more room, only where a line that short would still meet it.
 
 ![Ledger lines and accidentals from outline profiles: sharps, flats and naturals](../img/hegazy-gourlay/ledger-outlines-mixed.gif)
 
@@ -609,7 +640,7 @@ d_prev ≥ k × d_own
 
 The previous atom is the nearest earlier atom in the same stave, whatever columns of other staves lie between. It holds the noteheads of every voice at its onset, so a notehead of another voice standing just before the accidental counts, as it does for the eye.
 
-**How nearness is measured.** Both distances are white space between ink, measured on the contours band by band, as blocking widths are ([Blocking Widths](#blocking-widths)). `d_own` is the narrowest white between the accidental and its own notehead. `d_prev` is the narrowest white between the accidental and the previous atom's noteheads, at heights where their ink comes within the vertical clearance of each other: every notehead counts at its own height, and the nearest sets `d_prev`, so a chord needs no rule for which of its noteheads counts. Where no notehead of the previous atom meets the accidental, the condition holds, since no notehead stands at its height for it to be nearer to. Both distances are linear in the accidental's offset from its notehead, so the offset at which the condition binds is exact. How ink at slightly different heights should count, and what the setting does where the previous atom has no notehead or a barline or a system start comes between, are [H23](#h23-stays-nearer-its-own-note).
+**How nearness is measured.** Both distances are white space between ink, measured on the contours band by band, as blocking widths are ([Blocking Widths](#blocking-widths)). `d_own` is the narrowest white between the accidental and its own notehead. `d_prev` is the narrowest white between the accidental and the previous atom's noteheads, at the heights where they meet by the vertical clearance: every notehead counts at its own height, and the nearest sets `d_prev`, so a chord needs no rule for which of its noteheads counts. Where no notehead of the previous atom meets the accidental, the condition holds, since no notehead stands at its height for it to be nearer to. Both distances are linear in the accidental's offset from its notehead, so the offset at which the condition binds is exact. How ink at slightly different heights should count, and what the setting does where the previous atom has no notehead or a barline or a system start comes between, are [H23](#h23-stays-nearer-its-own-note).
 
 **Where it acts.** The setting is read only in Stage 5. Where the condition binds, Stage 5 moves the accidental towards its notehead and shortens its own-side ledger lines, never below `B` ([Minimum Protrusion](#minimum-protrusion)): it narrows the choice the accidental position makes within the accidental's range ([Accidental Position](#accidental-position)), and moves no note or system break (Invariant 16). Where even the tightest offset cannot meet the condition, the accidental stays at its tightest offset and the failure is reported for inspection: Stage 5 cannot create room. At `B = :full` the accidental always stands outside full-length lines, so the setting has only the difference between its comfortable and its least distance from its notehead to give.
 
@@ -693,7 +724,7 @@ The boundary between Stages 1–2 and Stage 3 is specified by properties, tested
 1. **No collision at any feasible ratio, before or after Stage 5.** For any rational `r ≥ −1`, placing the columns as Stage 4 does, in proportion to the ideal widths under compression and through the stretch weights under stretching, and as the breaker prices them by ADR-0037's `g_j(r)`, leaves no two contours of one stave or row of text overlapping with their minimum clearances, whether or not their atoms are neighbours. The same holds for what Stage 5 draws: an adjustment within its declared range keeps an atom's ink inside its contours; an element Stage 5 expands from its minimum form stays within the space Stage 4 gave, clear of everything already placed; and a loose element is placed clear of everything already placed ([Atoms and Contours](#atoms-and-contours)). The test draws the adjustments from their declared ranges, and the expansions from the full range between minimum and comfortable forms. It covers the blocks, rows and start forms at a break as well ([ADR-0058](0058-Variants-at-a-Break.md#invariants-and-property-tests) Invariant 7).
 2. **Attachments never change duration space.** With durations and stem directions fixed, adding or removing accidentals, articulations or ledger lines, or displacing noteheads, changes no controlling duration and no ideal width of a gap leaving a column with duration, except where the barline's least distance at normal width raises a measure's last gap to keep that ink clear of the barline ([The Space Around a Barline](#the-space-around-a-barline), [H9](#h9-the-last-note-before-a-barline)). A grace group, if grace notes form columns ([H7](#h7-grace-notes)), may divide the duration space before its main note among its own gaps, but never changes its total.
 3. **The duration table is monotone and sub-linear.** Its width never decreases as the duration grows, and its width divided by duration never increases.
-4. **Stage 1 is independent of spacing parameters.** Changing the duration table, the anchoring duration, the clearances, a spacing distance, `σ` or `ε` changes no Stage 1 output, minimum and comfortable forms included. Settings that change glyph geometry, such as the minimum protrusions, are inputs to Stage 1, not spacing parameters.
+4. **Stage 1 is independent of spacing parameters.** Changing the duration table, the anchoring duration, a clearance other than the vertical one, a spacing distance, `σ` or `ε` changes no Stage 1 output, minimum and comfortable forms included. Settings that change an atom's geometry, such as the minimum protrusions, the opening width and the vertical clearance, are inputs to Stage 1, not spacing parameters.
 5. **Determinism.** Identical content gives identical contours, records and gap lists, whatever the order in which staves, measures and stacks are processed, and whatever sequence of edits produced the piece. A cache returns only what recomputation from the piece would give, and no value computed before an edit, the anchoring duration included, is otherwise an input to a result computed after it ([ADR-0037](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)). Stage 5's expansions of minimum forms are identical whatever the order in which it meets them ([H22](#h22-minimum-forms)).
 6. **Scale invariance.** Widths are in stave spaces at the system's stave size; changing that size changes none of them. A stave drawn at reduced size contributes contours scaled by its ratio, and text sized in absolute units is converted at the system's size.
 7. **Drag neutrality.** A transfer between two gaps, neither of them raised by a constraint spanning several columns, that keeps both gaps' ideal widths at or above their blocking widths leaves the stack's `:min`, `:natural`, `:ideal`, `:ordinary-ideal`, `:prestretched` and `:raised` unchanged.
@@ -799,11 +830,11 @@ LilyPond's exceptions for particular configurations, in the first item above, ar
 
 ### H4: Clearances
 
-The values of the clearances ([Blocking Widths](#blocking-widths)): between ink and ink; between a ledger line and an accidental; rhythmic order's; the ideal clearance after a breath mark or caesura; the vertical clearance between bands; and the vertical reach between a ledger line and another note's accidental. The space around a barline is not among them: the barline's settings govern it ([The Space Around a Barline](#the-space-around-a-barline)). The vertical reach is 0 by default, for a note's own accidental as for another's: a ledger line and an accidental meet only in the line's own band, as the minimum protrusions measure ([Minimum Protrusion](#minimum-protrusion)), and a line can run in between a sharp's crossbars. Whether a house style raises either, so that lines stop short of the accidental's ink above and below them, is for the plates. The literature describes accidentals largely through examples rather than measurements, especially in chords.
+The values of the clearances ([Blocking Widths](#blocking-widths)): between ink and ink; between a ledger line and an accidental; rhythmic order's; the ideal clearance after a breath mark or caesura; the vertical clearance; and the vertical reach between a ledger line and another note's accidental. The space around a barline is not among them: the barline's settings govern it ([The Space Around a Barline](#the-space-around-a-barline)). The vertical reach is 0 by default, for a note's own accidental as for another's: a ledger line and an accidental meet only in the line's own band, as the minimum protrusions measure ([Minimum Protrusion](#minimum-protrusion)), and a line can run in between a sharp's crossbars. Whether a house style raises either, so that lines stop short of the accidental's ink above and below them, is for the plates. The literature describes accidentals largely through examples rather than measurements, especially in chords.
 
 **Successive columns.** With noteheads alone, two heads a second apart in successive columns, the higher first, would be allowed 1.09 between origins by Bravura's outlines and the placeholder clearances, less than a notehead's width, because the clearance acts only within the vertical clearance. Rhythmic order holds them at 1.38, a notehead's width and the placeholder clearance ([Blocking Widths](#blocking-widths)). Its clearance is open here with the rest.
 
-**Ink that overlaps in height by a hair.** Bravura's double sharp is 1.008 stave spaces tall, so on a note a third below the previous one it reaches 0.008 into the previous notehead's lowest band, and no vertical clearance of 0 or more lets it tuck under that notehead. LilyPond has two settings that bear on this (Internals Reference, 2.24): `skyline-vertical-padding`, the vertical padding of a column's skylines (0.15 for a NoteColumn, 0.08 for a PaperColumn), the counterpart of the vertical clearance; and `extra-spacing-height`, a pair added to an object's vertical extent for horizontal spacing only, for each kind of object. Whether the vertical clearance may go below zero, as one value named by its situation and never by a pair of glyphs, is open with the rest.
+**Ink that overlaps in height by a hair.** Bravura's double sharp is 1.008 stave spaces tall, so on a note a third below the previous one it reaches 0.008 into the previous notehead's lowest band, and no vertical clearance of 0 or more lets it tuck under that notehead. LilyPond has two settings that bear on this (Internals Reference, 2.24): `skyline-vertical-padding`, the vertical padding of a column's skylines (0.15 for a NoteColumn, 0.08 for a PaperColumn), the counterpart of the vertical clearance; and `extra-spacing-height`, a pair added to an object's vertical extent for horizontal spacing only, for each kind of object. The vertical clearance may therefore go below 0 ([Blocking Widths](#blocking-widths)), as one value named by its situation and never by a pair of glyphs. The value from which that double sharp tucks under the notehead is the font's: −0.01 in Bravura, −0.10 in Leland, −0.30 in Petaluma.
 
 ### H5: Column assembly
 
@@ -961,7 +992,7 @@ The same measurements of loose and tight systems that settle [H1](#h1-the-durati
 
 Three questions remain about the setting ([Stays Nearer Its Own Note](#stays-nearer-its-own-note)):
 
-- **Ink at nearby heights.** A previous notehead counts fully where its ink comes within the vertical clearance of the accidental's, and not at all beyond it. Whether nearness should instead fall off with the vertical distance, as the eye's does, is for the reference model's switches ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md#the-exploration)). The true distance between the inks would make the offset at which the condition binds irrational; the larger of the horizontal and the vertical gap keeps it exact.
+- **Ink at nearby heights.** A previous notehead counts fully where it meets the accidental by the vertical clearance, and not at all elsewhere. Whether nearness should instead fall off with the vertical distance, as the eye's does, is for the reference model's switches ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md#the-exploration)). The true distance between the inks would make the offset at which the condition binds irrational; the larger of the horizontal and the vertical gap keeps it exact.
 - **Where there is no previous notehead.** What the setting does where the previous atom is a rest, and where a barline or a system start comes between the accidental and the previous atom.
 - **A variant that adds space.** The setting could instead be enforced in Stage 2, so that the tightest configuration already meets it: as a blocking width, or as a constraint spanning several columns where the two atoms are not neighbours. With `c_prev` the contact from the previous atom's noteheads to the accidental and `c_own` from the accidental to its notehead, both origin to origin and band by band ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#where-two-glyphs-meet)), and `d_own` the accidental's distance from its notehead at its tightest offset, the distance between the two atoms' origins must be at least `c_prev + c_own + (1 + k) × d_own`. It fits [the four forms](#the-four-forms) and needs no new pass, but it reserves room, so it moves notes and can move breaks. The setting would then have three values: off, by shortening ledger lines, and by adding space. At `B = :full`, once the difference between the accidental's comfortable and least distances from its notehead is spent, it is the only way left to meet the condition.
 
