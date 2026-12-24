@@ -247,7 +247,7 @@ The validation system provides declarative constraints alongside setting definit
 
 **Validator Types**:
 - **No validator**: Defaults to `(constantly true)`, accepts any value
-- **Set validator**: Validates using `contains?` for enumerated values
+- **Set validator**: Validates using `contains?` for enumerated values. `:choices` gives one, the set of its values
 - **Function validator**: Validates by calling predicate function
 
 **Validation Execution**:
@@ -256,18 +256,9 @@ The validation system provides declarative constraints alongside setting definit
 - Set validators include valid values in error messages
 - Validation is uniform regardless of direct or VPD usage
 
-**Registry Storage**:
-
-```clojure
-;; Registry structure includes both default and validator
-{::h/Piece 
- {:keyless-accidentals {:default :standard
-                        :validator #{:standard :all-except-repeated :all}}
-  :max-lookahead-measures {:default 50
-                          :validator pos-int?}
-  :french-ties? {:default false
-                 :validator boolean?}}}
-```
+**Registry Storage**: the validator is kept in the setting's entry in the defaults registry, beside its
+default and its category, where a settings window finds it
+([Default Value Management](#default-value-management)).
 
 #### Usage with Full VPD Support
 
@@ -313,31 +304,46 @@ Users experience identical interfaces regardless of underlying storage or valida
 
 **Defaults Registry Architecture**: 
 
-A central, dynamically-populated registry provides default value, validator and category storage with discoverability:
+A central, dynamically-populated registry holds what each declaration says of its setting, and makes it discoverable:
 
 ```clojure
 ;; Central registry - populated at load time by the defsetting macro
 (defonce defaults-registry (atom {}))
-;; Keyed by the HIERARCHY KEYWORD the setting was declared against — the macro's
-;; first argument — never by the record:
-;; {::h/Staff {:beam-thickness {:default 0.5 :validator (constantly true)}
-;;             :staff-spacing  {:default 10.0 :validator pos?}}
-;;  ::h/Measure {:width {:default 100.0 :validator pos-int?}}
-;;  ::h/Piece {:keyless-accidentals {:default :standard
-;;                                   :validator #{:standard :all-except-repeated :all}
-;;                                   :category :accidentals}}}
+
+;; Keyed by the HIERARCHY KEYWORD the settings were declared against — the macro's
+;; first argument — never by the record. Each value is a vector of pairs, a setting
+;; and its entry, in declaration order:
+{::h/Piece
+ [[:keyless-accidentals
+   {:default   :standard
+    :validator #{:standard :all-except-repeated :all}  ; the values of :choices
+    :category  :accidentals
+    :choices   {:standard            :piece-setting.accidentals.keyless-accidentals.standard
+                :all-except-repeated :piece-setting.accidentals.keyless-accidentals.all-except-repeated
+                :all                 :piece-setting.accidentals.keyless-accidentals.all}
+    :control   nil
+    :setter    set-keyless-accidentals}]
+  [:french-ties?
+   {:default   false
+    :validator boolean?
+    :category  :accidentals
+    :choices   nil
+    :control   :checkbox
+    :setter    set-french-ties?}]]}
 ```
 
 The category rides in the same entry as the default and the validator rather than in a structure of
 its own, so a settings window has everything it needs to build itself — what the setting is, what it
 may be set to, and which tab it belongs on — from one lookup. Every entry carries one; there is no
-uncategorised case to handle.
+uncategorised case to handle. The setter's name is there for the same reason: the window writes
+through a name the declaration has proved to exist, and derives none.
 
 The registry must also **preserve declaration order**, since that is the order in which a tab
-presents its settings. A plain map does not, so the registry is ordered by construction rather than
-by a separate index kept alongside it — the frontend settings registry solves the identical problem
-by holding a vector of pairs, and re-declaring an existing key replaces its entry in place so that
-reloading a namespace does not reorder what it declares.
+presents its settings. A plain map does not, so the settings of each entity type are a vector of
+pairs, as in the frontend settings registry
+([ADR-0043](0043-Frontend-Settings.md#settings-registry)), and there is no separate index to keep in
+step. Re-declaring an existing key replaces its entry in place, so that reloading a namespace does not
+reorder what it declares.
 
 #### Scope of a Setting
 
@@ -489,7 +495,7 @@ not automatic.
 The Universal Entity Settings architecture is implemented in `shared/src/main/clojure/ooloi/shared/ops/access.clj` with comprehensive test coverage in the corresponding test namespace.
 
 Key implementation aspects:
-- `defsetting` macro with optional validation parameter, runtime validation, and defaults registry integration
+- `defsetting` macro, taking a setting's declaration as one map, with runtime validation and defaults registry integration
 - `get-setting`/`set-setting` helper functions with validation, lazy storage, and cleanup
 - Support for both set-based and predicate-based validation
 - Full VPD integration with STM transaction support

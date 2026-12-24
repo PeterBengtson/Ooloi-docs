@@ -106,7 +106,7 @@ This is why UI structure is expressed as pure data (cljfx specs, setting declara
 
 The same principle ripples through the entire frontend:
 
-* A plugin declares settings via `def-app-setting` — they appear automatically in the Settings window, validated and localised.
+* A plugin declares its settings as piece settings — they appear automatically in the Piece Preferences window, validated and localised ([ADR-0003](../ADRs/0003-Plugins.md) §Backend Plugin Settings).
 * A plugin declares commands via data descriptors — they appear in menus with correct keyboard shortcuts and localisation.
 * A plugin declares event subscriptions by category — they receive events through the same bus as core code.
 * A plugin describes a window as a cljfx spec — it is materialised, lifecycle‑managed, and geometry‑persisted by the same UI Manager.

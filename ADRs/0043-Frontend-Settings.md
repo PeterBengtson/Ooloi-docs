@@ -65,9 +65,9 @@ These two systems are fundamentally different:
 | **Storage** | defrecord `:settings` map, serialized with piece | EDN file on disk |
 | **Lifecycle** | Lives with piece data | Persists across app sessions |
 | **Mechanism** | Multimethods, VPD dispatch, STM | Atom, write-through to disk |
-| **Validation** | Set or predicate | Set with tr-keyed choice labels, or predicate |
+| **Validation** | Set, with tr-keyed choice labels or without, or predicate | Set with tr-keyed choice labels, or predicate |
 | **API** | Generated `get-<name>` / `set-<name>` per setting | Generic `get-app-setting` / `set-app-setting!` |
-| **UI integration** | None (backend) | Choices map with translated labels for Settings window |
+| **UI integration** | Category, choices map with translated labels and control, for the Piece Preferences window ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §6) | Choices map with translated labels and control, for the Settings window |
 
 ### Requirements
 
@@ -328,19 +328,21 @@ Module: `frontend/src/main/clojure/ooloi/frontend/app_settings.clj`
 
 ### Settings Registry
 
-A `defonce` atom holding metadata for all registered settings, including defaults:
+A `defonce` atom holding metadata for all registered settings, including defaults, as a vector of pairs in declaration order:
 
 ```clojure
-{:ui/theme    {:default :nord-dark
-               :choices {:nord-dark  :setting.ui.theme.nord-dark
-                         :nord-light :setting.ui.theme.nord-light}}
- :user/email  {:default   ""
-               :validator valid-email?
-               :control   :text}
- :editor/auto-save {:default   true
-                    :validator boolean?
-                    :control   :checkbox}}
+[[:ui/theme         {:default :nord-dark
+                     :choices {:nord-dark  :setting.ui.theme.nord-dark
+                               :nord-light :setting.ui.theme.nord-light}}]
+ [:user/email       {:default   ""
+                     :validator valid-email?
+                     :control   :text}]
+ [:editor/auto-save {:default   true
+                     :validator boolean?
+                     :control   :checkbox}]]
 ```
+
+It is a vector and not a map because a tab shows its settings in the order they are declared, which a map does not keep. Declaring a key again replaces its entry in place, so reloading a namespace reorders nothing.
 
 Every `def-app-setting` call populates the registry with the default value, validation rules, and UI metadata. Since defaults and validation come from the same declaration, they cannot diverge.
 
@@ -403,7 +405,7 @@ Each setting's default value is declared exactly once, in its `def-app-setting` 
 
 ### Lazy Loading Eliminates Ordering Dependencies
 
-Settings are loaded on first access, not via an explicit init call. This eliminates startup ordering concerns entirely. In particular, if `:ui/language` is an app setting, the i18n system can read it during `set-locale!` without requiring settings to be loaded before `init-locales!`. The load is a pure EDN file read — no dependency on i18n, JavaFX, or any other infrastructure.
+Settings are loaded on first access, not via an explicit init call. This eliminates startup ordering concerns entirely. In particular, since `:ui/locale` is an app setting, the i18n system can read it during `set-locale!` without requiring settings to be loaded before `init-locales!`. The load is a pure EDN file read — no dependency on i18n, JavaFX, or any other infrastructure.
 
 ### Separation from Backend Settings
 

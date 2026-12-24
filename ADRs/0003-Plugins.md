@@ -400,7 +400,8 @@ Backend plugins store configuration as piece settings (ADR-0016):
 - Settings declared using `defsetting` with `:plugin/` namespace
 - Settings travel with piece data (collaboration, version control, undo)
 - No separate plugin settings files for backend plugins
-- Example: `(defsetting ::h/Piece :plugin/musicxml/format-version "4.0" #{"3.0" "3.1" "4.0"})`
+- Declared as the core settings are, in one map: category, default, and choices or validator and control ([ADR-0016](0016-Settings.md#settings-backed-attribute-functions))
+- Example: a MusicXML plugin's format version, `:plugin/musicxml/format-version`, one of `"3.0"`, `"3.1"` and `"4.0"`, and `"4.0"` by default
 
 A plugin's settings appear in the Piece Preferences window as ordinary piece settings, under their
 own tab, built by the same registry-driven machinery as the core ones — category, declaration
@@ -409,7 +410,14 @@ order, labels, control type and validator all come from the declaration, and
 control. Nothing has to carry the declarations across in the combined application, where both
 halves share one registry.
 
-Two things remain open, and each is recorded where it belongs rather than here. A precise error
+Three things remain open. The first belongs here: how a plugin's setting is read and written.
+`defsetting` names a setting's accessors from its keyword without the namespace, which is why core
+settings carry none ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §6). What remains of
+`:plugin/musicxml/format-version` is `musicxml/format-version`, from which no accessor can be named;
+and with the plugin left out of the name, two plugins' settings called the same would have the same
+accessors. It is decided with the plugin interface.
+
+The other two are recorded where they belong. A precise error
 message does not follow from an arbitrary predicate, as ADR-0043 notes against its own validation
 closure. And a client whose build lacks a plugin's declarations — a genuinely remote backend — meets
 the case [ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §6 already describes, where a value
