@@ -180,14 +180,15 @@ knows where it belongs, and no window has to guess.
 are read, neither alphabetical nor incidental — so the author of a group controls how it reads. The
 defaults registry must therefore preserve that order.
 
-**A spacing setting declares what it can move.** A setting that shapes horizontal spacing also
-declares which of three kinds it is, by the pipeline stage that reads it: one that can move notes and
-line breaks, one that can move notes within a system but never a line break, or one that moves
-neither a note nor a line break
-([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). It is recorded in the defaults registry
-beside the category, and a settings window shows it beside the setting
+**A setting that changes what is drawn declares its stage**: the first stage of the pipeline that
+reads it. A change to the setting starts the recomputation there, and no earlier stage runs
+([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-structure)). The stage is recorded in the
+defaults registry beside the category. What the setting can move follows from its stage and is not
+declared as well: notes and line breaks from Stage 1, 2 or 3, notes within a system from Stage 4,
+neither from Stage 5 ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). A settings window shows
+it beside the setting
 ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)).
-Like the category, it is declared rather than inferred: nothing in a setting's value or its name
+Like the category, the stage is declared rather than inferred: nothing in a setting's value or its name
 reveals which stage reads it.
 
 #### Validation Architecture

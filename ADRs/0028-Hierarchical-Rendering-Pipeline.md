@@ -167,7 +167,9 @@ Stage 6 determines page break points by a dynamic programme over the system sequ
 | Change Type | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 | Stage 6 |
 |-------------|---------|---------|---------|---------|---------|---------|
 | Edit measure M | Recompute M, with the exceptions below | Reconcile M's stack | Redistribute systems | Position atoms | Reconnect spans | May rebreak pages |
-| System width change | Nothing | Nothing | Redistribute systems | Position atoms | Reconnect + system-start decorations | Nothing |
+| Edit to a barline, or a drag of a barline or a column | Nothing | Reconcile the stacks beside it | Redistribute systems | Position atoms | Reconnect spans | May rebreak pages |
+| System width change | Nothing | Nothing | Redistribute systems | Position atoms | Reconnect + system-start decorations | May rebreak pages |
+| Change to a setting read first in Stage 3, a lock or an inset | Nothing | Nothing | Redistribute systems | Position atoms | Reconnect + system-start decorations | May rebreak pages |
 | Page height change | Nothing | Nothing | Nothing | Nothing | Nothing | Rebreak pages |
 | Style change (spacing) | Nothing | Reconcile | Redistribute systems | Position atoms | Reconnect + system-start decorations | May rebreak pages |
 | Change to a setting read only for the stretch weights | Nothing | Stretch weights only | Nothing | Position atoms | Reconnect + system-start decorations | May rebreak pages |
@@ -584,16 +586,26 @@ property.** The change table under §Atom-Relative Geometry Invariant distinguis
 Stage 1 — the expensive one — from changes for which Stage 1's results remain valid and only
 repositioning is owed. A mark that records *where* but not *why* cannot express that difference, so
 the pipeline would have to re-run Stage 1 conservatively on every mark, and the atom-relative geometry
-invariant would buy nothing. The kinds therefore partition that table's rows: a content edit, a
-system-width change, a page-height change, a style or spacing change, a change to a setting read only
-for the stretch weights, a change of forms or fonts, a change to a setting read only in Stage 5, an instrument added or removed.
-The exact vocabulary is settled when the engine is built and can be driven by tests; that it must
-exist is settled here.
+invariant would buy nothing.
+
+**The kind is the stage the change starts from**, 1 to 6: the first stage that reads what changed.
+Every stage after it follows, and none before it runs. A setting declares its stage
+([ADR-0016](0016-Settings.md#settings-backed-attribute-functions)), and a piece setting marks the whole
+piece, `[]`. An edit has the stage of what it changes: 1 for a measure's notes, 2 for a barline or a
+drag of a barline or a column, 3 for a lock or an inset, 6 for the page height.
+
+The stretch weights are the one result of Stage 2 that only Stage 4 reads
+([ADR-0055](0055-Horizontal-Spacing.md#the-stretch-weight)). A setting read only for them therefore
+starts at Stage 4, and every pass that reaches Stage 4 computes them afresh first.
 
 **Marking joins; it never overwrites.** A measure marked for a style change and then edited must end
-up needing Stage 1, not repositioning. The kinds are ordered by how much of the pipeline they require,
-and `mark-stale!` takes the join of the incoming kind with any kind already present. A set of VPDs
-cannot express this; a map can, in one line.
+up needing Stage 1, not repositioning. Where a place already has a mark, `mark-stale!` keeps the
+earlier of the two stages, whose work covers the later one's. A set of VPDs cannot express this; a map
+can, in one line.
+
+**A partial run gives what a full run gives.** After any change, a run from its stage leaves exactly
+what a run of the whole piece from Stage 1 would leave, and no earlier stage has run. Both are tested,
+for every setting and every kind of edit.
 
 The structure is a map rather than a set for that reason and one more: should a mark need to carry
 anything further, it has somewhere to go without a change of shape.

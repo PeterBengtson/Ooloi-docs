@@ -388,12 +388,13 @@ ADR-0037's baseline elasticity applies to every gap: stretch `σ × w`, shrink `
 The defaults are meant to give musical results on their own, and settings let the user move them. Each setting does one job, and none needs another adjusted to it for the spacing to stay correct: any of them may be moved alone. What a setting can change follows from the stage that reads it:
 
 - **Read in Stage 1 or 2**, it changes what the music reserves, and can move notes and system breaks.
+- **Read first in Stage 3**, as the tolerance and the soft preferences' penalties are, it changes which breaks are chosen, and can move system breaks and the notes with them.
 - **Read only in Stage 4**, it shares out room the breaker has already priced, and can move notes within a system but never a system break.
 - **Read only in Stage 5**, it spends room the springs have already given, and moves neither a note nor a system break.
 
 Page breaks are another matter: anything that changes a system's height can move them, whichever stage reads it ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#atom-relative-geometry-invariant)).
 
-This is the difference a user most needs to see before moving a setting, so each spacing setting declares which of the three it is ([ADR-0016](0016-Settings.md)), the settings window shows it beside the setting ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)), and inspection names the setting behind what it marks ([Inspection](#inspection)).
+This is the difference a user most needs to see before moving a setting, so each spacing setting declares the first stage that reads it, and what it can move follows ([ADR-0016](0016-Settings.md)), the settings window shows it beside the setting ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)), and inspection names the setting behind what it marks ([Inspection](#inspection)).
 
 Their values belong to the house style, and their defaults are entries in the register of [the exploration](#the-exploration).
 
