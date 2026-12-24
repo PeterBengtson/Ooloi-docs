@@ -157,16 +157,31 @@ The `defsetting` macro (`ops/access.clj`, alongside `defattribute`) generates fu
 ;; → get-name, set-name
 
 ;; Settings-backed attribute — dispatches on the HIERARCHY KEYWORD
-(defsetting ::h/Staff :beam-thickness 0.5)  ; Map-based with default
+(defsetting ::h/Staff :beam-thickness
+  {:category :beams
+   :default  0.5})                  ; Map-based with default
 ;; → get-beam-thickness, set-beam-thickness
 
-;; Settings with enumerated value validation
-(defsetting ::h/Piece :keyless-accidentals :standard
-  #{:standard :all-except-repeated :all})
+;; Enumerated values, each with the translation key of its label
+(defsetting ::h/Piece :keyless-accidentals
+  {:category :accidentals
+   :choices  {:standard            :piece-setting.accidentals.keyless-accidentals.standard
+              :all-except-repeated :piece-setting.accidentals.keyless-accidentals.all-except-repeated
+              :all                 :piece-setting.accidentals.keyless-accidentals.all}
+   :default  :standard})
 
-;; Settings with predicate validation
-(defsetting ::h/Piece :max-lookahead-measures 50 pos-int?)
-(defsetting ::h/Piece :french-ties? false boolean?)
+;; Predicate validation
+(defsetting ::h/Piece :max-lookahead-measures
+  {:category  :advanced
+   :default   50
+   :validator pos-int?})
+
+;; Predicate validation, with the control a settings window shows
+(defsetting ::h/Piece :french-ties?
+  {:category  :accidentals
+   :control   :checkbox
+   :default   false
+   :validator boolean?})
 ```
 
 **Note the asymmetry in the first argument, because it is easy to get wrong and fails loudly.**
@@ -174,14 +189,26 @@ The `defsetting` macro (`ops/access.clj`, alongside `defattribute`) generates fu
 (`::h/Staff`) and *throws* on anything else — it requires a keyword in the
 `ooloi.shared.hierarchy` namespace. The difference is not cosmetic: a hierarchy keyword is what
 lets a setting be declared against a **trait** as well as a concrete type, so
-`(defsetting ::h/Structural :beam-thickness 0.5)` would install the accessors on Piece, Musician,
-Instrument, Staff and Layout from one declaration. A record name cannot express that.
+`(defsetting ::h/Structural :beam-thickness {:category :beams :default 0.5})` would install the
+accessors on Piece, Musician, Instrument, Staff and Layout from one declaration. A record name cannot
+express that.
 
-The examples above show the macro's **current** arity. They do not show the mandatory category
-described below, because the form that argument takes is not yet settled — the validator occupies
-the optional fourth position and a Clojure map is itself callable as a predicate, so an options map
-placed there would be silently read *as* the validator. The category therefore needs an unambiguous
-position or shape, and this ADR specifies the requirement without yet fixing the syntax.
+**Everything else about the setting is declared in one map**, written out where the setting is
+declared, since the macro reads it when it is expanded:
+
+- **`:category`** is the group a settings window shows the setting under, and is mandatory (below).
+- **`:default`** is the value the setting has until the entity is given another.
+- **`:choices`**, for a setting whose values can be listed, pairs each legal value with the translation
+  key of its label. The values are the validator as well, so they are stated once, and a `:validator`
+  beside them is not consulted.
+- **`:control`**, where the values cannot be listed, says which control a settings window is to show:
+  `:text`, `:checkbox`, `:number` or `:path`. How a window chooses the control is specified in
+  [ADR-0043](0043-Frontend-Settings.md#settings-window).
+- **`:validator`** is a set or a predicate ([Validation Architecture](#validation-architecture)).
+
+It is one map and not a row of further arguments because a Clojure map is itself callable as a
+predicate. In a position where a validator may stand, a map of options would be read as the validator,
+silently, and the mistake would show at the first write and not at the declaration.
 
 **Category**: every setting declares the category it belongs to, and declaring it is **mandatory** —
 `defsetting` throws if it is missing, so a setting cannot come into existence without a place to
@@ -205,7 +232,7 @@ defaults registry must therefore preserve that order.
 
 **A setting that changes what is drawn declares its stage**: the first stage of the pipeline that
 reads it. A change to the setting starts the recomputation there, and no earlier stage runs
-([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-structure)). The stage is recorded in the
+([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-stage-a-change-starts-from)). The stage is recorded in the
 defaults registry beside the category. What the setting can move follows from its stage and is not
 declared as well: notes and line breaks from Stage 1, 2 or 3, notes within a system from Stage 4,
 neither from Stage 5 ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). A settings window shows
@@ -581,7 +608,7 @@ These are all the settings of a piece: what each is called, what it may be set t
 - **Setting** is the keyword, and the accessors are named from it: `:ink-clearance` gives `get-ink-clearance` and `set-ink-clearance`.
 - **Control** is what the window shows the setting with. A kind of control the window lacks, such as the slider, is made with the first setting that needs it.
 - **Legal values** and **Default**: distances, thicknesses and lengths are in stave spaces. Where the default is the font's, it is the value the piece's default music font gives in its metadata, and changes with the font.
-- **Stage** is the first stage of the pipeline that reads the setting, where a change to it starts the recomputation ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-structure)). It is measured on the reference model, or taken from the ADR that says what reads the setting.
+- **Stage** is the first stage of the pipeline that reads the setting, where a change to it starts the recomputation ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-stage-a-change-starts-from)). It is measured on the reference model, or taken from the ADR that says what reads the setting.
 - **Can move** follows from the stage ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). Page breaks are left out of it, since any setting that changes a system's height can move them.
 - **A dash** means that it is not decided.
 

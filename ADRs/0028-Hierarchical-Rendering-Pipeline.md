@@ -588,7 +588,9 @@ repositioning is owed. A mark that records *where* but not *why* cannot express 
 the pipeline would have to re-run Stage 1 conservatively on every mark, and the atom-relative geometry
 invariant would buy nothing.
 
-**The kind is the stage the change starts from**, 1 to 6: the first stage that reads what changed.
+#### The stage a change starts from
+
+**A mark's kind is the stage the change starts from**, 1 to 6: the first stage that reads what changed.
 Every stage after it follows, and none before it runs. A setting declares its stage
 ([ADR-0016](0016-Settings.md#settings-backed-attribute-functions)), and a piece setting marks the whole
 piece, `[]`. An edit has the stage of what it changes: 1 for a measure's notes, 2 for a barline or a
@@ -603,12 +605,12 @@ up needing Stage 1, not repositioning. Where a place already has a mark, `mark-s
 earlier of the two stages, whose work covers the later one's. A set of VPDs cannot express this; a map
 can, in one line.
 
+The structure is a map rather than a set for that reason and one more: should a mark need to carry
+anything further, it has somewhere to go without a change of shape.
+
 **A partial run gives what a full run gives.** After any change, a run from its stage leaves exactly
 what a run of the whole piece from Stage 1 would leave, and no earlier stage has run. Both are tested,
 for every setting and every kind of edit.
-
-The structure is a map rather than a set for that reason and one more: should a mark need to carry
-anything further, it has somewhere to go without a change of shape.
 
 #### Marks are set at the origin; the pipeline derives the rest
 
