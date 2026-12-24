@@ -684,7 +684,7 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 | Double repeat, mid-system | `:double-repeat-form` | menu | `:thin-thick-thin` (:\|I\|:), `:thin-thick` (:\|I:), `:thick-thick` (:II:), `:thin-thin` (:\|\|:) | `:thin-thick-thin` | 2 | notes and breaks |
 | Start repeat at a break: double barline before it | `:double-barline-before-start-repeat-at-break?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
 | Start repeat at a system's start: dots alone | `:dots-alone-for-start-repeat-at-system-start?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
-| Key and time changes after the repeat barline | `:key-and-time-changes-after-repeat-barline?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+| Key and time changes after the repeat barline | `:key-and-time-changes-after-repeat-barline?` | checkbox | `true`, `false` | `true` | 2 | notes and breaks |
 | Double barline before key changes | `:double-barline-before-key-changes?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
 | Double barline before time changes | `:double-barline-before-time-changes?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
 
