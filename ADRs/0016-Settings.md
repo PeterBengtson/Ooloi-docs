@@ -36,6 +36,27 @@ Implemented
   - [Alternative 4: Two-Tier Attribute System](#alternative-4-two-tier-attribute-system)
   - [Alternative 5: Separate Validation Layer](#alternative-5-separate-validation-layer)
   - [Alternative 6: Runtime Spec Validation](#alternative-6-runtime-spec-validation)
+- [The Piece Settings](#the-piece-settings)
+  - [Fonts](#fonts)
+  - [Spacing](#spacing)
+  - [Clearances](#clearances)
+  - [Staves](#staves)
+  - [Ledger lines](#ledger-lines)
+  - [Barlines](#barlines)
+  - [Brackets and braces](#brackets-and-braces)
+  - [Clefs](#clefs)
+  - [Key signatures](#key-signatures)
+  - [Time signatures](#time-signatures)
+  - [Noteheads](#noteheads)
+  - [Accidentals](#accidentals)
+  - [Stems](#stems)
+  - [Beams](#beams)
+  - [Rests](#rests)
+  - [Tuplets](#tuplets)
+  - [Editorial system breaks](#editorial-system-breaks)
+  - [Numbering](#numbering)
+  - [Playback](#playback)
+  - [Advanced](#advanced)
 - [References](#references)
   - [Related ADRs](#related-adrs)
   - [Technical Dependencies](#technical-dependencies)
@@ -112,6 +133,8 @@ The codebase architecture principles establish that uniform interfaces are param
 ## Decision
 
 We will implement a **Universal Entity Settings Architecture** that provides configuration capabilities for any entity in Ooloi's musical and visual hierarchies while maintaining storage efficiency, API consistency, and data integrity through validation.
+
+The settings a piece has, each with its legal values, its default and the stage of the pipeline that reads it, are listed in [The Piece Settings](#the-piece-settings).
 
 ### Core Architecture Principles
 
@@ -548,6 +571,327 @@ Key implementation aspects:
 - Less clear error messages compared to custom validation
 - Overkill for simple enumeration and predicate validation
 - Adds dependency on spec system for basic data integrity
+
+## The Piece Settings
+
+These are all the settings of a piece: what each is called, what it may be set to, its default, and which stage of the pipeline reads it. They are listed by the tab of the Piece Preferences window that holds them, and within a tab in the order they stand there ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md#6-piece-settings-the-piece-preferences-window)).
+
+**A setting marked ✓ is declared in Ooloi**, in `ooloi.shared.settings.piece`. The others are settings of [the workbench](https://www.ooloi.org/workbench.html), where each can be tried on music ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). Each is declared in Ooloi with the subsystem that reads it, and until then its name here is a proposal, but for `:default-music-font` and `:default-text-font`, which are decided.
+
+- **Setting** is the keyword, and the accessors are named from it: `:ink-clearance` gives `get-ink-clearance` and `set-ink-clearance`.
+- **Control** is what the window shows the setting with. A kind of control the window lacks, such as the slider, is made with the first setting that needs it.
+- **Legal values** and **Default**: distances, thicknesses and lengths are in stave spaces. Where the default is the font's, it is the value the piece's default music font gives in its metadata, and changes with the font.
+- **Stage** is the first stage of the pipeline that reads the setting, where a change to it starts the recomputation ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-structure)). It is measured on the reference model, or taken from the ADR that says what reads the setting.
+- **Can move** follows from the stage ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). Page breaks are left out of it, since any setting that changes a system's height can move them.
+- **A dash** means that it is not decided.
+
+What the settings do is specified in the ADRs of what reads them: the fonts in [ADR-0047](0047-Font-Management.md); spacing, clearances, ledger lines, accidentals' positions, rests and the space around barlines in [ADR-0055](0055-Horizontal-Spacing.md); clefs, key signatures and time signatures in [ADR-0058](0058-Variants-at-a-Break.md#settings); brackets, braces and the joining of barlines in [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md); the tolerance and the preferences for system breaks in [ADR-0037](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms); which accidentals are printed in [ADR-0035](0035-Remembered-Alterations.md); and numbering in [ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md).
+
+The numbering settings have Stage 5, which draws the names in the left margin. Whether the names also set a system's inset, which Stage 3 reads, is an open item of [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#open-items).
+
+### Fonts
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Default music font | `:default-music-font` | menu | one of Bravura, Eugene, Finale Ash, Finale Broadway, Finale Engraver, Finale Jazz, Finale Legacy, Finale Maestro, Leland, Petaluma, Sebastian, each as `{:family "…" :source :bundled}` | Bravura | 1 | notes and breaks |
+| Default text font | `:default-text-font` | menu | one of Common Serif (8 styles), Crimson Pro (8), Edwin (4), Finale Ash Text, Finale Broadway Legacy Text, Finale Broadway Text, Finale Jazz Text, Finale Jazz Text Lowercase, Finale Maestro Text (4), Nepomuk (4), Old Standard (8), Petaluma Script, Splentinex (4), each as `{:family "…" :style "…" :source :bundled}` | Old Standard SemiBold | 1 | notes and breaks |
+| Flat brace font | `:flat-brace-font` | menu | one of Bravura, Finale Maestro, Leland, Petaluma, each as `{:family "…" :source :bundled}` (the bundled fonts with a flat brace of their own) | Finale Maestro | 5 | neither |
+
+### Spacing
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Spacing unit | `:spacing-unit` | menu | 1/16 (16ths), 1/8 (8ths), 3/16 (dotted 8ths), 1/4 (quarters), 3/8 (dotted quarters), 1/2 (halves), 3/4 (dotted halves), 1 (wholes), 3/2 (dotted wholes), 2 (breves) | 1/8 (8ths) | 2 | notes and breaks |
+| Knuth–Plass tolerance | `:knuth-plass-tolerance` | slider | 0 – 2000 | 200 | 3 | notes and breaks |
+
+### Clearances
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ink clearance | `:ink-clearance` | slider | 0 – 0.4 | 0.2 | 2 | notes and breaks |
+| Rhythmic clearance | `:rhythmic-clearance` | slider | 0 – 0.4 | 0.2 | 2 | notes and breaks |
+
+### Staves
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stave line: thickness | `:staff-line-thickness` | slider | 0.01 – 0.3 | font's `staffLineThickness` (Bravura 0.13) | 5 | neither |
+| Line reduction on smaller staves | `:line-reduction-on-smaller-staves` | slider | 0 – 1 | 0.38 | 1 | notes and breaks |
+
+### Ledger lines
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ledger line: thickness | `:ledger-line-thickness` | slider | 0.01 – 0.3 | font's `legerLineThickness` (Bravura 0.16) | 1 | notes and breaks |
+| Ledger line: full extension | `:ledger-line-extension` | slider | 0 – 0.8 | font's `legerLineExtension` (Bravura 0.4) | 1 | notes and breaks |
+| Ledger line: minimum, accidental side | `:ledger-line-minimum-accidental-side` | slider | 0 – 0.8 | 0.16 | 1 | notes and breaks |
+| Ledger line: minimum, other ends | `:ledger-line-minimum-other-ends` | slider | 0 – 0.8 | 0.16 | 1 | notes and breaks |
+| Ledger clearance | `:ledger-clearance` | slider | 0 – 0.4 | 0.1 | 2 | notes and breaks |
+| Ledger clearance: vertical reach | `:ledger-clearance-vertical-reach` | slider | 0 – 1 | 0 | 2 | notes and breaks |
+
+### Barlines
+
+#### Joins, Lines and Repeat Dots
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Barlines through every stave | `:barline-joins-by-type` ✓ | – | a set of barline types | `#{:final}` | 2 | notes and breaks |
+| Barline: thin line | `:thin-barline-thickness` | slider | 0.01 – 0.3 | font's `thinBarlineThickness` (Bravura 0.16) | 2 | notes and breaks |
+| Barline: thick line | `:thick-barline-thickness` | slider | 0.01 – 1 | font's `thickBarlineThickness` (Bravura 0.5) | 2 | notes and breaks |
+| Barline: thin to thin | `:thin-to-thin-barline-separation` | slider | 0 – 1 | font's `barlineSeparation` (Bravura 0.4) | 2 | notes and breaks |
+| Barline: thin to thick | `:thin-to-thick-barline-separation` | slider | 0 – 1 | font's `thinThickBarlineSeparation` (Bravura 0.4); a font without it, its `barlineSeparation` | 2 | notes and breaks |
+| Barline: thick to thick | `:thick-to-thick-barline-separation` | slider | 0 – 1 | 0.3 | 2 | notes and breaks |
+| Barline: repeat dot size | `:repeat-dot-size` | slider | 0.25 – 1.5 | 1 | 2 | notes and breaks |
+| Barline: repeat dots to line | `:repeat-dots-to-barline` | slider | 0 – 1 | font's `repeatBarlineDotSeparation` (Bravura 0.16) | 2 | notes and breaks |
+
+#### Double Repeats, Breaks and Changes
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Double repeat, mid-system | `:double-repeat-form` | menu | `:thin-thick-thin` (:\|I\|:), `:thin-thick` (:\|I:), `:thick-thick` (:II:), `:thin-thin` (:\|\|:) | `:thin-thick-thin` | 2 | notes and breaks |
+| Start repeat at a break: double barline before it | `:double-barline-before-start-repeat-at-break?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+| Start repeat at a system's start: dots alone | `:dots-alone-for-start-repeat-at-system-start?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+| Key and time changes after the repeat barline | `:key-and-time-changes-after-repeat-barline?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+| Double barline before key changes | `:double-barline-before-key-changes?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+| Double barline before time changes | `:double-barline-before-time-changes?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+
+#### Dashed, Dotted, Tick and Short Barlines
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dashed barline: thickness | `:dashed-barline-thickness` | slider | 0.01 – 0.3 | font's `dashedBarlineThickness` (Bravura 0.16) | 2 | notes and breaks |
+| Dashed barline: dash | `:dashed-barline-dash-length` | slider | 0.1 – 1 | 0.6 | 5 | neither |
+| Dashed barline: gap between staves | `:dashed-barline-gap-between-staves` | slider | 0 – 2 | 0.4 | 5 | neither |
+| Dotted barline: dot size | `:dotted-barline-dot-size` | slider | 0.25 – 1.5 | 1 | 2 | notes and breaks |
+| Tick barline: above the top line | `:tick-barline-above-top-line` | slider | 0 – 2 | 0.5 | 5 | neither |
+| Tick barline: below the top line | `:tick-barline-below-top-line` | slider | 0 – 2 | 0.5 | 5 | neither |
+| Short barline: share of the stave | `:short-barline-share-of-staff` | slider | 0.1 – 1 | 0.5 | 5 | neither |
+
+#### The Space Around a Barline
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Barline to time signature | `:barline-to-time-signature` | slider | 0 – 2 | 0.75 | 2 | notes and breaks |
+| Barline to key signature | `:barline-to-key-signature` | slider | 0 – 2 | 1 | 2 | notes and breaks |
+| Cautionary to the system's end | `:cautionary-to-system-end` | slider | 0 – 2 | 0.5 | 2 | notes and breaks |
+| Standard distance | `:standard-distance-after-barline` | slider | 0 – 1.5 | 1 | 2 | notes and breaks |
+| Stretch of the space after the barline | `:stretch-after-barline` | slider | 0 – 1 | 0.5 | 4 | notes within a system |
+| Least distance at normal width | `:least-distance-to-barline` | slider | 0 – 1.5 | 0.5 | 2 | notes and breaks |
+| Least distance at full compression | `:least-distance-to-barline-at-full-compression` | slider | 0 – 1.5 | 0.25 | 2 | notes and breaks |
+| Least distance to a stroke | `:least-distance-from-stroke-to-barline` | slider | 0 – 1.5 | 0.5 | 2 | notes and breaks |
+| Borrowing from the last note | `:borrowing-from-last-note-before-barline` | slider | 0 – 1 | 0 | 2 | notes and breaks |
+
+### Brackets and braces
+
+#### Brackets
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bracket distance from the opening line | `:bracket-distance-from-opening-line` | slider | 0 – 2 | 0.45 | 5 | neither |
+| Bracket thickness | `:bracket-thickness` | slider | 0.1 – 1 | font's `bracketThickness` (Bravura 0.5) | 5 | neither |
+| Bracket extension | `:bracket-extension` | slider | 0 – 1 | 0.25 | 5 | neither |
+| Minimum distance from bracket hooks to the music | `:bracket-hook-clearance` | slider | 0 – 1 | 0.25 | 5 | neither |
+
+#### Sub-Brackets
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sub-bracket distance from the opening line | `:sub-bracket-distance-from-opening-line` | slider | 0 – 2 | 0.45 | 5 | neither |
+| Sub-bracket distance from vertical surface | `:sub-bracket-distance-from-vertical-surface` | slider | 0 – 2 | 0.4 | 5 | neither |
+| Sub-bracket thickness | `:sub-bracket-thickness` | slider | 0.01 – 0.5 | font's `subBracketThickness` (Bravura 0.16) | 5 | neither |
+| Sub-bracket hook length | `:sub-bracket-hook-length` | slider | 0.25 – 3 | 1 | 5 | neither |
+| Sub-bracket hooks to the opening line | `:sub-bracket-hooks-to-opening-line?` | checkbox | `true`, `false` | `false` | 5 | neither |
+
+#### Braces and Nesting
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Brace distance from the opening line | `:brace-distance-from-opening-line` | slider | 0 – 2 | 0.35 | 5 | neither |
+| Brace maximum width | `:brace-maximum-width` | slider | 1 – 10 | 1.5 | 5 | neither |
+| Brace extension | `:brace-extension` | slider | -1 – 1 | 0 | 5 | neither |
+| Nested minimum distance | `:nested-bracket-and-brace-minimum-distance` | slider | 0 – 2 | 0.4 | 5 | neither |
+| Nested brackets and braces | `:nested-bracket-and-brace-placement` | menu | `:ink` (as near as ink allows), `:columns` (in straight columns) | `:ink` | 5 | neither |
+
+#### The Forms of a Brace
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Small brace scale X | `:small-brace-scale-x` | slider | 1 – 3 | 1.5 | 5 | neither |
+| Small brace scale Y | `:small-brace-scale-y` | slider | 1 – 3 | 1.2 | 5 | neither |
+| Small brace | `:small-brace-span` | slider | 0 – 40 | 9.25 | 5 | neither |
+| Small brace elongation | `:small-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:stretching` | 5 | neither |
+| Standard brace | `:standard-brace-span` | slider | 0 – 40 | 10.5 | 5 | neither |
+| Standard brace elongation | `:standard-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:stretching` | 5 | neither |
+| Large brace | `:large-brace-span` | slider | 0 – 40 | 10.5 | 5 | neither |
+| Large brace elongation | `:large-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:stretching` | 5 | neither |
+| Larger brace | `:larger-brace-span` | slider | 0 – 60 | 21 | 5 | neither |
+| Larger brace elongation | `:larger-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:stretching` | 5 | neither |
+| Flat brace elongation | `:flat-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:algorithmic` | 5 | neither |
+| Flat brace maximum width | `:flat-brace-maximum-width` | slider | 1 – 10 | 2 | 5 | neither |
+
+### Clefs
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Percussion clefs: centred | `:percussion-clefs-centred?` | checkbox | `true`, `false` | `false` | 2 | notes and breaks |
+| Left edge to clef | `:left-edge-to-clef` | slider | 0 – 2 | 0.8 | 2 | notes and breaks |
+| Clef to key signature | `:clef-to-key-signature` | slider | 0 – 2 | 0.82 | 2 | notes and breaks |
+| Clef to time signature | `:clef-to-time-signature` | slider | 0 – 3 | 1.52 | 2 | notes and breaks |
+| Clef to start repeat | `:clef-to-start-repeat` | slider | 0 – 2 | 0.7 | 2 | notes and breaks |
+| After a clef alone: standard | `:standard-distance-after-clef` | slider | 0 – 4 | 2.3 | 2 | notes and breaks |
+| After a clef alone: least at normal width | `:least-distance-after-clef` | slider | 0 – 4 | 2.3 | 2 | notes and breaks |
+| After a clef alone: least at full compression | `:least-distance-after-clef-at-full-compression` | slider | 0 – 4 | 2.3 | 2 | notes and breaks |
+| After a clef alone: stretch | `:stretch-after-clef` | slider | 0 – 1 | 0 | 4 | notes within a system |
+
+### Key signatures
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Key signatures: alignment | `:key-signature-alignment` | menu | `:left`, `:centred-where-identical` | `:left` | 2 | notes and breaks |
+| Cancellation naturals | `:cancellation-naturals?` | checkbox | `true`, `false` | `true` | 2 | notes and breaks |
+| Cancellation signature: minimum clearance | `:cancellation-naturals-minimum-clearance` | slider | 0 – 1 | 0.3 | 2 | notes and breaks |
+| Cancellation signature: extra space | `:cancellation-naturals-extra-space` | slider | -0.5 – 0.5 | 0 | 2 | notes and breaks |
+| Naturals to key signature: extra | `:cancellation-naturals-to-key-signature` | slider | 0 – 1 | 0.5 | 2 | notes and breaks |
+| Key signature: tuck | `:key-signature-tuck` | slider | 0 – 1 | 0 | 2 | notes and breaks |
+| Key signature: minimum clearance | `:key-signature-minimum-clearance` | slider | 0 – 1 | 0 | 2 | notes and breaks |
+| Key signature: extra space | `:key-signature-extra-space` | slider | -0.5 – 0.5 | 0 | 2 | notes and breaks |
+| Key to time signature | `:key-signature-to-time-signature` | slider | 0 – 2 | 1.15 | 2 | notes and breaks |
+| Key to start repeat | `:key-signature-to-start-repeat` | slider | 0 – 2 | 1.1 | 2 | notes and breaks |
+| After a key signature: standard | `:standard-distance-after-key-signature` | slider | 0 – 4 | 2.5 | 2 | notes and breaks |
+| After a key signature: least at normal width | `:least-distance-after-key-signature` | slider | 0 – 4 | 0.3 | 2 | notes and breaks |
+| After a key signature: least at full compression | `:least-distance-after-key-signature-at-full-compression` | slider | 0 – 4 | 0.3 | 2 | notes and breaks |
+| After a key signature: stretch | `:stretch-after-key-signature` | slider | 0 – 1 | 0 | 4 | notes within a system |
+
+### Time signatures
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Time signatures: alignment | `:time-signature-alignment` | menu | `:left`, `:centred` | `:centred` | 2 | notes and breaks |
+| Time signature: between digits | `:time-signature-digit-spacing` | slider | 0 – 0.4 | 0.12 | 2 | notes and breaks |
+| Time signature: plus size | `:time-signature-plus-size` | slider | 0.5 – 1 | 0.8 | 2 | notes and breaks |
+| Time signature: around the plus | `:time-signature-plus-spacing` | slider | 0 – 0.6 | 0.2 | 2 | notes and breaks |
+| Time to start repeat | `:time-signature-to-start-repeat` | slider | 0 – 2 | 1 | 2 | notes and breaks |
+| After a time signature: standard | `:standard-distance-after-time-signature` | slider | 0 – 4 | 2 | 2 | notes and breaks |
+| After a time signature: least at normal width | `:least-distance-after-time-signature` | slider | 0 – 4 | 1 | 2 | notes and breaks |
+| After a time signature: least at full compression | `:least-distance-after-time-signature-at-full-compression` | slider | 0 – 4 | 1 | 2 | notes and breaks |
+| After a time signature: stretch | `:stretch-after-time-signature` | slider | 0 – 1 | 0 | 4 | notes within a system |
+
+### Noteheads
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| 32nd noteheads | `:thirty-second-notehead-scale` | slider | 0.25 – 1 | font's: 1.1 ÷ its `noteheadBlack` width (Bravura 0.93) | 5 | neither |
+
+### Accidentals
+
+#### Which Accidentals Are Printed
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Keyless accidentals | `:keyless-accidentals` ✓ | menu | `:standard`, `:all-except-repeated`, `:all` | `:standard` | 1 | notes and breaks |
+| Courtesy accidentals in other octaves | `:courtesy-accidental-for-other-octaves?` ✓ | checkbox | `true`, `false` | `true` | 1 | notes and breaks |
+| Parenthesised cross-octave courtesy accidentals | `:parenthesized-courtesy-accidental-for-other-octaves?` ✓ | checkbox | `true`, `false` | `true` | 1 | notes and breaks |
+| French ties | `:french-ties?` ✓ | checkbox | `true`, `false` | `false` | 1 | notes and breaks |
+| Grace notes use the target key | `:grace-notes-use-target-key?` ✓ | checkbox | `true`, `false` | `true` | 1 | notes and breaks |
+
+#### Position and Distances
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Accidental position | `:accidental-position` | menu | `:tight`, `:out` | `:out` | 5 | neither |
+| Stays nearer its own note | `:accidental-stays-nearer-its-note?` | checkbox | `true`, `false` | `true` | 5 | neither |
+| Stays nearer: ratio k | `:accidental-stays-nearer-ratio` | slider | 0 – 2 | 1 | 5 | neither |
+| Accidental: least distance | `:accidental-least-distance` | slider | 0 – 0.6 | 0.2 | 1 | notes and breaks |
+| Accidental: comfortable distance | `:accidental-comfortable-distance` | slider | 0 – 1 | 0.2 | 1 | notes and breaks |
+| Accidental: from its own ledger lines | `:accidental-to-own-ledger-lines` | slider | 0 – 0.4 | 0.1 | 1 | notes and breaks |
+| Accidental: own lines, vertical reach | `:accidental-own-ledger-lines-vertical-reach` | slider | 0 – 1 | 0 | 1 | notes and breaks |
+
+#### Size and Parentheses
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Courtesy accidentals: white inside parentheses | `:courtesy-accidental-parenthesis-gap` | slider | 0 – 0.5 | 0.16 | 1 | notes and breaks |
+| Courtesy accidentals: overall size | `:courtesy-accidental-size` | slider | 0.25 – 1 | 1 | 1 | notes and breaks |
+| Courtesy accidentals: size inside parentheses | `:courtesy-accidental-size-inside-parentheses` | slider | 0.25 – 1 | 1 | 1 | notes and breaks |
+
+### Stems
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stem: thickness | `:stem-thickness` | slider | 0.01 – 0.3 | font's `stemThickness` (Bravura 0.12) | 1 | notes and breaks |
+
+### Beams
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Beam: thickness | `:beam-thickness` | slider | 0.01 – 1 | font's `beamThickness` (Bravura 0.5) | 1 | notes and breaks |
+| Beam: spacing | `:beam-spacing` | slider | 0 – 1 | font's `beamSpacing` (Bravura 0.25, Finale Maestro 0.75) | 5 | neither |
+| Beam reduction on smaller staves | `:beam-reduction-on-smaller-staves` | slider | 0 – 1 | 0.38 | 5 | neither |
+
+### Rests
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Measure rest: extra space | `:measure-rest-extra-space` | slider | 0 – 3 | 0 | 2 | notes and breaks |
+| Measure rest: padding | `:measure-rest-padding` | slider | 0 – 2 | 0 | 2 | notes and breaks |
+
+### Tuplets
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tuplet bracket: thickness | `:tuplet-bracket-thickness` | slider | 0.01 – 0.3 | font's `tupletBracketThickness` (Bravura 0.16) | 5 | neither |
+
+### Editorial system breaks
+
+#### Soft Preferences, Thin Barline to Start Repeat
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Soft preferences | `:soft-break-preferences?` | checkbox | `true`, `false` | `false` | 3 | notes and breaks |
+| Thin barline | `:break-penalty-at-thin-barline` | slider | -1000 – 1000 | 0 | 3 | notes and breaks |
+| Double barline | `:break-penalty-at-double-barline` | slider | -1000 – 1000 | -700 | 3 | notes and breaks |
+| Final barline | `:break-penalty-at-final-barline` | slider | -1000 – 1000 | -1000 | 3 | notes and breaks |
+| Thick barline | `:break-penalty-at-thick-barline` | slider | -1000 – 1000 | -500 | 3 | notes and breaks |
+| Double thick barline | `:break-penalty-at-double-thick-barline` | slider | -1000 – 1000 | -900 | 3 | notes and breaks |
+| End repeat | `:break-penalty-at-end-repeat` | slider | -1000 – 1000 | -850 | 3 | notes and breaks |
+| Dashed barline | `:break-penalty-at-dashed-barline` | slider | -1000 – 1000 | 300 | 3 | notes and breaks |
+| Dotted barline | `:break-penalty-at-dotted-barline` | slider | -1000 – 1000 | 300 | 3 | notes and breaks |
+| Start repeat | `:break-penalty-at-start-repeat` | slider | -1000 – 1000 | -850 | 3 | notes and breaks |
+
+#### Soft Preferences, Double Repeat to Time Change
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Double repeat | `:break-penalty-at-double-repeat` | slider | -1000 – 1000 | -850 | 3 | notes and breaks |
+| Tick barline | `:break-penalty-at-tick-barline` | slider | -1000 – 1000 | 0 | 3 | notes and breaks |
+| Short barline | `:break-penalty-at-short-barline` | slider | -1000 – 1000 | 0 | 3 | notes and breaks |
+| Reverse final barline | `:break-penalty-at-reverse-final-barline` | slider | -1000 – 1000 | -700 | 3 | notes and breaks |
+| Winged start repeat | `:break-penalty-at-winged-start-repeat` | slider | -1000 – 1000 | -850 | 3 | notes and breaks |
+| Winged end repeat | `:break-penalty-at-winged-end-repeat` | slider | -1000 – 1000 | -850 | 3 | notes and breaks |
+| Winged double repeat | `:break-penalty-at-winged-double-repeat` | slider | -1000 – 1000 | -850 | 3 | notes and breaks |
+| Double dashed barline | `:break-penalty-at-double-dashed-barline` | slider | -1000 – 1000 | -700 | 3 | notes and breaks |
+| Key change | `:break-penalty-for-key-change` | slider | -1000 – 1000 | 0 | 3 | notes and breaks |
+| Time change | `:break-penalty-for-time-change` | slider | -1000 – 1000 | 0 | 3 | notes and breaks |
+
+### Numbering
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Numeral form | `:numbering-form` ✓ | menu | `:arabic`, `:roman` | `:arabic` | 5 | neither |
+| Placement | `:numbering-placement` ✓ | menu | `:precede`, `:follow` | `:precede` | 5 | neither |
+| Full stop | `:numbering-includes-full-stop?` ✓ | checkbox | `true`, `false` | `true` | 5 | neither |
+
+### Playback
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Grace note base duration (ms) | `:grace-note-base-duration-ms` ✓ | number field | positive integers | 85 | 1 | notes and breaks |
+
+### Advanced
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Maximum lookahead (measures) | `:max-lookahead-measures` ✓ | number field | positive integers | 50 | – | – |
 
 ## References
 

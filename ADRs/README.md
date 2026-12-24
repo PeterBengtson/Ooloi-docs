@@ -59,7 +59,7 @@ Representing and persisting musical data with immutability, efficiency, and hier
 - **[0010-Pure-Trees](0010-Pure-Trees.md)**: Immutable tree structures with ID-based references
 - **[0011-Shared-Structure](0011-Shared-Structure.md)**: Data sharing optimizations
 - **[0012-Persisting-Pieces](0012-Persisting-Pieces.md)**: Piece persistence strategy
-- **[0016-Settings](0016-Settings.md)**: Settings architecture and persistence strategy
+- **[0016-Settings](0016-Settings.md)**: Settings architecture and persistence strategy, and the list of all piece settings with their defaults, legal values and stages
 - **[0029-Global-Hash-Consing](0029-Global-Hash-Consing.md)**: Global hash-consing for immutable musical objects with Nippy integration
 
 ## Musical Intelligence
