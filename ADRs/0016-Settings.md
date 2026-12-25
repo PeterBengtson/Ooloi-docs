@@ -626,7 +626,7 @@ Each is declared in Ooloi with the subsystem that reads it, and until then its n
 
 What the settings do is specified in the ADRs of what reads them: the fonts in [ADR-0047](0047-Font-Management.md); spacing, clearances, ledger lines, the notehead scale, accidentals' positions, rests, ties and the space around barlines in [ADR-0055](0055-Horizontal-Spacing.md); clefs, key signatures and time signatures in [ADR-0058](0058-Variants-at-a-Break.md#settings); brackets, braces and the joining of barlines in [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md); the tolerance, the penalty per system and the preferences for system breaks in [ADR-0037](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms); which accidentals are printed in [ADR-0035](0035-Remembered-Alterations.md); and numbering in [ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md).
 
-The numbering settings have Stage 5, which draws the names in the left margin. Whether the names also set a system's inset, which Stage 3 reads, is an open item of [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#open-items).
+The numbering settings have Stage 5, which draws the names in the left margin. The names never set a system's width, which Stage 3 reads: they fit the room the layout gives them ([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)).
 
 ### Fonts
 

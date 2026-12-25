@@ -174,7 +174,7 @@ Stage 6 determines page break points by a dynamic programme over the system sequ
 | Style change (spacing) | Nothing | Reconcile | Redistribute systems | Position atoms | Reconnect + system-start decorations | May rebreak pages |
 | Change to a setting read only for the stretch weights | Nothing | Stretch weights only | Nothing | Position atoms | Reconnect + system-start decorations | May rebreak pages |
 | Style change (forms or fonts) | Recompute measures whose glyph geometry changes | Reconcile | Redistribute systems | Position atoms | Reconnect + system-start decorations | May rebreak pages |
-| Placement setting (Stage 5 only) | Nothing | Nothing | Nothing | Nothing | Re-place within atoms + reconnect | May rebreak pages |
+| Placement setting (Stage 5 only), or the names' margin | Nothing | Nothing | Nothing | Nothing | Re-place within atoms + reconnect | May rebreak pages |
 | Add/remove instrument | Recompute affected | Reconcile all | Redistribute systems | Position atoms | Reconnect | Rebreak pages |
 
 An edit to measure M recomputes Stage 1 for M alone, with two exceptions: a clef or key signature change also recomputes every later measure it governs, and a clef change at M's start recomputes M−1, which draws it before its closing barline ([ADR-0055](0055-Horizontal-Spacing.md#the-bar-boundary)).
@@ -594,7 +594,8 @@ invariant would buy nothing.
 Every stage after it follows, and none before it runs. A setting declares its stage
 ([ADR-0016](0016-Settings.md#settings-backed-attribute-functions)), and a piece setting marks the whole
 piece, `[]`. An edit has the stage of what it changes: 1 for a measure's notes, 2 for a barline or a
-drag of a barline or a column, 3 for a lock or an inset, 6 for the page height.
+drag of a barline or a column, 3 for a lock or an inset, 5 for the margin the instrument names begin
+at, 6 for the page height.
 
 The stretch weights are the one result of Stage 2 that only Stage 4 reads
 ([ADR-0055](0055-Horizontal-Spacing.md#the-stretch-weight)). A setting read only for them therefore

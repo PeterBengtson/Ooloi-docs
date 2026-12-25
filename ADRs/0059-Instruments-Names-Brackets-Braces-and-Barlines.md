@@ -8,6 +8,7 @@ What a score shows of its instruments at the start of each system, and how they 
 
 - **The instruments decide.** An instrument's full name, short name and staves are defined in the Instrument Library and copied into the piece with the instrument ([ADR-0045](0045-Instrument-Library.md)); each layout draws the instruments it lists ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)). Where brackets and braces go follows from what those instruments say, where barlines break from what the instruments, their staves and the musicians who play them say, and both from whether the layout is organised in sections, each by a rule of its own.
 - **Brackets and braces stand in the left margin.** Left of the system's opening line, they follow the system's x and its place's inset, and move no spring.
+- **Names fit the room the layout gives them**, broken over lines where they are too long. They never set it, so a changed name moves no system.
 - **Four kinds of mark.** Beside the bracket and the brace, a bar, a bracket without hooks, and a sub-bracket, a thin line with square hooks.
 - **A bracket clears the ink beside it.** Its ends run further out where a hook would come too near its stave's clef, key or time signature, measured on the glyphs' bottom and top profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)).
 - **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, the flat brace from a font of the user's choosing, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
@@ -572,6 +573,10 @@ Which staves have names says what each label covers, and a label is centred on t
 
 So a named stave above an unnamed one is the sign that the name is centred between them, and no field says it separately. The bundled library never names the hands of a keyboard instrument: the instrument's name is the label for both staves.
 
+**Several players can share one name.** Where players of the same instrument stand next to each other, the name can stand once, centred on all their staves, with each player's number at its own stave: "Horn in F" once, and 1, 2, 3 and 4. The shared name is the instrument's name as it stands. Ooloi never makes a plural of it.
+
+**Names fit their room, never the room the names.** Names stand between the names' margin and the brackets and braces, and the layout says how wide that room is: one width for the first system, one for every other, and a width of its own where the user has given a system one ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). A command computes the two widths from the names and sets them, once; after that they are values like any other. A name too long for its room is broken over two or more lines, and the user can choose where. Changing a name, or the staves a system shows, therefore moves no system and no line break.
+
 Which name each system shows, and where names stand across the margin, are open items ([B2](#open-items)).
 
 ## Barlines
@@ -996,7 +1001,7 @@ What the user does to barlines and instruments on the score page, and in the edi
 
 ## Invariants and Property Tests
 
-1. **No spring moves.** Removing every bracket and brace leaves every column, ratio and break of Stages 1 to 4 unchanged.
+1. **No spring moves.** Removing every name, bracket and brace leaves every column, ratio and break of Stages 1 to 4 unchanged.
 2. **The form is a function of the span.** Two braces of one span under the same settings have the same form, in any system and any layout; a span at a band's end takes the next form.
 3. **A brace is never wider than its maximum**, the flat brace than its own, and a brace narrower than it is drawn proportionally. A brace elongated algorithmically is exactly the maximum width, its tips and cusp exactly as at the size where it reaches it, and its outline gains no corner.
 4. **A bracket's hooks keep their clearance** from the ink of the outer staves' clefs, key and time signatures, measured on their bottom and top profiles.
@@ -1070,6 +1075,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 - An override holds in its own layout alone: a barline broken between a piano's two staves in the score is broken in the piano's part only where it is overridden there too.
 - A stave added to a score where a barline has been broken or hidden from top to bottom has its barline there as the rule says, drawn, and joined to its neighbours or broken from them, until the user breaks or hides it there too.
 - A solo violin directly above the strings stands under their bracket until the user changes it.
+- The room for the names is not recomputed when a name changes, so a name made longer can be broken over lines until the user sets the room again.
 - A bracket or brace the user has removed is removed from exactly the staves it covered. Where the strings' bracket has been removed and another double bass is then added below, the section ends on a new stave and has its bracket again.
 - Barlines are named by the measures they close, so an edit that inserts or deletes measures has to move the piece's types and the layouts' entries after it, as it has to move the layouts' locks.
 
@@ -1078,11 +1084,11 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | Item | Question | Settled by |
 | --- | --- | --- |
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
-| B2: Names | Which name each system shows, full or short; where names stand across the margin, beside the brackets and braces; where an instrument's own name stands when its staves have names | Design, on the workbench, then engraved scores |
+| B2: Names | Which name each system shows, full or short; where names stand across the margin, beside the brackets and braces; where an instrument's own name stands when its staves have names; when neighbouring players share one name; how wide a new layout's room for names is before anyone has set it; what becomes of a name that does not fit even when broken | Design, on the workbench, then engraved scores |
 | B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
 | B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing. The percussion states no breaks of its own, and is joined or broken as the rule says; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |
-| B6: The left margin's width | Whether the names, brackets and braces set a system's inset, or the inset is the page's and they must fit within it. If they set the inset, they change the system's width and so its casting off, and invariant 1 holds only at a given inset | Design, with [ADR-0037](0037-Measure-Distribution-Optimization.md) |
+| B6: The left margin's width | Whether the names, brackets and braces set a system's inset, or the inset is the page's and they must fit within it | Settled: the layout sets it, and they fit within it ([Names](#names), [ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)) |
 | B7: Braces over staves of different sizes | The scale of a brace whose staves are not all of one size | Design, on the workbench |
 | B8: A brace editor | A brace editor in Ooloi, an alternative to the fonts' forms for those who want full control of a brace's shape; it might also design brackets | Design |
 | B9: The barline fields' names | What the fields of [Barlines as Data](#barlines-as-data) are called, and their keys | Settled: [Barlines as Data](#barlines-as-data) |
