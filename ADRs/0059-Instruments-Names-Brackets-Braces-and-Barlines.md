@@ -48,6 +48,7 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
 - [Barlines](#barlines)
   - [Barlines Joined and Broken](#barlines-joined-and-broken)
   - [A Barline's Type](#a-barlines-type)
+  - [The End of a Movement](#the-end-of-a-movement)
   - [Barlines as Data](#barlines-as-data)
     - [The Fields](#the-fields)
     - [Barline Types](#barline-types)
@@ -113,7 +114,7 @@ What the left margin shows and where barlines break follow from what these objec
 | Musician | Nothing | Whether they break before it, after it, or both |
 | Instrument | Its family, which says what section it stands in; its own brackets and braces, over all or some of its staves, or shared with its neighbours as the violins' brace is; its name and its braces' names, and which names are shown | Whether they break before it, after it, or both; the type of any barline at its staves |
 | Stave | Its own name; nothing about brackets and braces | Whether they break before it, after it, or both; the type of any barline at it |
-| Piece | Nothing | The type of every barline that is not thin, and of any barline for a family; which types run through every stave |
+| Piece | Nothing | The type of every barline that is not thin, and of any barline for a family; which types run through every stave; which barlines are marked as the end of a movement |
 
 In the visual hierarchy, what stands in a score or part is decided on the layout, and the views hold it as drawn:
 
@@ -584,7 +585,7 @@ An organ shows "Organ" because "Manual" and "Pedal" do not say, among other inst
 
 **The first system shows full names, the following ones short names.** Names on the first system and Names on the following systems ([ADR-0016 §Instrument names](0016-Settings.md#instrument-names)) each say full, short or none, since an orchestral score needs names throughout, and a piece for one or a few instruments that never hides a stave may need none after the first system. **An empty short name shows nothing** where short names are shown: the full name does not take its place, so that one instrument can be left unnamed after the first system while the others keep their short names.
 
-**A new movement begins with a first system.** A final barline ends a movement ([ADR-0055 §The Bar Boundary](0055-Horizontal-Spacing.md#the-bar-boundary)), so a system that begins right after one shows the names Names on the first system says, and has the first system's room left of its staves ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). After any other barline, a system is one of those that follow.
+**A new movement begins with a first system.** A system that begins right after a barline that ends a movement, a final barline or one the user has marked ([The End of a Movement](#the-end-of-a-movement)), shows the names Names on the first system says, and has the first system's room left of its staves ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). After any other barline, a system is one of those that follow.
 
 **In a part, the instrument's own name never stands in the left margin.** A part, a layout for one musician, bears its instrument's name on its pages instead: in a text box at the top left of the first page, and in a header on each page after it, which the layout's pages carry as they carry the page number ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). The names of the instrument's staves stand in the margin as in a score: a choir's part shows its voices' names, and a piano's left hand standing alone is "L.H.", without "Piano". A layout for several musicians, such as one for the first and the second flute together, shows its names as a score does.
 
@@ -639,11 +640,26 @@ The fields that state all of this are in [Barlines as Data](#barlines-as-data), 
 
 **A winged repeat's wings stand at the outer ends of each run of staves its barline joins**: a top wing on the run's highest stave and a bottom wing on its lowest, so that a run of joined staves takes one pair of wings and a stave joined to nothing takes both ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)).
 
-**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: the cautionaries after a final barline, the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A family's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else.
+**A barline is as wide as its widest stroke.** Each narrower stroke, of a narrower type or on a stave of a smaller size, stands with its right edge on the barline's, so that the barline ends at one x through its stack, and each stave keeps its least distances from its own stroke ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)). The piece's type stays the barline's for what follows from the barline itself: whether it ends a movement ([The End of a Movement](#the-end-of-a-movement)), the repeats that start a section, and the penalty the soft preferences give a break there ([ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms)). A family's, an instrument's or a stave's type changes what is drawn and the widths, and nothing else.
 
 **A barline that starts a section, split by a system break, follows its barline in both its parts**: its form at the system's end and its form at the next system's start ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)) take the barline's joins, its types and its hidden parts, an override or a hidden part at the barline reaching both. Each of its forms is taken from the staves that count a stroke at it, so such a barline hidden through the full stack and giving up its space takes no room at either end, nor within a system.
 
 The types themselves are listed in [Barline Types](#barline-types), and each of these cases is drawn in the [examples](#examples-from-the-simplest).
+
+### The End of a Movement
+
+**A final barline ends a movement, and the user can mark any other barline as the end of one**, such as the end repeat that closes a minuet, or the double barline before a movement that follows without a pause. The barline is drawn as before; what comes after it is a new movement:
+
+- A key or time change taking effect there is not announced at the end of a system, and a key change cancels nothing ([ADR-0055 §The Bar Boundary](0055-Horizontal-Spacing.md#the-bar-boundary)).
+- A system that begins right after it is a first system, with the names and the room left of its staves that the piece's own first system has ([Names](#names)).
+
+**The piece holds the mark**, as it holds the barline's type, so that the score and every part follow it. Stage 2 reads it, as it reads the type.
+
+**Only a final barline ends a movement without a mark.** An end repeat and a double barline stand within a movement more often than at its end, so Ooloi does not take either for the end of one.
+
+**The mark can be found where it was made** ([No Hidden State](#no-hidden-state)). A marked barline looks like any other, so its context menu says that it is marked, and takes the mark away. The mark's field and the menu's wording are an open item ([B14](#open-items)).
+
+**A piece's movements follow from its barlines.** The first begins with the piece, and each of the others with the measure after a barline that ends one, so nothing more is stored to know them. A list of them can be shown in the user interface, they can be numbered by their order, and a movement in which a part has nothing but rests can be found, and marked "Tacet" there.
 
 ### Barlines as Data
 
@@ -1117,7 +1133,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | Item | Question | Settled by |
 | --- | --- | --- |
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
-| B2: Names | Whether full names return where a new movement starts | Settled: they do. A system that begins right after a final barline is a first system ([Names](#names)) |
+| B2: Names | Whether full names return where a new movement starts | Settled: they do. A system that begins right after a barline that ends a movement is a first system ([Names](#names)) |
 | B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
 | B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing. The percussion states no breaks of its own, and is joined or broken as the rule says; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets and braces a part shows, a part listing one musician. Settled for names: every name but the instrument's own ([Names](#names)) | Design |
@@ -1129,6 +1145,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | B11: Hidden stave lines and cutaway | A stave's lines can be hidden in any measure. A whole layout can be cut away, and so can an instrument, a stave or a measure on its own, as for an ossia or a cue. What a cutaway stave leaves out, what its barlines do there, and which statement decides where they differ | Design |
 | B12: Suppressed staves | A stave can be marked for suppression in every system where it is silent throughout, and the other staves close up. An instrument's staves can be suppressed one by one, so that a piano's left hand can stand alone ([Names](#names)). An ossia is marked so, and cut away in its silent measures where it is shown. What may carry the mark; whether the first system shows every stave; and how the widths of a system's start and end follow the staves it shows | Design, with [ADR-0058](0058-Variants-at-a-Break.md#open-items) V6 |
 | B13: The score page's commands in the menu bar | Whether the menu bar offers the commands of the score page's context menus ([Gestures on the Score Page](#gestures-on-the-score-page)), from the same command descriptors, dimmed there where they do not apply; and which shortcuts they have, once the score page has a keyboard map | Design, with [ADR-0042](0042-UI-Specification-Format.md#command-descriptors-menu-specialisation) |
+| B14: The mark that ends a movement | The name and form of the piece's field for the barlines marked as the end of a movement, and the wording of the commands that set and remove the mark ([The End of a Movement](#the-end-of-a-movement)) | Design |
 
 ## References
 
