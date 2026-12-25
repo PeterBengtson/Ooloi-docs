@@ -267,7 +267,16 @@ d = (l + b)²           when p = 0, and for a forced break
 
 **Why the badness of `r`**: the adjustment ratio is what a reader sees — how far a system is stretched or compressed, measured against how far it can go. A cost weighted by content, such as `Σ (actual_i − ideal_i)²`, which with every gap stretched in proportion is `(σ × r)² × Σ ideal_i²`, makes two systems with the same adjustment ratio cost differently according to how their content is divided into measures: the same music in more, shorter measures has a smaller `Σ ideal_i²` and so costs less at the same stretch. That difference has no musical justification.
 
-**Parameters**: the badness coefficient `c`, exponent `e`, cap `b_max`, per-system penalty `l`, tolerance and stretchability `σ` are parameters. The documented starting points of the first five are TeX's implementation of Knuth–Plass: `c = 100`, `e = 3` (badness "a reasonably close approximation to 100(t/s)³"), `b_max = 10000` ("infinitely bad"), `l = 10` (plain TeX's `\linepenalty`) and tolerance 200 (plain TeX's `\tolerance`). The starting point of `σ` is `1/2` ([Calibrating the Adjustment Ratio](#calibrating-the-adjustment-ratio)). TeX's constants are meaningful only under that calibration. The empirical validation decides all six ([Evaluation Criteria](#evaluation-criteria)).
+**Parameters**: the badness coefficient `c`, exponent `e`, cap `b_max`, per-system penalty `l`, tolerance and stretchability `σ` are parameters. The values of the first five are those of TeX's implementation of Knuth–Plass: `c = 100`, `e = 3` (badness "a reasonably close approximation to 100(t/s)³"), `b_max = 10000` ("infinitely bad"), `l = 10` (plain TeX's `\linepenalty`) and tolerance 200 (plain TeX's `\tolerance`). `σ` is `1/2` ([Calibrating the Adjustment Ratio](#calibrating-the-adjustment-ratio)). TeX's constants are meaningful only under that calibration.
+
+**Two of the six are settings of the piece**, the tolerance and the per-system penalty `l` ([ADR-0016](0016-Settings.md#spacing)): how loose a system may be, and how strongly fewer systems are preferred, are the user's to say. The other four are constants, since what a user could want from them the two settings already give:
+
+- The coefficient `c` only sets the scale of the others: multiplying it by any factor chooses the same breaks as dividing the tolerance, `l`, the cap and every break penalty by that factor.
+- The exponent `e` fixes what the tolerance means: at 3, a tolerance of 200 is `r = 1.26`.
+- The cap `b_max` is reached at `r = 4.64`, beyond any tolerance the setting allows.
+- The stretchability `σ` is the scale stretching is measured on. Where the breaks stay the same it moves no note.
+
+`c`, `e` and `b_max` stay TeX's. The empirical validation decides the defaults of the two settings, and the value of `σ` ([Evaluation Criteria](#evaluation-criteria)).
 
 **Exact arithmetic**: `σ` and every ideal and blocking width are rationals, and so is every kink; `r` is the solution of a linear equation on one piece of a piecewise-linear function, so it is exact. Demerits are exact rationals — with `e = 3`, of degree six in `r` — and are still O(1) per segment. Any approximation, for example of a non-integer exponent, must be deterministic, so that every platform computes identical demerits.
 
@@ -1023,7 +1032,7 @@ Visual judgement, together with measurements taken on the same scores:
 
 The test material is chosen for where the difficulty lies: chromatic passages in short values, bars that mix long values with runs of very short ones, vocal scores with dense lyrics, tight orchestral pages, music of gradually changing density, and parts with page turns. Parts with page turns evaluate Stage 6 and the separation of system breaking from page breaking ([Joint System and Page Breaking](#joint-system-and-page-breaking)), not Stage 3 alone. The references are printed engravings, not the output of other programs.
 
-These measurements also decide the **badness exponent and the constants** of the segment cost model — the coefficient, exponent, cap, per-system penalty `l` and tolerance, starting from TeX's values ([Optimization Characterization](#optimization-characterization)) — and the **stretchability `σ`**, starting from `1/2` ([Calibrating the Adjustment Ratio](#calibrating-the-adjustment-ratio)). The constants and `σ` are judged together: TeX's constants are meaningful only under the calibration, and `σ` sets the stretch at which a system counts as badly as one at its collision limit.
+These measurements also decide the **defaults of the per-system penalty `l` and the tolerance**, starting from TeX's values ([Optimization Characterization](#optimization-characterization)), and the **stretchability `σ`**, starting from `1/2` ([Calibrating the Adjustment Ratio](#calibrating-the-adjustment-ratio)). The three are judged together, with the badness coefficient, exponent and cap at TeX's values: TeX's constants are meaningful only under the calibration, and `σ` sets the stretch at which a system counts as badly as one at its collision limit.
 ### Exact Re-optimisation After an Edit
 
 Two tables are kept with the layout: a forward table `F(s)`, the least cost of segmenting stacks `[0, s)` (the DP's `best`), and a backward table `G(t)`, the least cost of segmenting `[t, N)`, computed the same way from the end, with a `next` pointer per entry.
@@ -2004,7 +2013,7 @@ For remembered alterations, the timewalk provides temporal ordering independent 
 **Neutral:**
 
 1. **Two-pass approach** - System and page breaking separated, not jointly optimized
-2. **Knuth–Plass demerits** - Badness of each system's adjustment ratio, calibrated so that `r = −1` is the system's collision limit, with TeX's constants and the stretchability `σ = 1/2` as starting points; the constants, `σ` and any asymmetric treatment are settled by empirical validation
+2. **Knuth–Plass demerits** - Badness of each system's adjustment ratio, calibrated so that `r = −1` is the system's collision limit, with TeX's badness, and TeX's tolerance and per-system penalty and the stretchability `σ = 1/2` as starting points; the defaults of the two settings, `σ` and any asymmetric treatment are settled by empirical validation
 3. **Stave-local effects** - Compression affects individual staves within stacks, not uniform visual degradation
 4. **Policy-free core** - Algorithm is purely geometric by default; editorial preferences can be added via optional `break-penalty-fn` without modifying the core
 5. **Record storage** - Each barline carries three records beside each stack's interior, and the preamble table one entry per combination of clefs and keys; Stage 3 derives its prefix sums once; overhead is minimal

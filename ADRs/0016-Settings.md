@@ -49,10 +49,12 @@ Implemented
   - [Time signatures](#time-signatures)
   - [Noteheads](#noteheads)
   - [Accidentals](#accidentals)
+  - [Arpeggios](#arpeggios)
   - [Stems](#stems)
   - [Beams](#beams)
   - [Rests](#rests)
   - [Tuplets](#tuplets)
+  - [Ties](#ties)
   - [Editorial system breaks](#editorial-system-breaks)
   - [Numbering](#numbering)
   - [Playback](#playback)
@@ -607,9 +609,13 @@ Key implementation aspects:
 
 ## The Piece Settings
 
-These are all the settings of a piece: what each is called, what it may be set to, its default, and which stage of the pipeline reads it. They are listed by the tab of the Piece Preferences window that holds them, and within a tab in the order they stand there ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md#6-piece-settings-the-piece-preferences-window)).
+These are the settings of a piece: what each is called, what it may be set to, its default, and which stage of the pipeline reads it. They are listed by the tab of the Piece Preferences window that holds them, and within a tab in the order they stand there ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md#6-piece-settings-the-piece-preferences-window)).
 
-**A setting marked ✓ is declared in Ooloi**, in `ooloi.shared.settings.piece`. The others are settings of [the workbench](https://www.ooloi.org/workbench.html), where each can be tried on music ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). Each is declared in Ooloi with the subsystem that reads it, and until then its name here is a proposal, but for `:default-music-font` and `:default-text-font`, which are decided.
+**A setting marked ✓ is declared in Ooloi**, in `ooloi.shared.settings.piece`. Those without a mark are settings of [the workbench](https://www.ooloi.org/workbench.html), where each can be tried on music ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). **One marked † is specified but not on the workbench**: it comes there with the first example that shows it, where its default is judged. Of the notehead scale, the workbench has the thirty-seconds' alone.
+
+Each is declared in Ooloi with the subsystem that reads it, and until then its name here is a proposal, but for `:default-music-font` and `:default-text-font`, which are decided.
+
+**Settings whose rule is still open are not in the tables**: the correction for opposite stems ([ADR-0055 H3](0055-Horizontal-Spacing.md#h3-optical-corrections)), the clearances after a caesura and after a breath mark ([H4](0055-Horizontal-Spacing.md#h4-clearances)), the settings of multi-measure rests ([H13](0055-Horizontal-Spacing.md#h13-multi-measure-rests)), and the default font for each type of text ([ADR-0047](0047-Font-Management.md#the-default-music-font-and-glyph-deviations)). A value the user has no reason to change is a constant, stated in the ADR whose rule it belongs to.
 
 - **Setting** is the keyword, and the accessors are named from it: `:ink-clearance` gives `get-ink-clearance` and `set-ink-clearance`.
 - **Control** is what the window shows the setting with. A kind of control the window lacks, such as the slider, is made with the first setting that needs it.
@@ -618,7 +624,7 @@ These are all the settings of a piece: what each is called, what it may be set t
 - **Can move** follows from the stage ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). Page breaks are left out of it, since any setting that changes a system's height can move them.
 - **A dash** means that it is not decided.
 
-What the settings do is specified in the ADRs of what reads them: the fonts in [ADR-0047](0047-Font-Management.md); spacing, clearances, ledger lines, accidentals' positions, rests and the space around barlines in [ADR-0055](0055-Horizontal-Spacing.md); clefs, key signatures and time signatures in [ADR-0058](0058-Variants-at-a-Break.md#settings); brackets, braces and the joining of barlines in [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md); the tolerance and the preferences for system breaks in [ADR-0037](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms); which accidentals are printed in [ADR-0035](0035-Remembered-Alterations.md); and numbering in [ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md).
+What the settings do is specified in the ADRs of what reads them: the fonts in [ADR-0047](0047-Font-Management.md); spacing, clearances, ledger lines, the notehead scale, accidentals' positions, rests, ties and the space around barlines in [ADR-0055](0055-Horizontal-Spacing.md); clefs, key signatures and time signatures in [ADR-0058](0058-Variants-at-a-Break.md#settings); brackets, braces and the joining of barlines in [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md); the tolerance, the penalty per system and the preferences for system breaks in [ADR-0037](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms); which accidentals are printed in [ADR-0035](0035-Remembered-Alterations.md); and numbering in [ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md).
 
 The numbering settings have Stage 5, which draws the names in the left margin. Whether the names also set a system's inset, which Stage 3 reads, is an open item of [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#open-items).
 
@@ -629,20 +635,25 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 | Default music font | `:default-music-font` | menu | one of Bravura, Eugene, Finale Ash, Finale Broadway, Finale Engraver, Finale Jazz, Finale Legacy, Finale Maestro, Leland, Petaluma, Sebastian, each as `{:family "…" :source :bundled}` | Bravura | 1 | notes and breaks |
 | Default text font | `:default-text-font` | menu | one of Common Serif (8 styles), Crimson Pro (8), Edwin (4), Finale Ash Text, Finale Broadway Legacy Text, Finale Broadway Text, Finale Jazz Text, Finale Jazz Text Lowercase, Finale Maestro Text (4), Nepomuk (4), Old Standard (8), Petaluma Script, Splentinex (4), each as `{:family "…" :style "…" :source :bundled}` | Old Standard SemiBold | 1 | notes and breaks |
 | Flat brace font | `:flat-brace-font` | menu | one of Bravura, Finale Maestro, Leland, Petaluma, each as `{:family "…" :source :bundled}` (the bundled fonts with a flat brace of their own) | Finale Maestro | 5 | neither |
+| Tuplet number font | `:tuplet-number-font` | menu | the default music font, or one of the bundled music fonts with tuplet digits of their own | the default music font | 5 | neither |
 
 ### Spacing
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
 | Spacing unit | `:spacing-unit` | menu | 1/16 (16ths), 1/8 (8ths), 3/16 (dotted 8ths), 1/4 (quarters), 3/8 (dotted quarters), 1/2 (halves), 3/4 (dotted halves), 1 (wholes), 3/2 (dotted wholes), 2 (breves) | 1/8 (8ths) | 2 | notes and breaks |
+| Spacing table | `:spacing-table` | table | a map from a duration, as a share of the spacing unit, to its width: no longer value has less room than a shorter one, and none has more in proportion to its duration | the table in [ADR-0055](0055-Horizontal-Spacing.md#ideal-widths) | 2 | notes and breaks |
 | Knuth–Plass tolerance | `:knuth-plass-tolerance` | slider | 0 – 2000 | 200 | 3 | notes and breaks |
+| Knuth–Plass penalty per system | `:knuth-plass-penalty-per-system` | slider | 0 – 1000 | 10 | 3 | notes and breaks |
 
 ### Clearances
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
 | Ink clearance | `:ink-clearance` | slider | 0 – 0.4 | 0.2 | 2 | notes and breaks |
+| Vertical clearance | `:vertical-clearance` | slider | -0.3 – 0.5 | 0.1 | 1 | notes and breaks |
 | Rhythmic clearance | `:rhythmic-clearance` | slider | 0 – 0.4 | 0.2 | 2 | notes and breaks |
+| Opening width | `:opening-width` | slider | 0 – 1 | 0.16 | 1 | notes and breaks |
 
 ### Staves
 
@@ -771,6 +782,7 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 | Clef to key signature | `:clef-to-key-signature` | slider | 0 – 2 | 0.82 | 2 | notes and breaks |
 | Clef to time signature | `:clef-to-time-signature` | slider | 0 – 3 | 1.52 | 2 | notes and breaks |
 | Clef to start repeat | `:clef-to-start-repeat` | slider | 0 – 2 | 0.7 | 2 | notes and breaks |
+| Clef change to barline | `:clef-change-to-barline` † | slider | 0 – 2 | 0.7 | 2 | notes and breaks |
 | After a clef alone: standard | `:standard-distance-after-clef` | slider | 0 – 4 | 2.3 | 2 | notes and breaks |
 | After a clef alone: least at normal width | `:least-distance-after-clef` | slider | 0 – 4 | 2.3 | 2 | notes and breaks |
 | After a clef alone: least at full compression | `:least-distance-after-clef-at-full-compression` | slider | 0 – 4 | 2.3 | 2 | notes and breaks |
@@ -813,7 +825,9 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
-| 32nd noteheads | `:thirty-second-notehead-scale` | slider | 0.25 – 1 | font's: 1.1 ÷ its `noteheadBlack` width (Bravura 0.93) | 5 | neither |
+| Notehead scale | `:notehead-scale` † | table | a map from a written value, the quarter note or shorter, to its scale, 0.25 – 1 | empty: every value at the font's own size | 5 | neither |
+| Augmentation dots: notehead to dot | `:notehead-to-dot-distance` | slider | 0 – 1 | the width of the font's `augmentationDot` (Bravura 0.4) | 1 | notes and breaks |
+| Augmentation dots: dot to dot | `:dot-to-dot-distance` | slider | 0 – 1 | the width of the font's `augmentationDot` (Bravura 0.4) | 1 | notes and breaks |
 
 ### Accidentals
 
@@ -836,6 +850,7 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 | Stays nearer: ratio k | `:accidental-stays-nearer-ratio` | slider | 0 – 2 | 1 | 5 | neither |
 | Accidental: least distance | `:accidental-least-distance` | slider | 0 – 0.6 | 0.2 | 1 | notes and breaks |
 | Accidental: comfortable distance | `:accidental-comfortable-distance` | slider | 0 – 1 | 0.2 | 1 | notes and breaks |
+| Between stacked accidentals | `:distance-between-stacked-accidentals` † | slider | 0 – 0.6 | 0.1 | 1 | notes and breaks |
 | Accidental: from its own ledger lines | `:accidental-to-own-ledger-lines` | slider | 0 – 0.4 | 0.1 | 1 | notes and breaks |
 | Accidental: own lines, vertical reach | `:accidental-own-ledger-lines-vertical-reach` | slider | 0 – 1 | 0 | 1 | notes and breaks |
 
@@ -847,11 +862,22 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 | Courtesy accidentals: overall size | `:courtesy-accidental-size` | slider | 0.25 – 1 | 1 | 1 | notes and breaks |
 | Courtesy accidentals: size inside parentheses | `:courtesy-accidental-size-inside-parentheses` | slider | 0.25 – 1 | 1 | 1 | notes and breaks |
 
+### Arpeggios
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Arpeggio distance from the chord | `:arpeggio-distance-from-chord` † | slider | 0 – 1 | 0.2 | 1 | notes and breaks |
+| Arpeggio reach past the outer noteheads | `:arpeggio-reach-past-outer-noteheads` † | slider | 0 – 1 | 0 | 1 | notes and breaks |
+
 ### Stems
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
 | Stem: thickness | `:stem-thickness` | slider | 0.01 – 0.3 | font's `stemThickness` (Bravura 0.12) | 1 | notes and breaks |
+| Stem length | `:stem-length` † | slider | 2.5 – 5 | 3.5 | 1 | notes and breaks |
+| Shortened stem, no flag | `:shortened-stem-length` † | slider | – | 2.5 | 1 | notes and breaks |
+| Shortened stem, one flag | `:shortened-stem-length-with-one-flag` † | slider | – | 3 | 1 | notes and breaks |
+| Shortened stem, two flags or more | `:shortened-stem-length-with-more-flags` † | slider | – | 3.25 | 1 | notes and breaks |
 
 ### Beams
 
@@ -872,7 +898,25 @@ The numbering settings have Stage 5, which draws the names in the left margin. W
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
+| Tuplet number shown as | `:tuplet-number-shown-as` | menu | `:nothing`, `:number`, `:ratio`, `:ratio-and-note-value`, `:ratio-and-both-note-values` | `:number` | 5 | neither |
+| Tuplet number height | `:tuplet-number-height` | slider | 0.6 – 2 | 1.1 | 5 | neither |
+| Tuplet note value height | `:tuplet-note-value-height` | slider | 1 – 2.5, × the number's height | 1.6 | 5 | neither |
+| Tuplet colon distance | `:tuplet-colon-distance` | slider | 0 – 0.5, × the number's height | 0.13 | 5 | neither |
+| Tuplet note value distance from the digit | `:tuplet-note-value-distance-from-digit` | slider | 0 – 0.5, × the number's height | 0.19 | 5 | neither |
+| Tuplet number distance from the beam | `:tuplet-number-distance-from-beam` | slider | 0 – 2 | 0.5 | 5 | neither |
+| Tuplet bracket shown | `:tuplet-bracket-shown` | menu | `:where-no-beam-shows-the-group`, `:always`, `:never` | `:where-no-beam-shows-the-group` | 5 | neither |
 | Tuplet bracket: thickness | `:tuplet-bracket-thickness` | slider | 0.01 – 0.3 | font's `tupletBracketThickness` (Bravura 0.16) | 5 | neither |
+| Tuplet bracket distance from the stems | `:tuplet-bracket-distance-from-stems` | slider | 0 – 2 | 0.4 | 5 | neither |
+| Tuplet bracket overhang | `:tuplet-bracket-overhang` | slider | 0 – 1 | 0.25 | 5 | neither |
+| Tuplet bracket hook length | `:tuplet-bracket-hook-length` | slider | 0 – 1.5 | 0.7 | 5 | neither |
+| Tuplet bracket distance from the number | `:tuplet-bracket-distance-from-number` | slider | 0 – 1 | 0.5 | 5 | neither |
+
+### Ties
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Minimum tie length | `:minimum-tie-length` † | slider | 0 – 2 | 1 | 2 | notes and breaks |
+| Minimum tie length at a system's start | `:minimum-tie-length-at-system-start` † | slider | 0 – 3 | 1.5 | 2 | notes and breaks |
 
 ### Editorial system breaks
 
