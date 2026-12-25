@@ -20,6 +20,8 @@ The following people have contributed to Ooloi in ways that fall outside the usu
 
 **Đuro Živković** made Old Music Standard in 2021: Old Standard with the heavier strokes that words in a score need, and an italic *f* to match the forte of the music. The SemiBold and ExtraBold that complete the Old Standard family, and with them the look of text in Ooloi, began with his idea and the weight he chose.
 
+**拾廿七** objected to the order of repeat and key signature at a start repeat, and brought Beethoven and Chopin to prove his point. The plates' order is now Ooloi's default.
+
 **Nando Florestan** read the draft licence with unusual care in October 2025 and pointed out that its anti-rebranding clause made Ooloi proprietary in practice. The clause was removed, and the licence is now MPL 2.0 without amendments.
 
 **Linus Ericsson** provided valuable Clojure guidance at the inception of the Ooloi project.

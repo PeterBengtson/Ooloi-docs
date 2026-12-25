@@ -18,10 +18,14 @@ Under implementation
     - [The Profile Cache](#the-profile-cache)
   - [Bundled Fonts](#bundled-fonts)
     - [Bravura Supplies Every Missing Glyph](#bravura-supplies-every-missing-glyph)
+    - [Downloading the Bundled Fonts](#downloading-the-bundled-fonts)
   - [Local Font Discovery](#local-font-discovery)
   - [User-Supplied Fonts](#user-supplied-fonts)
   - [The Default Music Font and Glyph Deviations](#the-default-music-font-and-glyph-deviations)
   - [Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)
+    - [One Version for Everyone](#one-version-for-everyone)
+    - [Opening with a Newer Version](#opening-with-a-newer-version)
+    - [Fonts Carried by the Piece](#fonts-carried-by-the-piece)
   - [Font Notifications](#font-notifications)
   - [UI Integration](#ui-integration)
 - [Rationale](#rationale)
@@ -51,7 +55,7 @@ Two distinct rendering paths consume the same font data. The Skija GPU rendering
 
 ### Font Registry Component
 
-The font registry is an Integrant component with a standard lifecycle. Its state is a map of registered fonts keyed by family and style, as each font's name table gives them: Edwin's regular, italic, bold and bold italic are four fonts of one family. Each entry contains:
+The font registry is an Integrant component with a standard lifecycle. Its state is a map of registered fonts keyed by family and style, as each font's name table gives them, and by the content hash of the font file. Edwin's regular, italic, bold and bold italic are four fonts of one family, and two versions of one of them are two entries, since two open pieces may each need their own ([One Version for Everyone](#one-version-for-everyone)). Each entry contains:
 
 | Field | Type | Description |
 |---|---|---|
@@ -154,6 +158,7 @@ A font's glyph profiles are computed once per font file, by the function [ADR-00
 
 - **A bundled font's profiles are part of the application.** They are computed by that function and committed with the application's sources as resources, one file beside each font file in `shared/resources/`, which records the font's content hash and the algorithm's version; loading checks both against the font and reads nothing that does not match. They are read when the font is loaded ([Font Registry Component](#font-registry-component)). They are never copied out of the application: unlike the translation catalogues ([ADR-0039](0039-Localisation-Architecture.md)), profiles are derived data that nobody edits.
 - **Any other font's profiles are cached in the platform directory**, in `glyph-profiles` under the directory `get-platform-directory` gives: `~/.ooloi/glyph-profiles` on macOS and Linux, `%APPDATA%\Ooloi\glyph-profiles` on Windows. There is one file per font file and algorithm version, named by both. When such a font is registered and its file is not there, its profiles are computed in the background on two threads and the file is written atomically, so that a partial file is never read as a complete one. The file is read when the font is loaded; a file that cannot be read is computed again.
+- **A font carried by a piece brings its profiles with it** ([Fonts Carried by the Piece](#fonts-carried-by-the-piece)). They are checked as a bundled font's are, and computed as any other font's where they do not match.
 - **Nothing else invalidates a cache.** A changed font file has another content hash and a changed algorithm another version; a cache under either is never read.
 - **A music font's brace measurements are stored beside its profiles**, by the same rules, in a file of their own under a version of their own ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#brace-measurements-frozen-beside-the-profiles)): a bundled font's as `<font file name>.braces` beside its font file and its `<font file name>.profiles`; any other font's in `glyph-profiles` as `<content hash>-v<version>.braces`, beside its `<content hash>-v<version>.profiles`, each named by the version of its own algorithm. They are computed and read with the profiles, and the two files are linked by the font file's content hash alone, which each records: neither refers to the other, and either is computed again without the other. A text font has no brace file.
 
@@ -206,6 +211,14 @@ This governs drawing, not choosing. Where the user chooses among visual alternat
 
 Bundled fonts are the tested, known-good pairing with the rendering pipeline. A specific version of each font is validated against the layout engine before each Ooloi release, its metadata included: every bundled font carries the required anchor data ([Required Anchor Data](#required-anchor-data)). Upgrading a bundled font is an application release, not a user action — the TeX model applies here. Knuth does not let users swap in a different Computer Modern and expect the same line breaks; the font and the layout engine are a tested pair.
 
+#### Downloading the Bundled Fonts
+
+**The font management UI offers the bundled fonts for download**, so that the user can install them and use them in other programs too. Ooloi writes the files to the user's own computer, and the user installs them as any other font; Ooloi itself installs nothing ([Why not automatic OS font installation](#why-not-automatic-os-font-installation)).
+
+- **What is written** is the font file, unchanged, with its licence, which the SIL Open Font License asks to go with every copy, and for a music font its SMuFL metadata, which other SMuFL programs need. Profiles and brace measurements are Ooloi's own and are not included.
+- **The files come from the client's own application**, so that they land on the user's computer whatever backend the client is connected to.
+- **An installed copy changes nothing in Ooloi.** The local scan finds the same version with the same content hash as the bundled font, which is no difference and is not reported ([Local Font Discovery](#local-font-discovery)). When a later Ooloi bundles a newer version, the installed copy is the older one, and is reported as any other version is. Pieces made with it can still be opened as they were, since it is there.
+
 ### Local Font Discovery
 
 After loading Bravura, the registry scans for locally installed SMuFL-compliant fonts. Font files and SMuFL metadata JSON are stored in separate locations on all platforms — the OS font system knows nothing about SMuFL metadata. The scanner must search both sets of directories and correlate results by font family name. The set of platforms Ooloi actually ships for is defined in [ADR-0050: Platform Support Policy](0050-Platform-Support-Policy.md); the tables below cover all three supported OSes.
@@ -230,7 +243,7 @@ A font file found in an OS font directory with matching metadata in a SMuFL dire
 
 When the scan finds a font already present in the registry (same family name), the registry compares version strings and content hashes. If the local font differs from the bundled one in either, the registry **does not substitute it**. On first detection, it posts a **permanent alert notification** informing the user that a different version, or a different file with the same version string, was found locally. Clicking the notification opens the font management UI, where the user chooses which version to use.
 
-The notification persists until resolved. If the user **dismisses** the notification without making a choice, it reappears at the next startup — the unresolved version difference has not gone away. If the user **opens the font management UI and makes an explicit version choice**, that choice is persisted and the notification does not reappear. The font management UI remains accessible at any time for the user to change the decision later.
+The notification persists until resolved. If the user **dismisses** the notification without making a choice, it reappears at the next startup — the unresolved version difference has not gone away. If the user **opens the font management UI and makes an explicit version choice**, that choice is persisted and the notification does not reappear. The font management UI remains accessible at any time for the user to change the decision later. A choice holds for the pieces opened after it; a piece that is open keeps the version it has ([One Version for Everyone](#one-version-for-everyone)).
 
 Discovery without silent substitution. Nothing changes without an explicit user decision, and decisions once made are respected permanently.
 
@@ -238,7 +251,7 @@ Discovery without silent substitution. Nothing changes without an explicit user 
 
 The font management UI allows the user to load additional SMuFL fonts from arbitrary file paths. These go through the same registration pipeline: load bytes, parse metadata, validate SMuFL compliance and the required anchor data ([Required Anchor Data](#required-anchor-data)), compute the glyph profiles unless the cache holds them ([The Profile Cache](#the-profile-cache)), register with Skija and JavaFX, add to registry. A font that fails validation is registered with neither, since JavaFX keeps a loaded font for the lifetime of the JVM. No system installation is required — Skija loads typefaces from byte arrays, not from the OS font system.
 
-The user-supplied fonts the registry knows are persisted in application settings and registered again at startup. If one is no longer available at its stored path, it is not registered and a notification says so; a piece that draws glyphs from it cannot be opened until it is available again ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)).
+The user-supplied fonts the registry knows are persisted in application settings and registered again at startup. If one is no longer available at its stored path, it is not registered and a notification says so; a piece that draws glyphs from it cannot be opened until it is available again, unless the piece carries it ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)).
 
 ### The Default Music Font and Glyph Deviations
 
@@ -261,15 +274,39 @@ Each piece records every font its layout draws on, each by family name, style, e
 - **Notation fonts**: the default music font and every font a deviation names, the flat brace's among them.
 - **Text fonts**: every font the piece's text is set in. The width of a text decides layout as a glyph's does: the instrument names decide how wide the left margin is, and with it the width left for the music.
 
-**The backend refuses to open a piece whose fonts it does not have.** Once the file is read, and before the piece is registered, every font in its manifest is looked for, among the bundled fonts, those found on the computer and those the user has added, at its exact version and with the same content hash. If any is missing, or differs in either, the piece is not opened, and there is no degraded or approximate rendering. The refusal is returned as typed data, as every known failure to open a piece is ([ADR-0051](0051-Filesystem-Operations-Real-and-Virtual.md#known-open-failures-typed-data-not-exceptions)), and carries each font that failed: its family and style, the version the piece requires, and what was found in its place. The client raises one error notification that names them all ([Font Notifications](#font-notifications)).
-
-**A client on another computer makes the same check of its own fonts** before it shows a piece, since the backend can answer only for the fonts on the computer it runs on.
+**The backend refuses to open a piece whose fonts it does not have.** Once the file is read, and before the piece is registered, every font in its manifest is looked for, among those the piece carries ([Fonts Carried by the Piece](#fonts-carried-by-the-piece)), the bundled fonts, those found on the computer and those the user has added, at its exact version and with the same content hash. If any is missing, or differs in either, the piece is not opened, and there is no degraded or approximate rendering. The refusal is returned as typed data, as every known failure to open a piece is ([ADR-0051](0051-Filesystem-Operations-Real-and-Virtual.md#known-open-failures-typed-data-not-exceptions)), and carries each font that failed: its family and style, the version the piece requires, and what was found in its place. The client raises one error notification that names them all ([Font Notifications](#font-notifications)).
 
 The content hash is recorded because a font file can change without its version string changing, and glyph profiles are keyed by the file ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#frozen-as-data)): a mismatched hash is refused exactly as a mismatched version is.
 
 This is the only honest position given the rendering architecture. The backend computes layout — glyph positions, stem lengths, beam angles, spacing — from a specific font version's metrics. A different version of the same font may have different stem widths, altered anchor points, or changed bounding boxes. Rendering with a mismatched version produces subtly incorrect output with no visible cause. Refusing to open the piece is better than drawing it incorrectly.
 
-In a multi-user environment where multiple clients connect to the same server, this means all clients working on a piece must have the exact version of every font in its manifest. This is a deliberate constraint: each font and the layout are a tested pair, and the pair must match across all participants. If a client lacks a required version, the font management UI provides the path to acquire and register it.
+#### One Version for Everyone
+
+**An open piece has exactly one version of each font, and it changes only while nobody has the piece open.** The backend lays the piece out with that version, and every client draws with it. Two people who work on one piece never see it in two versions of a font.
+
+- **A client on another computer needs the same version.** A font the piece carries, the backend passes on to it ([Fonts Carried by the Piece](#fonts-carried-by-the-piece)). Any other it must have itself, and it checks its own fonts before it shows the piece, since the backend can answer only for the fonts on the computer it runs on. A client that lacks one is told which font and version it needs, and the font management UI provides the path to acquire and register it.
+- **What an open piece draws on is what the open piece records, not what its file does.** The two differ from the moment a piece is opened with a newer version until it is saved, and whoever opens it in the meantime joins the piece as it is open.
+
+#### Opening with a Newer Version
+
+**Where a font differs only in that a newer version is there, the user is offered to open the piece with it.** The piece is then laid out again with the newer version, whose version and content hash its manifest takes. Layout and drawing agree, as they must, and what may differ from before is spacing and the breaks. What the user has adjusted by hand is kept, as in any new layout ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#staleness-the-state-that-drives-incremental-formatting)). A newer version of a bundled font comes with a newer Ooloi, so that without the offer every piece made with the older one would be refused.
+
+- **The offer is made only when a piece is opened from its file**, and nobody then has it open. The user who opens it answers for everyone, and whoever opens it afterwards is asked nothing.
+- **Only a newer version is offered, never an older.** Two people with different versions of Ooloi, passing a file between them, would otherwise have the piece laid out again at every opening. A piece made with a newer version than the computer has is refused, with the version it needs.
+- **The file is unchanged until the piece is saved.** Closed without saving, the piece keeps the version it had.
+- **A font that is missing altogether is refused**, whatever other fonts are there.
+
+#### Fonts Carried by the Piece
+
+**The user can have a piece carry the fonts it draws on, where their licences allow it.** Such a piece opens anywhere exactly as it was made: on a computer that has a newer version of the font, an older one, or none. There is then nothing to refuse and nothing to offer.
+
+- **A commercial font is never carried, and never passed on to another client.** Only two kinds of font are carried: the bundled fonts, all under the SIL Open Font License, which allows it and asks that the copyright notice and the licence go with the font; and a font whose own file names an open licence. Every other font is taken to be commercial, and the user cannot override that. An openly licensed font whose file does not say so is therefore not carried either, which costs less than spreading a font its designer sells.
+- **The embedding permissions in a font file (`fsType`) do not decide it.** They are wrong in both directions: some openly licensed fonts restrict embedding there, and some commercial ones do not.
+- **The font file is carried whole and unchanged**, so that its content hash is the one the manifest records, with its licence and, if it is a music font, its SMuFL metadata.
+- **Its glyph profiles come with it**, and a music font's brace measurements, so that the piece can be laid out as soon as it is opened, where computing them could take minutes. They are the same files that are stored for any font, and are read by the same rule: only if they match the font's content hash and the algorithm's version ([The Profile Cache](#the-profile-cache)).
+- **What it adds to the file** is mostly the profiles: about 7 MB for Bravura, of which the font itself is 0.4 MB, 5 MB for Finale Maestro and 2.4 MB for Old Standard's semi-bold. A piece in the default fonts grows by about 15 MB, which is why carrying them is a choice.
+- **The fonts are beside the piece in its file, not in the piece**, since they are no part of what an undo restores or of what a client fetches as the piece's structure.
+- **A carried font serves the piece that carries it.** It is not added to the user's own fonts.
 
 ### Font Notifications
 
@@ -318,6 +355,8 @@ A font version is not an aesthetic preference — it is a layout parameter. Brav
 
 The alternative — "best effort" rendering with a close-enough version — was rejected. It trades a clear, actionable error ("you need Bravura 1.392") for silently incorrect output. In a multi-user environment, it would mean different participants see different renderings of the same piece with no indication that anything is wrong. Exact matching is strict, but it is the only position consistent with the backend-authoritative rendering model.
 
+Opening a piece with a newer version, when the user agrees to it, is not best effort: the piece is laid out again from the newer version's own values, and what is drawn matches what was computed ([Opening with a Newer Version](#opening-with-a-newer-version)). It is the user's choice because spacing and breaks may move.
+
 ### Why dual registration
 
 Skija and JavaFX maintain separate font systems. Skija loads typefaces explicitly from data; JavaFX resolves fonts by family name from its internal registry. Both need access to the same font for different purposes. Registering both from the same source bytes in a single operation guarantees they are always in agreement.
@@ -330,7 +369,7 @@ Ooloi does not need OS-installed fonts for its own rendering. The registry loads
 
 Java provides no API for OS-level font installation. The entire operation is platform-specific: a file copy to `~/Library/Fonts/` on macOS (which auto-detects the new font), a file copy plus registry entry plus a `AddFontResource` Win32 call via JNA on Windows, and a file copy plus `fc-cache` on Linux. SMuFL metadata JSON must be written to a separate set of platform-specific directories defined by the SMuFL specification — there is no API for this either, only a filesystem convention. Three platform code paths, each with different post-copy requirements, maintained indefinitely.
 
-The benefit — making bundled SMuFL fonts available to other applications — does not justify the cost. Users who want SMuFL fonts system-wide can install them through the normal OS mechanisms (Bravura ships with a `.pkg` installer for macOS; other fonts are drag-and-drop). Ooloi should not take on responsibility for fonts it places into the OS: version management across Ooloi upgrades, cleanup on uninstall, and potential conflicts with user-installed versions of the same font all become Ooloi's problem for no gain to Ooloi's own rendering.
+The benefit — making bundled SMuFL fonts available to other applications — does not justify the cost. Users who want the fonts system-wide download them from the font management UI ([Downloading the Bundled Fonts](#downloading-the-bundled-fonts)) and install them through the normal OS mechanisms. Ooloi should not take on responsibility for fonts it places into the OS: version management across Ooloi upgrades, cleanup on uninstall, and potential conflicts with user-installed versions of the same font all become Ooloi's problem for no gain to Ooloi's own rendering.
 
 ---
 
@@ -345,6 +384,7 @@ The benefit — making bundled SMuFL fonts available to other applications — d
 - In multi-user environments, exact font version matching guarantees all participants see identical rendering. There is no class of "works on my machine" font drift.
 - The font registry is a clean Integrant component with no global state; it can be started and stopped in tests.
 - Every glyph is attached at the points its own designer gave it.
+- A piece that carries its fonts opens exactly as it was made on any computer, and in any later Ooloi ([Fonts Carried by the Piece](#fonts-carried-by-the-piece)).
 - Loading a bundled font costs nothing but reading its precomputed profiles, and only Bravura's are read at startup; no other font's profiles occupy memory except while an open piece draws on it ([Font Registry Component](#font-registry-component)).
 
 **Negative**
@@ -354,7 +394,7 @@ The benefit — making bundled SMuFL fonts available to other applications — d
 - The local font scan adds startup time proportional to the number of fonts installed on the system. The scan should be bounded (check known directories, match known family names or metadata files, do not parse every installed font).
 - JavaFX's `Font.loadFont` registers fonts globally for the JVM lifetime. If multiple font versions of the same family are loaded (bundled and user-supplied), JavaFX's family name resolution may be ambiguous. The registry must manage this — either by loading only the versions an open piece's manifest names, or by qualifying family names.
 - Registering a font that is not bundled computes its profiles once, which takes from tens of seconds to a few minutes; a later registration of the same file reads the cache ([The Profile Cache](#the-profile-cache)).
-- Exact version matching means a client cannot open a piece created with a font version it does not have. This is intentional friction: the user is told exactly what is needed and can acquire it through the font management UI. The alternative — silent misrendering — is worse.
+- Exact version matching means a client cannot open a piece created with a font version it does not have, unless the piece carries the font or the user accepts a newer version. This is intentional friction: the user is told exactly what is needed and can acquire it through the font management UI. The alternative — silent misrendering — is worse.
 
 ---
 
