@@ -780,6 +780,8 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
+| Names on the first system | `:names-on-first-system` † | menu | `:full`, `:short`, `:none` | `:full` | 5 | neither |
+| Names on the following systems | `:names-on-following-systems` † | menu | `:full`, `:short`, `:none` | `:short` | 5 | neither |
 | Full names: alignment | `:full-name-alignment` | menu | `:centred`, `:right`, `:left` | `:centred` | 5 | neither |
 | Short names: alignment | `:short-name-alignment` | menu | `:centred`, `:right`, `:left` | `:centred` | 5 | neither |
 | Short names: placement | `:short-name-placement` † | menu | `:margin`, `:above-staves` | `:margin` | 5 | neither |
