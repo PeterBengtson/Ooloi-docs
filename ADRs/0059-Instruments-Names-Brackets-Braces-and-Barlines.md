@@ -595,7 +595,7 @@ The names say who shares, so no setting for each instrument family is needed. A 
 
 **The names have a font and a size of their own**, Instrument name font and Instrument name size ([ADR-0016 §Fonts](0016-Settings.md#fonts)), as each type of text has ([ADR-0047 §The Default Music Font and Glyph Deviations](0047-Font-Management.md#the-default-music-font-and-glyph-deviations)): the default text font until the user gives them another, and a size in stave spaces, the same for full names and short names.
 
-**A setting says how far the names stand from the brackets and braces**, measured from the right edge of the widest name. Its default, and whether the players' numbers take the same distance or one of their own, are open ([B2](#open-items)).
+**One setting keeps names and numbers at their distance**, Names and numbers: distance ([ADR-0016 §Instrument names](0016-Settings.md#instrument-names)), 1 stave space by default. In a system without players' numbers it is the distance from the right edge of the widest name to the brackets and braces. In a system with numbers at their own staves, the numbers stand at that distance from the brackets and braces, and the widest name at the same distance from the numbers.
 
 ## Barlines
 
@@ -1102,7 +1102,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | Item | Question | Settled by |
 | --- | --- | --- |
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
-| B2: Names | Whether full names return where a new movement starts; the default of the setting for how far the names stand from the brackets and braces, and whether the players' numbers take the same distance; where an instrument's own name stands when its staves have names | Design, on the workbench, then engraved scores |
+| B2: Names | Whether full names return where a new movement starts; where an instrument's own name stands when its staves have names | Design, on the workbench, then engraved scores |
 | B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
 | B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing. The percussion states no breaks of its own, and is joined or broken as the rule says; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |

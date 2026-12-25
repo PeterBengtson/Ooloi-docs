@@ -801,6 +801,7 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 | Short names: placement | `:short-name-placement` † | menu | `:margin`, `:above-staves` | `:margin` | 5 | neither |
 | Full names: players' numbers | `:full-name-player-numbers` † | menu | `:at-staves`, `:next-line`, `:not-shown` | `:at-staves` | 5 | neither |
 | Short names: players' numbers | `:short-name-player-numbers` † | menu | `:at-staves`, `:next-line`, `:not-shown` | `:at-staves` | 5 | neither |
+| Names and numbers: distance | `:name-and-number-distance` † | slider | 0 – 3 | 1 | 5 | neither |
 | Scores: indent of the first system | `:score-first-system-indent` † | spinner | – | 24 | 3 | notes and breaks |
 | Scores: indent of the following systems | `:score-following-systems-indent` † | spinner | – | 16 | 3 | notes and breaks |
 | Parts: indent of the first system | `:part-first-system-indent` † | spinner | – | 6 | 3 | notes and breaks |
