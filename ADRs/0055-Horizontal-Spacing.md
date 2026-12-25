@@ -505,14 +505,16 @@ s = max(min(f × ε, w), w − f × min(n, max(0, S − ε)))
 
 #### The Space Around a Barline
 
-The space before a note is governed by the kind of item that precedes it: a barline; a clef change before a note; a clef change before a barline, which at a system's end is the cautionary clef; a key change; a time change. Each kind has four settings of its own, and there is no table of glyph pairs:
+The space before a note is governed by the kind of item that precedes it: a barline, a clef change, a key change or a time change. Each kind has four settings of its own, and there is no table of glyph pairs:
 
 - **Standard distance** `D`: from the item to the rhythmic column, the notehead, at normal width and above.
 - **Least distance at normal width** `m`: the least distance from the item to any ink before the notehead, at normal width and above. An accidental, an arpeggio line, a user-defined symbol or a notehead displaced to the left of its stem comes this close rather than push the whole column right.
 - **Least distance at full compression** `m_min`: the least distance to the first ink at full compression (`r = −1`), approached in proportion as a system compresses.
 - **Stretch** `k_D`: the share of the standard distance that stretches as white space does when a system stretches.
 
-Each is a distance from the item to whatever ink follows it, measured on the outline profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)), so it holds for any ink alike. They are ordered `m_min ≤ m ≤ D`. For a clef before a barline, `m` has nothing to act on, since nothing stands between them. A barline has two settings more, the least distance to a stroke `q` and the borrowing from the last note `β`, so the five kinds hold 22 settings.
+Each is a distance from the item to whatever ink follows it, measured on the outline profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)), so it holds for any ink alike. They are ordered `m_min ≤ m ≤ D`. A barline has two settings more, the least distance to a stroke `q` and the borrowing from the last note `β`, so the four kinds hold 18 settings.
+
+**A clef change before a barline has one setting**, the distance from the clef's right edge to the barline, 0.7 by default. It is the same at every ratio, as the distances between the signs of a preamble are ([ADR-0058](0058-Variants-at-a-Break.md#settings)), so the clef stands alike before every barline, and at a system's end, where it is the cautionary clef. No accidental can stand between the two, so there is no smaller distance to come to. It is read in Stage 2.
 
 After a barline the defaults are `D` 1.0, `m` 0.5, `m_min` 0.25, `k_D` 0.5, `q` 0.5 and `β` 0. After clef, key and time changes `k_D` is 0, and the other defaults are open ([H26](#h26-changes-before-a-note)). How the settings are arranged in the settings window, so that the kinds and the settings read as one grid, is open as well ([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md)).
 
@@ -1013,12 +1015,11 @@ The value of the opening width `h` ([Opening Width](#opening-width)), for the pl
 
 Within a measure, a clef, key or time change is ink before the column that follows it; after a barline it stands in a rigid row ([ADR-0058](0058-Variants-at-a-Break.md#rows-of-items-are-rigid-wherever-they-stand)). Its settings govern its distance to whatever follows it ([The Space Around a Barline](#the-space-around-a-barline)). Its stretch `k_D` is 0. Open, to be settled with reference models of key and time signatures:
 
-- **The defaults** of the standard distance, the least distance at normal width and the least distance at full compression after a clef change before a note, a clef change before a barline, a key change and a time change: twelve values. LilyPond's values are a reference ([Prior Art](#prior-art)). Translated into these settings they give candidates, not decisions:
+- **The defaults** of the standard distance, the least distance at normal width and the least distance at full compression after a clef change, a key change and a time change: nine values. LilyPond's values are a reference ([Prior Art](#prior-art)). Translated into these settings they give candidates, not decisions:
 
   | After | LilyPond's `space-alist` entry | Candidate `D` / `m` / `m_min` |
   | --- | --- | --- |
-  | A clef change, before a note | `(next-note . (extra-space . 1.0))` | 1.0 / 0.5 / 0.25 |
-  | A clef change, before a barline | `(staff-bar . (extra-space . 0.7))` | 0.7 / – / 0.5 |
+  | A clef change | `(next-note . (extra-space . 1.0))` | 1.0 / 0.5 / 0.25 |
   | A key change | `(first-note . (shrink-space . 2.5))` | 2.5 / 1.5 / 1.25 |
   | A time change | `(first-note . (semi-shrink-space . 2.0))` | 2.0 / 1.25 / 1.0 |
 
