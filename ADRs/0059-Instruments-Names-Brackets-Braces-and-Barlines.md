@@ -114,7 +114,7 @@ What the left margin shows and where barlines break follow from what these objec
 | Musician | Nothing | Whether they break before it, after it, or both |
 | Instrument | Its family, which says what section it stands in; its own brackets and braces, over all or some of its staves, or shared with its neighbours as the violins' brace is; its name and its braces' names, and which names are shown | Whether they break before it, after it, or both; the type of any barline at its staves |
 | Stave | Its own name; nothing about brackets and braces | Whether they break before it, after it, or both; the type of any barline at it |
-| Piece | Nothing | The type of every barline that is not thin, and of any barline for a family; which types run through every stave; which barlines are marked as the end of a movement |
+| Piece | Nothing | The type of every barline that is not thin, and of any barline for a family; which types run through every stave; where the user has marked that a movement begins |
 
 In the visual hierarchy, what stands in a score or part is decided on the layout, and the views hold it as drawn:
 
@@ -653,13 +653,23 @@ The types themselves are listed in [Barline Types](#barline-types), and each of 
 - A key or time change taking effect there is not announced at the end of a system, and a key change cancels nothing ([ADR-0055 §The Bar Boundary](0055-Horizontal-Spacing.md#the-bar-boundary)).
 - A system that begins right after it is a first system, with the names and the room left of its staves that the piece's own first system has ([Names](#names)).
 
-**The piece holds the mark**, as it holds the barline's type, so that the score and every part follow it. Stage 2 reads it, as it reads the type.
+**The piece holds the marks**, as it holds the barlines' types, so that the score and every part follow them. They are a sorted map from the measure a movement begins with, counted from 0, to a map of what the user has said about that movement. A mark on a barline is stored for the measure after it, and is an empty map where nothing else is said:
+
+```clojure
+{80 {}}    ; the barline after the eightieth measure is marked: a movement begins with the eighty-first
+```
+
+- **An entry says that a movement begins there**, whatever the barline before it.
+- **A final barline needs no entry**, since it ends a movement by itself. There, an entry only adds what the user says about the movement.
+- **The first movement can have an entry too**, at `0`, though no barline comes before it.
+
+Stage 2 reads the marks, as it reads the barlines' types.
 
 **Only a final barline ends a movement without a mark.** An end repeat and a double barline stand within a movement more often than at its end, so Ooloi does not take either for the end of one.
 
-**The mark can be found where it was made** ([No Hidden State](#no-hidden-state)). A marked barline looks like any other, so its context menu says that it is marked, and takes the mark away. The mark's field and the menu's wording are an open item ([B14](#open-items)).
+**The mark can be found where it was made** ([No Hidden State](#no-hidden-state)). A marked barline looks like any other, so its context menu says that it is marked, and takes the mark away. The field's name and the menu's wording are an open item ([B14](#open-items)).
 
-**A piece's movements follow from its barlines.** The first begins with the piece, and each of the others with the measure after a barline that ends one, so nothing more is stored to know them. A list of them can be shown in the user interface, they can be numbered by their order, and a movement in which a part has nothing but rests can be found, and marked "Tacet" there.
+**A piece's movements are found by searching, never stored.** The first begins with the piece, and each of the others with the measure after a final barline or with an entry of the map. The search goes through the piece's barline types and the map from the beginning, both of which hold only what the user has set, and never through the measures. That is quick enough on the longest score that nothing is cached, so there is no cache to clear when a measure, a barline or a mark changes. A movement's number is its place in that order. A list of them can be shown in the user interface, they can be numbered on the page, and a movement in which a part has nothing but rests can be found, and marked "Tacet" there.
 
 ### Barlines as Data
 
@@ -1097,6 +1107,8 @@ The reference model's allocation cases hold the bracket's and the brace's values
 - **The user's changes named by the first and the last stave covered.** That writes down an order the layout already has. Moving the last stave to the top would leave a stave between them uncovered, and deleting it would lose the bracket, unless every operation that moves or removes a stave, an instrument or a musician rewrote the entries.
 - **Which brackets and braces stand, decided in each system's view.** A bracket removed would have to be removed in every system, and again in each system a later casting off adds.
 - **A barline's type held as a time signature is.** A time signature holds until the next change; a barline's type is that barline's alone.
+- **The marks that end a movement held as a time signature is.** What holds until the next change is stored only where it differs from what is in force, so the second of two marks that say nothing more would be lost.
+- **Each movement's number stored.** A movement marked between two others would change every number after it, and a final barline would need an entry that could disagree with it.
 - **A setting for each type that can run through.** Naming the types in one set says the same, and a type added later needs no setting of its own.
 - **Overrides of barlines held by the piece.** Neighbours in one layout need not be neighbours in another, so an override for a pair of staves has a meaning only in the layout where they stand together.
 - **An entry for every barline.** One entry would stand for all of them, and for measures not yet written, so that a measure added to the piece would be joined, broken or hidden as nobody had asked, with nothing on the page to say why. It would also cut or hide the final barline with the rest. What holds throughout is stated where it can be seen: by the musicians, the instruments and the staves, by the layout's sections, and by the types that run through every stave.
@@ -1145,7 +1157,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | B11: Hidden stave lines and cutaway | A stave's lines can be hidden in any measure. A whole layout can be cut away, and so can an instrument, a stave or a measure on its own, as for an ossia or a cue. What a cutaway stave leaves out, what its barlines do there, and which statement decides where they differ | Design |
 | B12: Suppressed staves | A stave can be marked for suppression in every system where it is silent throughout, and the other staves close up. An instrument's staves can be suppressed one by one, so that a piano's left hand can stand alone ([Names](#names)). An ossia is marked so, and cut away in its silent measures where it is shown. What may carry the mark; whether the first system shows every stave; and how the widths of a system's start and end follow the staves it shows | Design, with [ADR-0058](0058-Variants-at-a-Break.md#open-items) V6 |
 | B13: The score page's commands in the menu bar | Whether the menu bar offers the commands of the score page's context menus ([Gestures on the Score Page](#gestures-on-the-score-page)), from the same command descriptors, dimmed there where they do not apply; and which shortcuts they have, once the score page has a keyboard map | Design, with [ADR-0042](0042-UI-Specification-Format.md#command-descriptors-menu-specialisation) |
-| B14: The mark that ends a movement | The name and form of the piece's field for the barlines marked as the end of a movement, and the wording of the commands that set and remove the mark ([The End of a Movement](#the-end-of-a-movement)) | Design |
+| B14: The mark that ends a movement | The name of the piece's field for the marks, the wording of the commands that set and remove one, and what the user can say about a movement in its entry, such as a title ([The End of a Movement](#the-end-of-a-movement)) | Design |
 
 ## References
 
