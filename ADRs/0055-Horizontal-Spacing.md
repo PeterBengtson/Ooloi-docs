@@ -123,7 +123,7 @@ Elasticity is not a fifth form: it is a parameter of ADR-0037's model, which may
 - computes each atom's origin and contours, and the attachment points and contours of material without duration;
 - records, for each element with a minimum form, both its minimum and its comfortable form; the contour holds the minimum ([Atoms and Contours](#atoms-and-contours));
 - records each stave's rhythm: every note and rest, with its onset and duration as exact rationals, tuplets and dots included;
-- records what optical corrections need: stem directions, beams, and the widths of noteheads and rests;
+- records what the correction for opposite stems needs: stem directions and the notes' positions on the stave;
 - declares, as geometry, the constraints spanning several columns that its own content implies: which atoms or glyphs, and of what kind (ties, lyrics, elements that reserve room, plugin reservations);
 - supplies, for every atom that can stand first in a system, its system-start contour, which holds courtesy accidentals for tied-to notes, and the minimum forms of continuations ending at it, tie continuations and glissando ends ([ADR-0058](0058-Variants-at-a-Break.md#the-approach-to-the-music-is-a-spring)); and the geometry of its closing barline both as it ends a system and as it stands mid-system, including a start repeat that a break moves to the next system's start ([The Bar Boundary](#the-bar-boundary)).
 
@@ -258,12 +258,15 @@ w = space(d_ctrl) × (t(c′) − t(c)) / d_ctrl  +  optical corrections
 
 A long value therefore spans the shorter values sounding with it. Take a half note in one stave against a quarter and two eighths in another. The gaps are the quarter's space, then an eighth's, then an eighth's: with a quarter at 3.5 and an eighth at 2.5, the half spans 8.5 stave spaces, not the 5.0 it would have alone. In some combinations it spaces equal values unequally, which is [H17](#h17-the-controlling-duration-rule).
 
-**Optical corrections** are additive adjustments to a gap's ideal width, for configurations the eye misjudges. Candidates:
+**Optical corrections** are additive adjustments to a gap's ideal width, for configurations the eye misjudges. There is one, for **opposite stems**. The eye sees the distance between stems as well as the distance between noteheads, so an up-stem followed by a down-stem looks too close, and a down-stem followed by an up-stem too far apart. The correction gives the first pair more space and the second less.
 
-- Stem directions: an up-stem followed by a down-stem gets extra space, and a down-stem followed by an up-stem less.
-- The width of the left atom's notehead or rest compared with a normal notehead: a rest is narrower.
+- **It is a setting, off by default.** Where stems point different ways, the noteheads and the stems cannot both be evenly spaced, and it is the noteheads that show the rhythm.
+- **It applies only in a layout with one stave.** The illusion is local to a stave, but a correction moves a column that every stave of the layout shares, and would disturb the spacing of the others. A flute part has the correction, and so does the score of a piece for solo flute; a piano part and an orchestral score do not. A player who doubles changes instrument on the same stave, so a part for flute and piccolo has it too.
+- **It is known from Stage 1's output.** Stage 1 records the stem directions and the notes' positions, and Stage 2 adds the correction to the gap between the two notes. It never depends on attachments (Invariant 2), nor on the drawn length of a beamed stem, which Stage 5 decides.
 
-A correction may depend on durations, stem directions, beams and the widths of noteheads and rests, never on attachments (Invariant 2). Each stave contributes its own. Which corrections apply, how large they are, how the staves' corrections combine into a gap's single ideal width, and which gap carries a correction when a stave's pair of atoms spans several gaps, are [H3](#h3-optical-corrections).
+How large it is, is [H3](#h3-optical-corrections).
+
+**A rest or a wide notehead has no correction.** The space that follows a note or a rest comes from durations alone, whatever the width of its sign. In Bravura an eighth rest is 0.19 stave spaces narrower than a black notehead and a whole note 0.51 wider; space that followed those widths would be uneven between equal durations, and would change with the font. What keeps a note from beginning before a wide sign ends is rhythmic order, which counts a rest as a notehead ([Blocking Widths](#blocking-widths)).
 
 **Attachments never change duration space.** Accidentals, articulations, ledger lines and displaced noteheads change contours, and so blocking widths, never the ideal width of a gap leaving a column with duration, nor a controlling duration. The one exception is a measure's last gap: the barline's least distance at normal width keeps any ink clear of the barline, attachments included, and raises that gap's ideal width as far as this requires ([The Space Around a Barline](#the-space-around-a-barline), [H9](#h9-the-last-note-before-a-barline)). The gap after a barline is not duration space: its ideal width is the standard distance, raised only as far as the ink before the note requires. An accidental therefore takes room only when its gap's blocking width exceeds the width its spring gives at the system's ratio, and then exactly as much as the collision requires ([ADR-0037](0037-Measure-Distribution-Optimization.md#gaps-as-springs)). This is the engraver's rule, that everything belonging to a note fits within its allocation, made exact, and it is why a note with an accidental does not look late. A dot is different: it changes the duration, and with it the ideal width; its ink, like any other, changes only the contour.
 
@@ -498,7 +501,7 @@ s = max(min(f × ε, w), w − f × min(n, max(0, S − ε)))
 
 **Where it acts.** The weights never reach Stage 3. The breaker prices every candidate system with the springs, every gap's stretch its ideal width ([ADR-0037](0037-Measure-Distribution-Optimization.md#calibrating-the-adjustment-ratio)), so `σ`, the tolerance and TeX's constants keep their meaning, and the weights can never move a system break. Stage 4 then shares each stretched system's room out through the weights: each gap stretches by `σ × s`, at the ratio at which the system's gaps fill the width the breaker gave it, found by the same exact solver ([ADR-0037](0037-Measure-Distribution-Optimization.md#width-allocation-applying-the-adjustment-ratio)). Pricing through the weights instead would let them change how loose a system counts, and so move breaks in passages whose appearance they do not change; `σ` or the tolerance would then have to be moved with them.
 
-**Values.** That only the white space stretches is decided by reasoning: it keeps the ratios between white spaces at every looseness, where stretching the whole distance keeps the ratios between distances instead and lets the white of short values grow fastest ([Alternatives Considered](#alternatives-considered)). It is also LilyPond's default (`Spacing_spanner::note_spacing` in `lily/spacing-basic.cc`: "Stretch proportional to the space between canonical bare noteheads"), which floors the stretch at 0.1, and `ε` starts at that 0.1. Both are recorded in the house-style register with source, date and status ([The Exploration](#the-exploration)). Whether a column whose controlling value is a rest needs a width of its own in place of `n` is open, alongside the rest and notehead widths of [H3](#h3-optical-corrections).
+**Values.** That only the white space stretches is decided by reasoning: it keeps the ratios between white spaces at every looseness, where stretching the whole distance keeps the ratios between distances instead and lets the white of short values grow fastest ([Alternatives Considered](#alternatives-considered)). It is also LilyPond's default (`Spacing_spanner::note_spacing` in `lily/spacing-basic.cc`: "Stretch proportional to the space between canonical bare noteheads"), which floors the stretch at 0.1, and `ε` starts at that 0.1. Both are recorded in the house-style register with source, date and status ([The Exploration](#the-exploration)). A column whose controlling value is a rest takes the same `n`, since the width of a rest's sign gives no space of its own ([Ideal Widths](#ideal-widths)): equal durations stay equal under stretching, whether they are notes or rests.
 
 #### The Space Around a Barline
 
@@ -760,7 +763,7 @@ What it decides is listed in [Open Items](#open-items). Several items share evid
 |---|---|---|---|---|
 | [H1](#h1-the-duration-table) | The duration table | Ideal width | 2 | Measurement |
 | [H2](#h2-the-anchoring-duration) | The anchoring duration | Ideal width | Before 2 | Reasoning, then measurement |
-| [H3](#h3-optical-corrections) | Optical corrections | Ideal width | 2 | Measurement |
+| [H3](#h3-optical-corrections) | Optical corrections | Ideal width | 2 | Settled in part: design; the size by measurement |
 | [H4](#h4-clearances) | Clearances | Blocking width, ideal width | 2 | Literature and measurement |
 | [H5](#h5-column-assembly) | Column assembly | Contour | 1 | Literature |
 | [H6](#h6-ledger-lines) | Ledger lines | Contour (minimum form) | 1, 5 | Literature and measurement |
@@ -815,18 +818,15 @@ This item needs reasoning in depth before measurement:
 
 ### H3: Optical corrections
 
-Which corrections apply and how large they are; how each stave's corrections combine into a gap's single ideal width; and which gap carries a correction when a stave's pair of atoms spans several gaps.
+**Settled.** The one optical correction is for opposite stems: a setting, off by default, that applies only in a layout with one stave. Rests and wide noteheads have none ([Ideal Widths](#ideal-widths)). With one stave there is nothing to combine, and the correction always falls in the gap between the two notes.
 
-Starting points from LilyPond:
+Three questions remain, with starting points from LilyPond:
 
-- **The correction for opposite stem directions.** It is 0.5 stave spaces for stems that overlap completely and is scaled by how far they overlap. It is halved before a barline, replaced by a correction of its own under a kneed beam, and omitted after an unbeamed note with a long flag. LilyPond's source cites Wanske for it.
-- **A correction for stems in the same direction**, 0.25. LilyPond omits it when accidentals stick out of the right-hand note; under Invariant 2 that condition cannot be adopted as it stands.
-- **The adjustment of the ideal width by the actual width of the left notehead or rest.**
-- **Combining staves.** LilyPond averages the staves' ideal distances, takes the largest of their minimums, and keeps the result at least 0.3 above that minimum. Averaging dilutes a correction by the number of staves.
+- **How large it is.** LilyPond's is 0.5 stave spaces for stems that overlap completely, and is scaled by how far they overlap; its source cites Wanske for it. Proposed: the overlap is taken from the interval between the two notes. For two stems of the normal length, 3.5, the interval is the height they share, up to an octave, and it is known in Stage 1 for beamed notes as for others.
+- **An up-stem before a barline, and an up-stem after a rest.** Whether the correction holds there too. LilyPond gives the first half its correction for opposite stems, up to a quarter space.
+- **Stems in the same direction.** Whether they need a correction where the notes lie far apart in height. LilyPond's is 0.25, omitted when accidentals stick out of the right-hand note; under Invariant 2 that condition cannot be adopted as it stands.
 
-LilyPond's exceptions for particular configurations, in the first item above, are reference points, not rules: a correction applies under one condition that holds for every configuration, as the proposal below does.
-
-**Proposed: an optical correction applies only as far as every stave agrees.** The stem-direction illusion is local to a stave, but a correction acts on a column every stave shares, so one stave's up-stem before a barline would move the barline in every stave. Needs (blocking widths, least distances, the least distance to a stroke) take the largest over the staves, as now. Optical corrections would take the smallest where all staves ask for one in the same direction, and none otherwise; a stave with no stem at that point asks for none. In single-stave music that is the full correction; in a score it vanishes unless every stave agrees. The same rule would govern the corrections between notes within a measure and the up-stem correction before a barline, which LilyPond makes half its stem-direction correction, up to a quarter space.
+LilyPond's exceptions, a correction of its own under a kneed beam and none after an unbeamed note with a long flag, are reference points, not rules: the correction applies under one condition that holds for every configuration.
 
 ### H4: Clearances
 
