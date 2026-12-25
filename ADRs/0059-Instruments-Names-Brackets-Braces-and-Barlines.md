@@ -12,11 +12,11 @@ What a score shows of its instruments at the start of each system, and how they 
 - **Four kinds of mark.** Beside the bracket and the brace, a bar, a bracket without hooks, and a sub-bracket, a thin line with square hooks.
 - **A bracket clears the ink beside it.** Its ends run further out where a hook would come too near its stave's clef, key or time signature, measured on the glyphs' bottom and top profiles ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md)).
 - **A brace takes its form from its span.** SMuFL's five brace forms, the font's own or Bravura's, the flat brace from a font of the user's choosing, chosen by the height the brace covers and drawn proportionally, never wider than a maximum; beyond it a form is elongated by stretching, or algorithmically, in its arms alone.
-- **A label is centred on the staves it covers.** Where a named stave stands above unnamed ones, its name covers them too.
+- **A name is centred on the staves it covers**, all of an instrument's, those a brace joins, or one. Each instrument says which of its names are shown, and a stave left alone in a system shows its own.
 - **A barline's type is the most specific one given**: a stave's, an instrument's, a family's or the piece's. Where two neighbouring staves' types differ, or both are tick barlines or both short barlines, the barline breaks between them, and it is as wide as its widest stroke.
 - **The user can override both**: join or break any barline between any two neighbouring staves, hide any part of it, and add, remove or change any bracket or brace. The layout holds all of it.
 
-Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. Instrument names stand in a column left of them all, centred unless the user chooses its right or its left edge. The value of that minimum distance, which name each system shows, and how far the names stand from the brackets and braces are open items.
+Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. Instrument names stand in a column left of them all, centred unless the user chooses its right or its left edge. The value of that minimum distance is an open item.
 
 ## Table of Contents
 
@@ -70,7 +70,7 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
 
 ### Where an Instrument Is Defined
 
-The Instrument Library holds `Instrument` records containing `Staff` records, the same types a piece holds ([ADR-0045 §Instrument Record Format](0045-Instrument-Library.md#instrument-record-format)). An instrument carries its full name (`:name`, "Clarinetto in Si♭"), its short name for score labels (`:short-name`, "Cl."), its number among like instruments (`:number`), its family (`:family`: `:woodwind`, `:brass`, `:percussion`, `:other`, `:keyboard`, `:plucked`, `:voice`, `:strings`, read in that order as the canonical score order), and its staves (`:staves`). A stave has a name and a short name only where it has a label of its own: "Manual" and "Man." on the upper of an organ's two manual staves, none on a piano's ([Names](#names)).
+The Instrument Library holds `Instrument` records containing `Staff` records, the same types a piece holds ([ADR-0045 §Instrument Record Format](0045-Instrument-Library.md#instrument-record-format)). An instrument carries its full name (`:name`, "Clarinetto in Si♭"), its short name for score labels (`:short-name`, "Cl."), its number among like instruments (`:number`), its family (`:family`: `:woodwind`, `:brass`, `:percussion`, `:other`, `:keyboard`, `:plucked`, `:voice`, `:strings`, read in that order as the canonical score order), and its staves (`:staves`). A stave can have a name and a short name of its own, as an organ's pedal has, and so can a brace over some of the instrument's staves, as the one over an organ's manuals has ([Names](#names)).
 
 An instrument's own brackets and braces, and where it and its staves break barlines, are defined in the same place, as fields of the library's records ([What Each Object Says](#what-each-object-says)). When a musician is given an instrument, the piece receives a copy of the library's record and is independent of the library from then on.
 
@@ -111,8 +111,8 @@ What the left margin shows and where barlines break follow from what these objec
 | Object | Left margin | Barlines |
 | --- | --- | --- |
 | Musician | Nothing | Whether they break before it, after it, or both |
-| Instrument | Its family, which says what section it stands in; its own brackets and braces, over all or some of its staves, or shared with its neighbours as the violins' brace is | Whether they break before it, after it, or both; the type of any barline at its staves |
-| Stave | Its name, which says where a label is centred; nothing about brackets and braces | Whether they break before it, after it, or both; the type of any barline at it |
+| Instrument | Its family, which says what section it stands in; its own brackets and braces, over all or some of its staves, or shared with its neighbours as the violins' brace is; its name and its braces' names, and which names are shown | Whether they break before it, after it, or both; the type of any barline at its staves |
+| Stave | Its own name; nothing about brackets and braces | Whether they break before it, after it, or both; the type of any barline at it |
 | Piece | Nothing | The type of every barline that is not thin, and of any barline for a family; which types run through every stave |
 
 In the visual hierarchy, what stands in a score or part is decided on the layout, and the views hold it as drawn:
@@ -213,6 +213,7 @@ One principle decides between a list and a set: **an order is written down only 
 - **With `:group`**, an entry belongs to the group its `:group` gives, and covers the staves of every instrument in that group, as below; it is drawn only in a layout organised in sections.
 - **With `:staves`**, it covers those of the instrument's staves, the first and the last by position, counted from 0. The library's staves have no ids to be named by, so they are named by their places, and a place changes when staves do. An edit that adds, removes or moves a stave therefore adjusts the positions with it, so that the entry keeps to its staves.
 - **With neither**, it covers all the instrument's own staves, however many there are: a piano given a third stave keeps its brace over all of them.
+- **With `:name` and `:short-name`**, an entry with `:staves` names the staves it covers, together: `{:kind :brace :staves [0 1] :name "Manual" :short-name "Man."}` over an organ's manuals ([Names](#names)). The name is the instrument's data, and stays where the user removes the brace from a layout.
 
 **How a group is formed.** A group is declared nowhere but in the instruments that make it up. Each of them holds, in its own `:brackets`, an entry with a `:group`, whose value is a Clojure keyword: in `{:group :violins :kind :brace}`, the group is `:violins`. That value is free. No list of groups exists, any keyword is valid, and whoever writes the entry chooses it; it is not the instrument's `:name`, and not its `:family`. In a layout organised in sections, and in no other, the groups are formed from the layout's instruments in order from the top:
 
@@ -561,17 +562,25 @@ The bands are deltas on each other, so what a reader needs is their running sum:
 
 ## Names
 
-An instrument's names are its full name and short name, and its staves' own, composed with its number by ADR-0054's function.
+A name can belong to an instrument, to a brace over some of its staves, or to a stave. Each has a full name and a short name, and the instrument's is composed with its number by ADR-0054's function. A name is centred on the staves it covers:
 
-Which staves have names says what each label covers, and a label is centred on the staves it covers:
-
-| Staves with names | For instance | Where the labels stand |
+| Whose name | For instance | Where it stands |
 | --- | --- | --- |
-| None | A piano, a harp | The instrument's name, centred on all its staves |
-| The upper of a pair | An organ: Manual, –, Pedal; an eight-part choir: Soprano, –, Alto, –, Tenor, –, Bass, – | "Manual" and each voice's name, centred between the two staves of its pair; "Pedal" at its own stave |
-| Every stave | A choir on four staves: Soprano, Alto, Tenor, Bass | Each name at its own stave |
+| The instrument's | "Piano", "Organ" | Centred on all the instrument's staves |
+| A brace's | "Manual" over an organ's two manual staves; "Soprano" over the two soprano staves of an eight-part choir | Centred on the brace's staves |
+| A stave's | An organ's "Pedal"; "R.H." and "L.H." on a piano; "S1" and "S2" under the brace named "Soprano"; "Soprano" in a choir on four staves | At its own stave |
 
-So a named stave above an unnamed one is the sign that the name is centred between them, and no field says it separately. The bundled library never names the hands of a keyboard instrument: the instrument's name is the label for both staves.
+**Each instrument says which of its names are shown**, in two statements: whether its own name is shown, and what its staves show, which is no names, one for each brace, or one for each stave. With one for each brace, a stave under no named brace shows its own name, as an organ's pedal does. Where the instrument's name is shown beside others, it stands left of them, centred on all its staves, at the distance that Names and numbers: distance sets. The library gives an instrument what it starts with, and in a piece, where the instrument is its own copy, the user can change both:
+
+| Instrument | Its own name | Its staves' names |
+| --- | --- | --- |
+| A piano, a harp, an organ, and every other that is not a choir | Shown | None |
+| A choir with named braces, such as SSAATTBB | Not shown | One for each brace: "Soprano", "Alto", "Tenor", "Bass" |
+| Any other choir | Not shown | One for each stave |
+
+An organ shows "Organ" because "Manual" and "Pedal" do not say, among other instruments, which instrument they belong to. It can show those two instead, or all three. A choir can show "S1", "S2", "A1" and so on, one for each stave, and two like choirs are told apart by showing their own names beside their staves'. The hands of a keyboard instrument need no names while both are there.
+
+**A stave left alone shows its own name**, whatever its instrument shows otherwise. A stave is alone where a system shows no other stave of its instrument, or no other of those its brace joins, the rest being suppressed there ([B12](#open-items)). Its own name then stands in the place of the brace's: the second sopranos without the first are "S2", not "Soprano". Where it is the only stave of its instrument and the instrument's name is shown, the two are one label, the instrument's name first: "Piano L.H.", since "L.H." does not say which instrument it is. A stave without a name of its own, such as one of a divided string section's, shows what it shows in company.
 
 **The first system shows full names, the following ones short names.** Names on the first system and Names on the following systems ([ADR-0016 §Instrument names](0016-Settings.md#instrument-names)) each say full, short or none, since an orchestral score needs names throughout, and a piece for one or a few instruments that never hides a stave may need none after the first system.
 
@@ -1060,6 +1069,8 @@ The reference model's allocation cases hold the bracket's and the brace's values
 - **An instrument's section stated beside its family.** Every woodwind, brass and string instrument would say the same thing twice, and one the user adds to the library would have no bracket until it was said again. What the family cannot tell, a soloist from the section, is one change on the layout.
 - **The score's organisation detected from its instruments.** An orchestral score can be told by its sections and their order, but a wind band, a brass band and a big band are organised in sections too, each in its own way, so every kind of ensemble would need a definition of its own. A layout that says it needs none.
 - **The score's organisation held by the piece.** It is the score that is organised, and one piece can have layouts organised differently.
+- **A pair's name stated on its upper stave**, the lower having none. The upper stave would then have no place for a name of its own, "S1" or "R.H.", and naming the lower would move the pair's name.
+- **The hands told from a brace over two staves.** A brace also joins a divided string section and a choir on a great stave, and a divided viola left alone would be called "R.H.".
 - **Brackets and braces stated on the staves.** Which staves belong together is said by the instrument that holds them; a stave speaks for itself alone.
 - **A section's bracket or brace stated on its instruments.** A score with long braces would need every instrument of every section changed.
 - **The order worked out from the size.** It would be right for every score but one whose larger brace stands outside.
@@ -1102,7 +1113,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | Item | Question | Settled by |
 | --- | --- | --- |
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
-| B2: Names | Whether full names return where a new movement starts; where an instrument's own name stands when its staves have names | Design, on the workbench, then engraved scores |
+| B2: Names | Whether full names return where a new movement starts | Design, on the workbench, then engraved scores |
 | B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
 | B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing. The percussion states no breaks of its own, and is joined or broken as the rule says; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |
@@ -1112,7 +1123,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | B9: The barline fields' names | What the fields of [Barlines as Data](#barlines-as-data) are called, and their keys | Settled: [Barlines as Data](#barlines-as-data) |
 | B10: Adjustments in one system | How the user's adjustment to a bracket, a brace or a name as drawn in one system follows when its measures move to another; the same question for everything a system view draws. Settled for the text of a name or a number: it goes when casting off gives the system another first measure ([Names](#names)). Whether it comes back if a system later begins with that measure again is open, since formatting never writes layout data ([ADR-0037](0037-Measure-Distribution-Optimization.md#layout-is-a-function-of-the-piece)) | Design, with [ADR-0028](0028-Hierarchical-Rendering-Pipeline.md) |
 | B11: Hidden stave lines and cutaway | A stave's lines can be hidden in any measure. A whole layout can be cut away, and so can an instrument, a stave or a measure on its own, as for an ossia or a cue. What a cutaway stave leaves out, what its barlines do there, and which statement decides where they differ | Design |
-| B12: Suppressed staves | A stave can be marked for suppression in every system where it is silent throughout, and the other staves close up. An ossia is marked so, and cut away in its silent measures where it is shown. What may carry the mark; whether an instrument's staves are suppressed only together; whether the first system shows every stave; and how the widths of a system's start and end follow the staves it shows | Design, with [ADR-0058](0058-Variants-at-a-Break.md#open-items) V6 |
+| B12: Suppressed staves | A stave can be marked for suppression in every system where it is silent throughout, and the other staves close up. An instrument's staves can be suppressed one by one, so that a piano's left hand can stand alone ([Names](#names)). An ossia is marked so, and cut away in its silent measures where it is shown. What may carry the mark; whether the first system shows every stave; and how the widths of a system's start and end follow the staves it shows | Design, with [ADR-0058](0058-Variants-at-a-Break.md#open-items) V6 |
 | B13: The score page's commands in the menu bar | Whether the menu bar offers the commands of the score page's context menus ([Gestures on the Score Page](#gestures-on-the-score-page)), from the same command descriptors, dimmed there where they do not apply; and which shortcuts they have, once the score page has a keyboard map | Design, with [ADR-0042](0042-UI-Specification-Format.md#command-descriptors-menu-specialisation) |
 
 ## References

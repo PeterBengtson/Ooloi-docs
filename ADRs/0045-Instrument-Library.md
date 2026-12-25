@@ -939,10 +939,9 @@ variant uses bass clef for both and transposes only a major second.
 ```
 
 Multi-stave instruments declare one stave map per stave in the `:staves` vector. Each stave
-carries its own `:clefs`, and a `:name` and `:short-name` only where it has a label of its own:
-an organ's first stave is "Manual", its second has no name, and its third is "Pedal", while a
-piano's staves have none and the instrument's name is the label for both
-([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)). The
+carries its own `:clefs`, and a `:name` and `:short-name` where it has a name of its own, as an
+organ's pedal stave has. Which names a score shows beside the staves is specified in
+[ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names). The
 instrument-level `:range` covers the entire instrument; individual staves do not carry
 separate ranges.
 
