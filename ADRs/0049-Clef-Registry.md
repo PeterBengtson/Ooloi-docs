@@ -212,7 +212,7 @@ The alternative is a single `:position` field where integers represent lines and
 
 2. **Clef editor UI**: a dedicated editor window (like the instrument library editor) for managing the piece's clef registry. Design to be specified separately.
 
-3. **House style persistence**: how house style glyph defaults are stored and shared. This is a cross-cutting concern that applies to all notation elements, not just clefs. Design to be specified separately.
+3. **House style persistence**: how house style glyph defaults are stored and shared. A house style is a set of piece settings, saved ([ADR-0016](0016-Settings.md#house-styles)), so this applies to all notation elements, not just clefs. Design to be specified separately.
 
 4. **Petrucci position assignments**: the `:additional-glyphs` sets in the default registry match `mensuralCclefPetrucciPosLowest` → soprano (line 1), `PosLow` → mezzo-soprano (line 2), etc. This mapping from position name to stave line is a reasonable starting point but may need refinement based on historical musicological feedback.
 

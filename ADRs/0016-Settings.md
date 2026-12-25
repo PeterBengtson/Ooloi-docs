@@ -18,6 +18,7 @@ Implemented
   - [Storage Efficiency](#storage-efficiency)
   - [API Consistency](#api-consistency)
   - [Default Value Management](#default-value-management)
+  - [House Styles](#house-styles)
 - [Rationale](#rationale)
   - [Alignment with Existing Architecture](#alignment-with-existing-architecture)
   - [Uniform Interface Achievement](#uniform-interface-achievement)
@@ -445,6 +446,19 @@ than answered. What must not be forgotten is that it arrives with the first lowe
 that hierarchical defaulting and projection have to land together — one keyword per entity, small, but
 not automatic.
 
+### House Styles
+
+**A house style is a set of piece settings, saved.** A publisher gives a piece the settings its house
+style asks for, and Ooloi saves them as a house style: all the piece's settings, or a partly set up
+piece.
+
+There is no second list of what a house style can hold. Everything that can be a matter of house
+style is a piece setting, from the thickness of a stave line to the font, size and placement of a
+title, so a house style can decide it.
+
+How a house style is stored and shared, and how one is applied to a piece that already has settings of
+its own, is not specified.
+
 ## Rationale
 
 ### Alignment with Existing Architecture
@@ -787,6 +801,10 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 | Short names: placement | `:short-name-placement` † | menu | `:margin`, `:above-staves` | `:margin` | 5 | neither |
 | Full names: players' numbers | `:full-name-player-numbers` † | menu | `:at-staves`, `:next-line`, `:not-shown` | `:at-staves` | 5 | neither |
 | Short names: players' numbers | `:short-name-player-numbers` † | menu | `:at-staves`, `:next-line`, `:not-shown` | `:at-staves` | 5 | neither |
+| Scores: indent of the first system | `:score-first-system-indent` † | spinner | – | 24 | 3 | notes and breaks |
+| Scores: indent of the following systems | `:score-following-systems-indent` † | spinner | – | 16 | 3 | notes and breaks |
+| Parts: indent of the first system | `:part-first-system-indent` † | spinner | – | 6 | 3 | notes and breaks |
+| Parts: indent of the following systems | `:part-following-systems-indent` † | spinner | – | 0 | 3 | notes and breaks |
 
 ### Clefs
 
