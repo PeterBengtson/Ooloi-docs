@@ -44,6 +44,7 @@ Implemented
   - [Ledger lines](#ledger-lines)
   - [Barlines](#barlines)
   - [Brackets and braces](#brackets-and-braces)
+  - [Instrument names](#instrument-names)
   - [Clefs](#clefs)
   - [Key signatures](#key-signatures)
   - [Time signatures](#time-signatures)
@@ -624,7 +625,7 @@ Each is declared in Ooloi with the subsystem that reads it, and until then its n
 - **Can move** follows from the stage ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). Page breaks are left out of it, since any setting that changes a system's height can move them.
 - **A dash** means that it is not decided.
 
-What the settings do is specified in the ADRs of what reads them: the fonts in [ADR-0047](0047-Font-Management.md); spacing, clearances, ledger lines, the notehead scale, accidentals' positions, rests, ties and the space around barlines in [ADR-0055](0055-Horizontal-Spacing.md); clefs, key signatures and time signatures in [ADR-0058](0058-Variants-at-a-Break.md#settings); brackets, braces and the joining of barlines in [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md); the tolerance, the penalty per system and the preferences for system breaks in [ADR-0037](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms); which accidentals are printed in [ADR-0035](0035-Remembered-Alterations.md); and numbering in [ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md).
+What the settings do is specified in the ADRs of what reads them: the fonts in [ADR-0047](0047-Font-Management.md); spacing, clearances, ledger lines, the notehead scale, accidentals' positions, rests, ties and the space around barlines in [ADR-0055](0055-Horizontal-Spacing.md); clefs, key signatures and time signatures in [ADR-0058](0058-Variants-at-a-Break.md#settings); brackets, braces, instrument names and the joining of barlines in [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md); the tolerance, the penalty per system and the preferences for system breaks in [ADR-0037](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms); which accidentals are printed in [ADR-0035](0035-Remembered-Alterations.md); and numbering in [ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md).
 
 The numbering settings have Stage 5, which draws the names in the left margin. The names never set a system's width, which Stage 3 reads: they fit the room the layout gives them ([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)).
 
@@ -772,6 +773,13 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 | Larger brace elongation | `:larger-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:stretching` | 5 | neither |
 | Flat brace elongation | `:flat-brace-elongation` | menu | `:stretching`, `:algorithmic` | `:algorithmic` | 5 | neither |
 | Flat brace maximum width | `:flat-brace-maximum-width` | slider | 1 – 10 | 2 | 5 | neither |
+
+### Instrument names
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Full names: alignment | `:full-name-alignment` | menu | `:centred`, `:right`, `:left` | `:centred` | 5 | neither |
+| Short names: alignment | `:short-name-alignment` | menu | `:centred`, `:right`, `:left` | `:centred` | 5 | neither |
 
 ### Clefs
 

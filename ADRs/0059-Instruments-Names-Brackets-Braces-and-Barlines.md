@@ -16,7 +16,7 @@ What a score shows of its instruments at the start of each system, and how they 
 - **A barline's type is the most specific one given**: a stave's, an instrument's, a family's or the piece's. Where two neighbouring staves' types differ, or both are tick barlines or both short barlines, the barline breaks between them, and it is as wide as its widest stroke.
 - **The user can override both**: join or break any barline between any two neighbouring staves, hide any part of it, and add, remove or change any bracket or brace. The layout holds all of it.
 
-Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. The value of that distance, which name each system shows, and where names stand across the margin are open items.
+Brackets, braces, bars and sub-brackets are specified here in full, and the reference model computes them ([ADR-0057](0057-Reference-Model-of-the-Spacing-Pipeline.md)). They nest to any depth, normally the smaller outside the larger, each moved in from the left until its ink is a minimum distance from the one inside it, each as near as its ink allows or those of one level in a straight column. Instrument names stand in a column left of them all, centred unless the user chooses its right or its left edge. The value of that minimum distance, which name each system shows, and how far the names stand from the brackets and braces are open items.
 
 ## Table of Contents
 
@@ -577,7 +577,9 @@ So a named stave above an unnamed one is the sign that the name is centred betwe
 
 **Names fit their room, never the room the names.** Names stand between the names' margin and the brackets and braces, and the layout says how wide that room is: one width for the first system, one for every other, and a width of its own where the user has given a system one ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). A command computes the two widths from the names and sets them, once; after that they are values like any other. A name too long for its room is broken over two or more lines, and the user can choose where. Changing a name, or the staves a system shows, therefore moves no system and no line break.
 
-Which name each system shows, and where names stand across the margin, are open items ([B2](#open-items)).
+**Names stand in a column**, left of the brackets and braces and as wide as the widest of the system's names, those of its hidden staves among them, so that hiding a stave moves no name. In the column a name is centred, ends at the right edge, near the staves, or starts at the left edge. The full names and the short names each have a setting for it, Full names: alignment and Short names: alignment ([ADR-0016 §Instrument names](0016-Settings.md#instrument-names)), both centred by default. Centred names form one balanced column, however different their lengths. The two settings are apart because the names differ: full names vary much in length, so their alignment shows at once, while short names are nearly equal, and a house may want a straight edge there and not on the first system.
+
+Which name each system shows, and how far the names stand from the brackets and braces, are open items ([B2](#open-items)).
 
 ## Barlines
 
@@ -1084,7 +1086,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 | Item | Question | Settled by |
 | --- | --- | --- |
 | B1: Nesting | The value of the minimum distance between a bracket or brace and the one it stands outside | Design, on the workbench, then engraved scores |
-| B2: Names | Which name each system shows, full or short; where names stand across the margin, beside the brackets and braces; where an instrument's own name stands when its staves have names; when neighbouring players share one name; how wide a new layout's room for names is before anyone has set it; what becomes of a name that does not fit even when broken | Design, on the workbench, then engraved scores |
+| B2: Names | Which name each system shows, full or short; how far the names stand from the brackets and braces; where an instrument's own name stands when its staves have names; when neighbouring players share one name; how wide a new layout's room for names is before anyone has set it; what becomes of a name that does not fit even when broken | Design, on the workbench, then engraved scores |
 | B3: Types of barline | Whether the thick and the double thick barline run through every stave by default; what the two parts of a repeat follow where a system break splits it, and whether an override or a hidden part at its barline reaches both | Settled, on the workbench: the final barline alone runs through by default ([Barlines Joined and Broken](#barlines-joined-and-broken)); both parts of a split repeat follow its barline ([A Barline's Type](#a-barlines-type)) |
 | B4: The library's data | What the bundled percussion says of its barlines, since it varies from score to score | Settled: nothing. The percussion states no breaks of its own, and is joined or broken as the rule says; percussion laid out by player is the musician's breaks ([Barlines Joined and Broken](#barlines-joined-and-broken), [ADR-0045](0045-Instrument-Library.md)) |
 | B5: Score and part | Which brackets, braces and names a part shows, a part listing one musician | Design |
