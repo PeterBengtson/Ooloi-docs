@@ -651,6 +651,11 @@ stale measure from semantics alone would silently erase an engraver's afternoon,
 most costly mistake available in this area — costly because nothing fails, no test notices, and the
 work is simply gone.
 
+One adjustment has an end of its own. A name or number typed in the left margin belongs to a system,
+and goes when casting off gives that system another first measure
+([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)). Being stale is
+never what ends it: drawn again with the same first measure, the system keeps it.
+
 Users spend hours on these adjustments. That, and not merely the cost of reformatting Götterdämmerung,
 is why the layout hierarchy is persisted rather than recomputed on open.
 
