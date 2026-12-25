@@ -783,6 +783,8 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 | Full names: alignment | `:full-name-alignment` | menu | `:centred`, `:right`, `:left` | `:centred` | 5 | neither |
 | Short names: alignment | `:short-name-alignment` | menu | `:centred`, `:right`, `:left` | `:centred` | 5 | neither |
 | Short names: placement | `:short-name-placement` † | menu | `:margin`, `:above-staves` | `:margin` | 5 | neither |
+| Full names: players' numbers | `:full-name-player-numbers` † | menu | `:at-staves`, `:next-line`, `:not-shown` | `:at-staves` | 5 | neither |
+| Short names: players' numbers | `:short-name-player-numbers` † | menu | `:at-staves`, `:next-line`, `:not-shown` | `:at-staves` | 5 | neither |
 
 ### Clefs
 
