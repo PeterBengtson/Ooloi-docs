@@ -262,7 +262,7 @@ A long value therefore spans the shorter values sounding with it. Take a half no
 
 - **It is a setting, off by default.** Where stems point different ways, the noteheads and the stems cannot both be evenly spaced, and it is the noteheads that show the rhythm.
 - **It applies only in a layout with one stave.** The illusion is local to a stave, but a correction moves a column that every stave of the layout shares, and would disturb the spacing of the others. A flute part has the correction, and so does the score of a piece for solo flute; a piano part and an orchestral score do not. A player who doubles changes instrument on the same stave, so a part for flute and piccolo has it too.
-- **It is known from Stage 1's output.** Stage 1 records the stem directions and the notes' positions, and Stage 2 adds the correction to the gap between the two notes. It never depends on attachments (Invariant 2), nor on the drawn length of a beamed stem, which Stage 5 decides.
+- **It is known from Stage 1's output.** Stage 1 records the stem directions and the notes' positions, and Stage 2 adds the correction to the gap between the two notes. It never depends on attachments (Invariant 2), nor on the length a stem is drawn with: Stage 5 decides a beamed stem's, and may adjust any other's ([ADR-0013](0013-Slur-Formatting.md)).
 
 How large it is, is [H3](#h3-optical-corrections).
 
