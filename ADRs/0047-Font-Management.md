@@ -22,6 +22,7 @@ Under implementation
   - [User-Supplied Fonts](#user-supplied-fonts)
   - [The Default Music Font and Glyph Deviations](#the-default-music-font-and-glyph-deviations)
   - [Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)
+  - [Font Notifications](#font-notifications)
   - [UI Integration](#ui-integration)
 - [Rationale](#rationale)
   - [Why bundled-first](#why-bundled-first)
@@ -62,7 +63,20 @@ The font registry is an Integrant component with a standard lifecycle. Its state
 | `:version` | `String` | Font version string extracted from the font's name table |
 | `:content-hash` | `String` | Content hash of the font file; keys its glyph profiles and is recorded in the piece font manifest ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)) |
 
-**Fonts are loaded when they are needed, Bravura first.** The component initialises while the splash screen is showing, under a splash message of its own: it loads Bravura, its glyph profiles included ([The Profile Cache](#the-profile-cache)), and runs the local discovery scan. Every other font is loaded, its profiles with it, when a piece that draws on it is opened, its piece font manifest naming the fonts it needs ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)), or when a piece's settings first draw on it; a notification reports the loading. The component halts by releasing Skija typeface resources.
+**Fonts are loaded when they are needed, Bravura first.** The component initialises while the splash screen is showing, under a splash message of its own: it loads Bravura, its glyph profiles included ([The Profile Cache](#the-profile-cache)), and runs the local discovery scan. Every other font is loaded, its profiles with it, when a piece that draws on it is created or opened, an opened piece's font manifest naming the fonts it needs ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)), or when a piece's settings first draw on it; a notification reports the loading ([Font Notifications](#font-notifications)). The component halts by releasing Skija typeface resources.
+
+**A font is kept as long as an open piece uses it.** The registry knows, for each font, which open pieces draw on it:
+
+| What happens | What the registry does |
+|---|---|
+| A piece is created | loads the fonts its settings name by default |
+| A piece is opened | loads the fonts its manifest names |
+| A font is changed in a piece, by an edit, an undo or a redo | loads the font now drawn on, and releases the one replaced if no open piece draws on it |
+| A piece is closed | releases the fonts no other open piece draws on |
+
+Releasing a font drops its bytes, its metadata and its profiles, so that the fonts of closed pieces occupy no memory; its Skija typeface goes by the rule below, and JavaFX keeps every font it has loaded for the lifetime of the JVM. Bravura is never released, since it supplies every glyph another font lacks ([Bravura Supplies Every Missing Glyph](#bravura-supplies-every-missing-glyph)).
+
+Both sides keep this account, since the backend lays a piece out with its fonts' metrics and each client draws it with the fonts themselves. A piece is closed for the backend when its last client releases it ([ADR-0022](0022-Lazy-Frontend-Backend-Architecture.md#event-subscription-management), *Piece Lifetime*), and for a client when that client gives up its own hold on it ([ADR-0031](0031-Frontend-Event-Driven-Architecture.md#the-piece-hold-both-subscriptions-as-one-resource)).
 
 **A typeface is released only once nothing can still draw with it.** Skija Pictures record references to the typefaces they draw with, and Pictures are replayed on worker threads and on the GPU render thread ([ADR-0038](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md) §Frontend Rendering Threading Model). The registry therefore never releases a typeface while a Picture or tile built from it may still be in use: it releases it after the caches built from it have been dropped.
 
@@ -224,7 +238,7 @@ Discovery without silent substitution. Nothing changes without an explicit user 
 
 The font management UI allows the user to load additional SMuFL fonts from arbitrary file paths. These go through the same registration pipeline: load bytes, parse metadata, validate SMuFL compliance and the required anchor data ([Required Anchor Data](#required-anchor-data)), compute the glyph profiles unless the cache holds them ([The Profile Cache](#the-profile-cache)), register with Skija and JavaFX, add to registry. A font that fails validation is registered with neither, since JavaFX keeps a loaded font for the lifetime of the JVM. No system installation is required — Skija loads typefaces from byte arrays, not from the OS font system.
 
-The user-supplied fonts the registry knows are persisted in application settings and registered again at startup. If one is no longer available at its stored path, it is not registered and a notification says so; a piece that draws glyphs from it cannot be rendered until it is available again (§Piece Font Manifest and Version Matching).
+The user-supplied fonts the registry knows are persisted in application settings and registered again at startup. If one is no longer available at its stored path, it is not registered and a notification says so; a piece that draws glyphs from it cannot be opened until it is available again ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)).
 
 ### The Default Music Font and Glyph Deviations
 
@@ -242,15 +256,41 @@ Backend layout computation and frontend drawing resolve every glyph to the same 
 
 ### Piece Font Manifest and Version Matching
 
-Each piece records every notation font its layout draws on — the default music font and every font a deviation names — each by family name, exact version string and the content hash of its font file. This is a **hard constraint**, not advisory metadata.
+Each piece records every font its layout draws on, each by family name, style, exact version string and the content hash of its font file. This is a **hard constraint**, not advisory metadata. The fonts are of two kinds:
 
-When a client opens a piece, the registry checks that every font in the manifest is available locally at its exact version and with the same content hash. If any is missing or differs in either, the piece **cannot be rendered**. The client receives a clear error identifying each required font and version, not a degraded or approximate rendering.
+- **Notation fonts**: the default music font and every font a deviation names, the flat brace's among them.
+- **Text fonts**: every font the piece's text is set in. The width of a text decides layout as a glyph's does: the instrument names decide how wide the left margin is, and with it the width left for the music.
+
+**The backend refuses to open a piece whose fonts it does not have.** Once the file is read, and before the piece is registered, every font in its manifest is looked for, among the bundled fonts, those found on the computer and those the user has added, at its exact version and with the same content hash. If any is missing, or differs in either, the piece is not opened, and there is no degraded or approximate rendering. The refusal is returned as typed data, as every known failure to open a piece is ([ADR-0051](0051-Filesystem-Operations-Real-and-Virtual.md#known-open-failures-typed-data-not-exceptions)), and carries each font that failed: its family and style, the version the piece requires, and what was found in its place. The client raises one error notification that names them all ([Font Notifications](#font-notifications)).
+
+**A client on another computer makes the same check of its own fonts** before it shows a piece, since the backend can answer only for the fonts on the computer it runs on.
 
 The content hash is recorded because a font file can change without its version string changing, and glyph profiles are keyed by the file ([ADR-0056](0056-Glyph-Geometry-from-Outlines.md#frozen-as-data)): a mismatched hash is refused exactly as a mismatched version is.
 
-This is the only honest position given the rendering architecture. The backend computes layout — glyph positions, stem lengths, beam angles, spacing — from a specific font version's metrics. A different version of the same font may have different stem widths, altered anchor points, or changed bounding boxes. Rendering with a mismatched version produces subtly incorrect output with no visible cause. Refusing to render is better than rendering incorrectly.
+This is the only honest position given the rendering architecture. The backend computes layout — glyph positions, stem lengths, beam angles, spacing — from a specific font version's metrics. A different version of the same font may have different stem widths, altered anchor points, or changed bounding boxes. Rendering with a mismatched version produces subtly incorrect output with no visible cause. Refusing to open the piece is better than drawing it incorrectly.
 
 In a multi-user environment where multiple clients connect to the same server, this means all clients working on a piece must have the exact version of every font in its manifest. This is a deliberate constraint: each font and the layout are a tested pair, and the pair must match across all participants. If a client lacks a required version, the font management UI provides the path to acquire and register it.
+
+### Font Notifications
+
+The registry reports what it does, so that the user can see which fonts are in use and why one is not. Information fades by itself; warnings and errors stay until the user dismisses them ([ADR-0036](0036-Collaborative-Sessions-and-Hybrid-Transport.md#notification-model)).
+
+| Kind | What it reports |
+|---|---|
+| Information | Fonts loaded, and for which piece |
+| | Fonts released |
+| | New music fonts found on the computer |
+| | A font's profiles being computed, and when they are ready ([The Profile Cache](#the-profile-cache)) |
+| Warning | A font on the computer differs from the bundled one in version or content ([Local Font Discovery](#local-font-discovery)) |
+| | A music font found without its SMuFL metadata, which cannot be registered |
+| | A font the user supplied is no longer at its stored path ([User-Supplied Fonts](#user-supplied-fonts)) |
+| Error | A font rejected, and what its metadata lacks ([Required Anchor Data](#required-anchor-data)) |
+| | A font file that cannot be read |
+| | A piece not opened because fonts are missing or differ, each named with the version required ([Piece Font Manifest and Version Matching](#piece-font-manifest-and-version-matching)) |
+
+- **One notification reports one event, however many fonts it concerns.** Ten fonts rejected by one scan are one notification that names ten. The number of notifications that wait to be dismissed is limited, and one above the limit is not shown, so a notification for each font would hide some of them.
+- **What happens while the splash screen is showing is reported when it has closed.** Notifications cannot be shown before then.
+- **The backend reports what happened as data**, and each client writes the text in its own language ([ADR-0039](0039-Localisation-Architecture.md)). A standalone backend has no notifications, and writes to its log.
 
 ### UI Integration
 
@@ -305,7 +345,7 @@ The benefit — making bundled SMuFL fonts available to other applications — d
 - In multi-user environments, exact font version matching guarantees all participants see identical rendering. There is no class of "works on my machine" font drift.
 - The font registry is a clean Integrant component with no global state; it can be started and stopped in tests.
 - Every glyph is attached at the points its own designer gave it.
-- Loading a bundled font costs nothing but reading its precomputed profiles, and only Bravura's are read at startup; no font's profiles occupy memory until a piece draws on it ([The Profile Cache](#the-profile-cache)).
+- Loading a bundled font costs nothing but reading its precomputed profiles, and only Bravura's are read at startup; no other font's profiles occupy memory except while an open piece draws on it ([Font Registry Component](#font-registry-component)).
 
 **Negative**
 
@@ -330,7 +370,10 @@ The benefit — making bundled SMuFL fonts available to other applications — d
 - [ADR-0043: Frontend Settings](0043-Frontend-Settings.md) — the user-supplied fonts the registry knows are stored in application settings
 - [ADR-0017: System Architecture](0017-System-Architecture.md) — Integrant component lifecycle
 - [ADR-0028: Hierarchical Rendering Pipeline](0028-Hierarchical-Rendering-Pipeline.md) — consumer of font metrics for spatial calculations
-- [ADR-0031: Frontend Event-Driven Architecture](0031-Frontend-Event-Driven-Architecture.md) — notification system for local font discovery alerts
+- [ADR-0022: Lazy Frontend-Backend Architecture](0022-Lazy-Frontend-Backend-Architecture.md) — how long a piece stays open in the backend, and with it its fonts
+- [ADR-0031: Frontend Event-Driven Architecture](0031-Frontend-Event-Driven-Architecture.md) — a client's hold on a piece, and with it on the piece's fonts
+- [ADR-0036: Collaborative Sessions and Hybrid Transport](0036-Collaborative-Sessions-and-Hybrid-Transport.md) — which notifications fade and which stay
+- [ADR-0051: Filesystem Operations, Real and Virtual](0051-Filesystem-Operations-Real-and-Virtual.md) — failures to open a piece as typed data, a missing font's among them
 - [ADR-0038: Backend-Authoritative Rendering and Terminal Frontend Execution](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md) — rendering invariant: backend layout and frontend drawing must agree on which font supplies each glyph; a change of font invalidates Pictures and tiles through the ordinary route
 - [ADR-0056: Glyph Geometry from Outlines](0056-Glyph-Geometry-from-Outlines.md) — glyph profiles, computed from the outlines once per font file, shipped with the bundled fonts and cached for any other, keyed by the font file’s content hash and the algorithm’s version
 - [ADR-0039: Localisation Architecture](0039-Localisation-Architecture.md) — the platform directory, where the profiles of fonts that are not bundled are cached
