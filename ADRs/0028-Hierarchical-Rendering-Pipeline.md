@@ -651,6 +651,10 @@ stale measure from semantics alone would silently erase an engraver's afternoon,
 most costly mistake available in this area — costly because nothing fails, no test notices, and the
 work is simply gone.
 
+The text of an instrument name edited in the left margin is an adjustment to one system. It is taken
+in like any other each time that system is drawn again, and goes only when casting off gives the
+system other measures ([ADR-0059 §Names](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#names)).
+
 Users spend hours on these adjustments. That, and not merely the cost of reformatting Götterdämmerung,
 is why the layout hierarchy is persisted rather than recomputed on open.
 
