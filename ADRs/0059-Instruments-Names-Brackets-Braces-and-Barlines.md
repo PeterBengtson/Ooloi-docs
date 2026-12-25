@@ -579,6 +579,8 @@ So a named stave above an unnamed one is the sign that the name is centred betwe
 
 **Names stand in a column**, left of the brackets and braces and as wide as the widest of the system's names, those of its hidden staves among them, so that hiding a stave moves no name. In the column a name is centred, ends at the right edge, near the staves, or starts at the left edge. The full names and the short names each have a setting for it, Full names: alignment and Short names: alignment ([ADR-0016 §Instrument names](0016-Settings.md#instrument-names)), both centred by default. Centred names form one balanced column, however different their lengths. The two settings are apart because the names differ: full names vary much in length, so their alignment shows at once, while short names are nearly equal, and a house may want a straight edge there and not on the first system.
 
+**The names have a font and a size of their own**, Instrument name font and Instrument name size ([ADR-0016 §Fonts](0016-Settings.md#fonts)), as each type of text has ([ADR-0047 §The Default Music Font and Glyph Deviations](0047-Font-Management.md#the-default-music-font-and-glyph-deviations)): the default text font until the user gives them another, and a size in stave spaces, the same for full names and short names.
+
 Which name each system shows, and how far the names stand from the brackets and braces, are open items ([B2](#open-items)).
 
 ## Barlines

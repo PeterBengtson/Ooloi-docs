@@ -616,11 +616,11 @@ These are the settings of a piece: what each is called, what it may be set to, i
 
 Each is declared in Ooloi with the subsystem that reads it, and until then its name here is a proposal, but for `:default-music-font` and `:default-text-font`, which are decided.
 
-**Settings whose rule is still open are not in the tables**: the correction for opposite stems ([ADR-0055 H3](0055-Horizontal-Spacing.md#h3-optical-corrections)), the clearances after a caesura and after a breath mark ([H4](0055-Horizontal-Spacing.md#h4-clearances)), the settings of multi-measure rests ([H13](0055-Horizontal-Spacing.md#h13-multi-measure-rests)), and the default font for each type of text ([ADR-0047](0047-Font-Management.md#the-default-music-font-and-glyph-deviations)). A value the user has no reason to change is a constant, stated in the ADR whose rule it belongs to.
+**Settings whose rule is still open are not in the tables**: the correction for opposite stems ([ADR-0055 H3](0055-Horizontal-Spacing.md#h3-optical-corrections)), the clearances after a caesura and after a breath mark ([H4](0055-Horizontal-Spacing.md#h4-clearances)), the settings of multi-measure rests ([H13](0055-Horizontal-Spacing.md#h13-multi-measure-rests)), and the font and size of each type of text but the instrument names ([ADR-0047](0047-Font-Management.md#the-default-music-font-and-glyph-deviations)). A value the user has no reason to change is a constant, stated in the ADR whose rule it belongs to.
 
 - **Setting** is the keyword, and the accessors are named from it: `:ink-clearance` gives `get-ink-clearance` and `set-ink-clearance`.
-- **Control** is what the window shows the setting with. A kind of control the window lacks, such as the slider, is made with the first setting that needs it.
-- **Legal values** and **Default**: distances, thicknesses and lengths are in stave spaces. Where the default is the font's, it is the value the piece's default music font gives in its metadata, and changes with the font.
+- **Control** is what the window shows the setting with. A kind of control the window lacks, such as the slider, is made with the first setting that needs it. A font size has a spinner, a field with arrows up and down, since it is a value one knows and types.
+- **Legal values** and **Default**: distances, thicknesses, lengths and font sizes are in stave spaces. Where the default is the font's, it is the value the piece's default music font gives in its metadata, and changes with the font.
 - **Stage** is the first stage of the pipeline that reads the setting, where a change to it starts the recomputation ([ADR-0028](0028-Hierarchical-Rendering-Pipeline.md#the-stage-a-change-starts-from)). It is measured on the reference model, or taken from the ADR that says what reads the setting.
 - **Can move** follows from the stage ([ADR-0055](0055-Horizontal-Spacing.md#spacing-settings)). Page breaks are left out of it, since any setting that changes a system's height can move them.
 - **A dash** means that it is not decided.
@@ -635,6 +635,8 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 | --- | --- | --- | --- | --- | --- | --- |
 | Default music font | `:default-music-font` | menu | one of Bravura, Eugene, Finale Ash, Finale Broadway, Finale Engraver, Finale Jazz, Finale Legacy, Finale Maestro, Leland, Petaluma, Sebastian, each as `{:family "…" :source :bundled}` | Bravura | 1 | notes and breaks |
 | Default text font | `:default-text-font` | menu | one of Common Serif (8 styles), Crimson Pro (8), Edwin (4), Finale Ash Text, Finale Broadway Legacy Text, Finale Broadway Text, Finale Jazz Text, Finale Jazz Text Lowercase, Finale Maestro Text (4), Nepomuk (4), Old Standard (8), Petaluma Script, Splentinex (4), each as `{:family "…" :style "…" :source :bundled}` | Old Standard SemiBold | 1 | notes and breaks |
+| Instrument name font | `:instrument-name-font` | menu | the default text font, or one of its choices | the default text font | 5 | neither |
+| Instrument name size | `:instrument-name-size` | spinner | 1.5 – 5 | 3 | 5 | neither |
 | Flat brace font | `:flat-brace-font` | menu | one of Bravura, Finale Maestro, Leland, Petaluma, each as `{:family "…" :source :bundled}` (the bundled fonts with a flat brace of their own) | Finale Maestro | 5 | neither |
 | Tuplet number font | `:tuplet-number-font` | menu | the default music font, or one of the bundled music fonts with tuplet digits of their own | the default music font | 5 | neither |
 

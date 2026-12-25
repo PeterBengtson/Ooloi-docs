@@ -260,7 +260,8 @@ There is no single font for a piece. Each piece has a **default music font**, wh
 A piece has these font preferences:
 
 - **Default music font** is the font described above.
-- **Default text font** is the font the piece's text is set in, Old Standard's semi-bold by default. It is divided by semantic type of text, such as tempo indications and rehearsal letters: the piece has a setting for the default font of each type, so that the user need not choose a font for each text.
+- **Default text font** is the font the piece's text is set in, Old Standard's semi-bold by default. It says which font, and has no size.
+- **A font and a size for each type of text**, such as instrument names, titles, tempo indications, expression marks, rehearsal marks and lyrics, so that the user need not choose them for each text. The font is the default text font, and follows it, until the user gives the type a font of its own. The size is in stave spaces, so that the text grows and shrinks with the stave, and is shown in points beside it: how many points it comes to depends on the layout's stave size.
 - **Flat brace font** is a deviation with a preference and a default of its own: the font every flat brace is drawn from, so that no font takes Bravura's flat brace merely for lacking one of its own. It offers only the fonts that have a flat brace of their own, Finale Maestro by default ([ADR-0059 §A Form a Font Lacks Is Bravura's](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#a-form-a-font-lacks-is-bravuras)).
 
 A flat brace is measured, elongated and bounded by its own maximum width in the font it comes from, as every glyph's metrics come from the font that supplies it, and the manifest records that font as it records every deviation's.
