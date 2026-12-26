@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 406" width="960" height="406" role="img" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title>A page's gaps: at their natural size, opened, and closed</title>
+<rect width="960" height="406" fill="#ffffff"/>
+<text x="56.00" y="26.00" font-size="15" fill="#191919" text-anchor="start" font-weight="bold" font-style="normal">y = 0</text>
+<text x="56.00" y="46.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">Every gap has its natural</text>
+<text x="56.00" y="63.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">size V, and room is left over.</text>
+<rect x="56.00" y="92.00" width="176.00" height="270.00" fill="#ffffff" stroke="#c2c2c2" stroke-width="1" />
+<rect x="160.00" y="171.92" width="34.00" height="17.28" fill="#c9ced6" stroke="none" stroke-width="1" rx="4"/>
+<rect x="160.00" y="213.50" width="34.00" height="14.58" fill="#c9ced6" stroke="none" stroke-width="1" rx="4"/>
+<line x1="68.00" y1="92.00" x2="220.00" y2="92.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="97.40" x2="220.00" y2="97.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="102.80" x2="220.00" y2="102.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="108.20" x2="220.00" y2="108.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="113.60" x2="220.00" y2="113.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="156.80" x2="220.00" y2="156.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="162.20" x2="220.00" y2="162.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="167.60" x2="220.00" y2="167.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="173.00" x2="220.00" y2="173.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="178.40" x2="220.00" y2="178.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="221.60" x2="220.00" y2="221.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="227.00" x2="220.00" y2="227.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="232.40" x2="220.00" y2="232.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="237.80" x2="220.00" y2="237.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="243.20" x2="220.00" y2="243.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="286.40" x2="220.00" y2="286.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="291.80" x2="220.00" y2="291.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="297.20" x2="220.00" y2="297.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="302.60" x2="220.00" y2="302.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="68.00" y1="308.00" x2="220.00" y2="308.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="86.00" y1="114.60" x2="86.00" y2="155.80" stroke="#257de0" stroke-width="1.6" />
+<line x1="82.00" y1="114.60" x2="90.00" y2="114.60" stroke="#257de0" stroke-width="1.6" />
+<line x1="82.00" y1="155.80" x2="90.00" y2="155.80" stroke="#257de0" stroke-width="1.6" />
+<text x="95.00" y="139.70" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V</text>
+<line x1="86.00" y1="179.40" x2="86.00" y2="220.60" stroke="#257de0" stroke-width="1.6" />
+<line x1="82.00" y1="179.40" x2="90.00" y2="179.40" stroke="#257de0" stroke-width="1.6" />
+<line x1="82.00" y1="220.60" x2="90.00" y2="220.60" stroke="#257de0" stroke-width="1.6" />
+<text x="95.00" y="204.50" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V</text>
+<line x1="86.00" y1="244.20" x2="86.00" y2="285.40" stroke="#257de0" stroke-width="1.6" />
+<line x1="82.00" y1="244.20" x2="90.00" y2="244.20" stroke="#257de0" stroke-width="1.6" />
+<line x1="82.00" y1="285.40" x2="90.00" y2="285.40" stroke="#257de0" stroke-width="1.6" />
+<text x="95.00" y="269.30" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V</text>
+<rect x="56.00" y="308.00" width="176.00" height="54.00" fill="#eef4fc" stroke="none" stroke-width="1" />
+<text x="144.00" y="339.50" font-size="13" fill="#191919" text-anchor="middle" font-weight="normal" font-style="normal">left over</text>
+<line x1="40.00" y1="93.00" x2="40.00" y2="361.00" stroke="#666666" stroke-width="1.6" />
+<line x1="36.00" y1="93.00" x2="44.00" y2="93.00" stroke="#666666" stroke-width="1.6" />
+<line x1="36.00" y1="361.00" x2="44.00" y2="361.00" stroke="#666666" stroke-width="1.6" />
+<text x="31.00" y="231.50" font-size="13" fill="#191919" text-anchor="end" font-weight="normal" font-style="normal">H</text>
+<text x="376.00" y="26.00" font-size="15" fill="#191919" text-anchor="start" font-weight="bold" font-style="normal">y > 0: opened</text>
+<text x="376.00" y="46.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">The room left over is shared</text>
+<text x="376.00" y="63.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">equally among the gaps.</text>
+<rect x="376.00" y="92.00" width="176.00" height="270.00" fill="#ffffff" stroke="#c2c2c2" stroke-width="1" />
+<rect x="480.00" y="189.92" width="34.00" height="17.28" fill="#c9ced6" stroke="none" stroke-width="1" rx="4"/>
+<rect x="480.00" y="249.50" width="34.00" height="14.58" fill="#c9ced6" stroke="none" stroke-width="1" rx="4"/>
+<line x1="388.00" y1="92.00" x2="540.00" y2="92.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="97.40" x2="540.00" y2="97.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="102.80" x2="540.00" y2="102.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="108.20" x2="540.00" y2="108.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="113.60" x2="540.00" y2="113.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="174.80" x2="540.00" y2="174.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="180.20" x2="540.00" y2="180.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="185.60" x2="540.00" y2="185.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="191.00" x2="540.00" y2="191.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="196.40" x2="540.00" y2="196.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="257.60" x2="540.00" y2="257.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="263.00" x2="540.00" y2="263.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="268.40" x2="540.00" y2="268.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="273.80" x2="540.00" y2="273.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="279.20" x2="540.00" y2="279.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="340.40" x2="540.00" y2="340.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="345.80" x2="540.00" y2="345.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="351.20" x2="540.00" y2="351.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="356.60" x2="540.00" y2="356.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="388.00" y1="362.00" x2="540.00" y2="362.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="406.00" y1="114.60" x2="406.00" y2="173.80" stroke="#257de0" stroke-width="1.6" />
+<line x1="402.00" y1="114.60" x2="410.00" y2="114.60" stroke="#257de0" stroke-width="1.6" />
+<line x1="402.00" y1="173.80" x2="410.00" y2="173.80" stroke="#257de0" stroke-width="1.6" />
+<text x="415.00" y="148.70" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V + y</text>
+<line x1="406.00" y1="197.40" x2="406.00" y2="256.60" stroke="#257de0" stroke-width="1.6" />
+<line x1="402.00" y1="197.40" x2="410.00" y2="197.40" stroke="#257de0" stroke-width="1.6" />
+<line x1="402.00" y1="256.60" x2="410.00" y2="256.60" stroke="#257de0" stroke-width="1.6" />
+<text x="415.00" y="231.50" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V + y</text>
+<line x1="406.00" y1="280.20" x2="406.00" y2="339.40" stroke="#257de0" stroke-width="1.6" />
+<line x1="402.00" y1="280.20" x2="410.00" y2="280.20" stroke="#257de0" stroke-width="1.6" />
+<line x1="402.00" y1="339.40" x2="410.00" y2="339.40" stroke="#257de0" stroke-width="1.6" />
+<text x="415.00" y="314.30" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V + y</text>
+<text x="696.00" y="26.00" font-size="15" fill="#191919" text-anchor="start" font-weight="bold" font-style="normal">y &lt; 0: closed</text>
+<text x="696.00" y="46.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">The gaps give up room evenly, none below</text>
+<text x="696.00" y="63.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">V_min or what the notes beside it need.</text>
+<rect x="696.00" y="92.00" width="176.00" height="270.00" fill="#ffffff" stroke="#c2c2c2" stroke-width="1" />
+<rect x="800.00" y="225.92" width="34.00" height="30.78" fill="#c9ced6" stroke="none" stroke-width="1" rx="4"/>
+<rect x="800.00" y="262.10" width="34.00" height="25.38" fill="#c9ced6" stroke="none" stroke-width="1" rx="4"/>
+<line x1="708.00" y1="92.00" x2="860.00" y2="92.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="97.40" x2="860.00" y2="97.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="102.80" x2="860.00" y2="102.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="108.20" x2="860.00" y2="108.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="113.60" x2="860.00" y2="113.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="151.40" x2="860.00" y2="151.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="156.80" x2="860.00" y2="156.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="162.20" x2="860.00" y2="162.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="167.60" x2="860.00" y2="167.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="173.00" x2="860.00" y2="173.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="210.80" x2="860.00" y2="210.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="216.20" x2="860.00" y2="216.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="221.60" x2="860.00" y2="221.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="227.00" x2="860.00" y2="227.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="232.40" x2="860.00" y2="232.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="281.00" x2="860.00" y2="281.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="286.40" x2="860.00" y2="286.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="291.80" x2="860.00" y2="291.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="297.20" x2="860.00" y2="297.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="302.60" x2="860.00" y2="302.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="340.40" x2="860.00" y2="340.40" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="345.80" x2="860.00" y2="345.80" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="351.20" x2="860.00" y2="351.20" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="356.60" x2="860.00" y2="356.60" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="708.00" y1="362.00" x2="860.00" y2="362.00" stroke="#4a4f57" stroke-width="0.9" />
+<line x1="726.00" y1="114.60" x2="726.00" y2="150.40" stroke="#257de0" stroke-width="1.6" />
+<line x1="722.00" y1="114.60" x2="730.00" y2="114.60" stroke="#257de0" stroke-width="1.6" />
+<line x1="722.00" y1="150.40" x2="730.00" y2="150.40" stroke="#257de0" stroke-width="1.6" />
+<text x="735.00" y="137.00" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V + y</text>
+<line x1="726.00" y1="174.00" x2="726.00" y2="209.80" stroke="#257de0" stroke-width="1.6" />
+<line x1="722.00" y1="174.00" x2="730.00" y2="174.00" stroke="#257de0" stroke-width="1.6" />
+<line x1="722.00" y1="209.80" x2="730.00" y2="209.80" stroke="#257de0" stroke-width="1.6" />
+<text x="735.00" y="196.40" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V + y</text>
+<line x1="726.00" y1="233.40" x2="726.00" y2="280.00" stroke="#f47230" stroke-width="1.6" />
+<line x1="722.00" y1="233.40" x2="730.00" y2="233.40" stroke="#f47230" stroke-width="1.6" />
+<line x1="722.00" y1="280.00" x2="730.00" y2="280.00" stroke="#f47230" stroke-width="1.6" />
+<text x="735.00" y="261.20" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">need</text>
+<line x1="726.00" y1="303.60" x2="726.00" y2="339.40" stroke="#257de0" stroke-width="1.6" />
+<line x1="722.00" y1="303.60" x2="730.00" y2="303.60" stroke="#257de0" stroke-width="1.6" />
+<line x1="722.00" y1="339.40" x2="730.00" y2="339.40" stroke="#257de0" stroke-width="1.6" />
+<text x="735.00" y="326.00" font-size="13" fill="#191919" text-anchor="start" font-weight="normal" font-style="normal">V + y</text>
+<text x="56.00" y="392.00" font-size="13" fill="#666666" text-anchor="start" font-weight="normal" font-style="normal">Grey: ink that reaches from one system towards the next. Where it asks for no more than V, it changes nothing.</text>
+</svg>

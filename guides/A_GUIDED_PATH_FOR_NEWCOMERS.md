@@ -249,7 +249,7 @@ Six stages:
 - **Stage 3** (single): System breaking. Dynamic programming over the measure sequence. Determines optimal system breaks and each system's adjustment ratio.
 - **Stage 4** (fan-out): Atom positioning. Fills the width Stage 3 priced for each system, at a ratio of its own: under compression every gap gives up the same share of its ideal width, and under stretching the room is shared out through the gaps' stretch weights; neither ever moves a break. Computes absolute coordinates.
 - **Stage 5** (fan-out per musician): Spanners and margins. Ties, slurs, beams, hairpins, and glissandi are drawn once final positions are known. System-start decorations (courtesy accidentals, tie continuations, glissando ends) are drawn here, in the room the start form reserves. System heights become definitive at this stage.
-- **Stage 6** (single): Page breaking. Dynamic programming over the system sequence using actual heights from Stage 5.
+- **Stage 6** (single): Page breaking. In a score, dynamic programming over the system sequence using actual heights from Stage 5. In a part, systems, pages and page turns are chosen together, in one search with Stage 3 ([ADR-0060](../ADRs/0060-Page-Turns-in-Parts.md)).
 
 Complete information at a break is the detail that enables Stage 3's breaks to be provably optimal for its cost function, given its inputs: every barline's three records are known before breaking, so a system is the sum of its start record, its stacks' interiors, the mids of its inner barlines and its end record, and Stage 3 has complete information when making break decisions ([ADR-0058](../ADRs/0058-Variants-at-a-Break.md)).
 

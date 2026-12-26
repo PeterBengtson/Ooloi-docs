@@ -125,6 +125,8 @@ Stage 2 creates a unified rhythmic raster across the vertical measure stack (fan
 
 Stage 3 uses Knuth-Plass dynamic programming to determine optimal system break points (single pass, not parallelizable). With complete information from Stage 2, each stack's interior and each barline's records, it reads the records and nothing else, with no on-demand computation: a candidate system takes its start record, its stacks' interiors, the mids of its inner barlines and its end record ([ADR-0058](0058-Variants-at-a-Break.md#what-stage-3-receives)). The algorithm subtracts their fixed widths from the available system width, then solves exactly for each system's adjustment ratio. Each system's cost is the Knuth–Plass demerits of its adjustment ratio (ADR-0037), producing breaks that are globally optimal for that cost function, given its inputs. Output: system break decisions and an adjustment ratio per system - no atom positioning yet. After this stage, horizontal distribution is determined but atoms remain unpositioned. See [ADR-0037](0037-Measure-Distribution-Optimization.md) for the complete algorithm and distribution mathematics, and [ADR-0058](0058-Variants-at-a-Break.md) for the records.
 
+In a part, system breaks are chosen together with the pages and the page turns, in one search with Stage 6 ([ADR-0060](0060-Page-Turns-in-Parts.md)).
+
 ### Pipeline Stage 4: Atom Positioning (Fan-Out per Measure)
 
 Stage 4 positions atoms at their actual coordinates (fan-out per measure, parallel processing), filling the width Stage 3 priced for each system at a ratio of its own ([ADR-0037 §Width Allocation](0037-Measure-Distribution-Optimization.md#width-allocation-applying-the-adjustment-ratio)): under compression every gap gives up the same share of its ideal width, stopping at its blocking width, and under stretching the system's room is shared out through the gaps' stretch weights ([ADR-0055](0055-Horizontal-Spacing.md#the-stretch-weight)). Neither ever moves a break. Atoms are assigned final x,y coordinates from the resulting column positions. Cached paintlists from Stage 1 are positioned at absolute coordinates. Atoms are repositioned, not recreated - their internal geometry remains immutable. Output: positioned atoms ready for Stage 5 spanners.
@@ -137,9 +139,11 @@ Stage 5 renders connecting elements using finalized atom positions from Stage 4 
 
 ### Pipeline Stage 6: Page Breaking (Single)
 
-Stage 6 determines page break points by a dynamic programme over the system sequence (single pass, not parallelizable), whose cost function is not yet specified ([ADR-0037 §Page Breaking](0037-Measure-Distribution-Optimization.md#page-breaking-second-pass-stage-6)). With complete information from Stage 5 (actual system heights including all spanner vertical extent), the algorithm arranges systems vertically within page boundaries, adding or removing pages as needed. A page it rebuilds keeps its insets, and a page it removes goes with them ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). Output: final page breaks, completing the layout. After this stage, all positions (horizontal and vertical) are final.
+In a score, Stage 6 determines page break points by a dynamic programme over the system sequence (single pass, not parallelizable), whose cost function is not yet specified ([ADR-0037 §Page Breaking](0037-Measure-Distribution-Optimization.md#page-breaking-second-pass-stage-6)). With complete information from Stage 5 (actual system heights including all spanner vertical extent), the algorithm arranges systems vertically within page boundaries, adding or removing pages as needed. A page it rebuilds keeps its insets, and a page it removes goes with them ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). Output: final page breaks, completing the layout. After this stage, all positions (horizontal and vertical) are final.
 
-**Why Stage 6 is separate from Stage 3**: Horizontal distribution (system breaking) cannot know vertical space requirements until Stage 5 computes spanner extent. Separating system and page breaking enables complete information at each stage. The cost is that system breaks are chosen before system heights exist, so the breaker cannot avoid breaks that align protruding symbols of adjacent systems and force those systems apart; any mitigation belongs to Stage 6 ([ADR-0037](0037-Measure-Distribution-Optimization.md#consequences)).
+**In a part, Stages 3 and 6 are one search.** A part's pages must end where the player can turn, which pages made of ready-chosen systems seldom do. The search chooses systems, pages and turns together, and has Stages 4 and 5 build a system when it needs that system's height and cannot know it otherwise. Each system is built once, from Stage 2's records alone, and nothing it yields changes another system or an earlier stage, so a part's pipeline is one-way as a score's is ([ADR-0060](0060-Page-Turns-in-Parts.md#in-a-part-stages-3-and-6-are-one-search)).
+
+**Why Stage 6 is separate from Stage 3 in a score**: Horizontal distribution (system breaking) cannot know vertical space requirements until Stage 5 computes spanner extent. Separating system and page breaking enables complete information at each stage. The cost is that system breaks are chosen before system heights exist, so the breaker cannot avoid breaks that align protruding symbols of adjacent systems and force those systems apart; any mitigation belongs to Stage 6 ([ADR-0037](0037-Measure-Distribution-Optimization.md#consequences)).
 
 **Closed semantic model and algorithmic optimality:** For comprehensive discussion of how the complete-information architecture protects the closed semantic model and enables deterministic optimal distribution, see [ADR-0037: Protecting the Closed Semantic Model](0037-Measure-Distribution-Optimization.md#protecting-the-closed-semantic-model).
 
@@ -178,6 +182,8 @@ Stage 6 determines page break points by a dynamic programme over the system sequ
 | Add/remove instrument | Recompute affected | Reconcile all | Redistribute systems | Position atoms | Reconnect | Rebreak pages |
 
 An edit to measure M recomputes Stage 1 for M alone, with two exceptions: a clef or key signature change also recomputes every later measure it governs, and a clef change at M's start recomputes M−1, which draws it before its closing barline ([ADR-0055](0055-Horizontal-Spacing.md#the-bar-boundary)).
+
+In a part, a change that the table brings to Stage 6 can move system breaks as well as page breaks, since the two are chosen together. A changed tempo reaches Stage 3 in a part, and only there, since it changes how long a rest lasts and so where the pages can be turned.
 
 **Invariant enforcement**: Atoms are immutable data structures. Once Stage 1 produces an atom, its internal geometry cannot be modified. Stages 4 and 5 consume atoms; they do not mutate them. Stage 5 does adjust elements belonging to an atom to the space Stage 4 gives, such as an accidental's distance from its notehead, a ledger line's length or a stem's, within ranges the atom declares, and places loose elements such as a *pizz.* beside it ([ADR-0013](0013-Slur-Formatting.md#the-pipeline-is-one-way-and-what-stage-5-may-change)). It does so with offsets of its own, positioned data applied to the atom when it is drawn: what is drawn is the atom with Stage 5's offsets, and the cached atom is never modified ([ADR-0013](0013-Slur-Formatting.md#modifications-are-offsets)).
 
@@ -392,6 +398,9 @@ The 100-millisecond **asynchronous** batching interval amplifies computational e
 **Primitive choice: cp/pmap**
 - Preserves input order (required for measure sequences and cross-measure elements)
 - Alternatives rejected: `cp/upmap` loses ordering, `cp/pfor`/`cp/future` require manual coordination
+
+**Where the work is not known beforehand: cp/future**
+- The search for a part's pages finds out what to do next from what has come in, and must not wait for its slowest piece of work. Its tasks fetch the next piece themselves from one list, whose order is the priority, and results may come in any order ([ADR-0060 §How the Threads Share the Search](0060-Page-Turns-in-Parts.md#how-the-threads-share-the-search)). They run on the same shared pool
 
 ### Shared Threadpool
 
@@ -679,7 +688,9 @@ Two consequences follow, both correct:
   and the freshly computed layout is worth saving.
 - **A piece opened with outstanding marks formats itself, dirties itself, and invalidates its
   clients** — automatically, with no gesture involved. Finding and clearing outstanding staleness is
-  the pipeline's own job.
+  the pipeline's own job. A part that no client has open can wait: it keeps its marks until it is
+  opened, or until nothing else is waiting
+  ([ADR-0060 §When a Part Is Laid Out](0060-Page-Turns-in-Parts.md#when-a-part-is-laid-out)).
 
 #### Undo and redo
 
@@ -747,17 +758,17 @@ Clients implement demand-driven rendering data fetching. Open layouts immediatel
 
 10. **Closed Semantic Model**: Rendering cannot affect musical semantics. Complete information enables optimal distribution without feedback loops or heuristics.
 
-11. **Optimal Distribution for the Stated Cost Function**: Stage 3 has complete knowledge (every stack's interior and every barline's records, known before breaking) enabling, in one pass, system breaking that is globally optimal for its cost function ([ADR-0037](0037-Measure-Distribution-Optimization.md)), given those inputs; Stage 6 has complete system heights for its page breaking, whose cost function is not yet specified.
+11. **Optimal Distribution for the Stated Cost Function**: Stage 3 has complete knowledge (every stack's interior and every barline's records, known before breaking) enabling, in one pass, system breaking that is globally optimal for its cost function ([ADR-0037](0037-Measure-Distribution-Optimization.md)), given those inputs; Stage 6 has complete system heights for a score's page breaking, whose cost function is not yet specified. In a part, systems, pages and page turns are chosen together, optimally for their cost function ([ADR-0060](0060-Page-Turns-in-Parts.md)).
 
 ## Trade-offs
 
 This architecture breaks the circular dependencies that collapse traditional notation software (spanners ↔ spacing ↔ system breaking ↔ measure widths) by establishing strict dependency order. The trade-offs are inherent to that solution:
 
-**Complexity concentration in Stages 3 and 6**: Global decisions (system breaking in Stage 3, page breaking in Stage 6) are made by dynamic programming — Knuth-Plass in Stage 3 ([ADR-0037](0037-Measure-Distribution-Optimization.md)), and in Stage 6 a dynamic programme over the system sequence whose cost function is not yet specified. This is intentional but requires sophisticated algorithms.
+**Complexity concentration in Stages 3 and 6**: Global decisions (system breaking in Stage 3, page breaking in Stage 6) are made by dynamic programming — Knuth-Plass in Stage 3 ([ADR-0037](0037-Measure-Distribution-Optimization.md)), and in Stage 6 a dynamic programme over a score's systems, whose cost function is not yet specified. In a part the two are one search. This is intentional but requires sophisticated algorithms.
 
 **Strict dependency ordering**: Spanners cannot influence spacing. System breaking cannot feed back to atom formation. This constraint is the architecture's strength, but it means certain edge cases must be resolved within stage boundaries rather than through iteration.
 
-**System and page breaking are optimised separately**: Stage 3 chooses system breaks and Stage 6 chooses page breaks; the two are not optimised jointly. The number of systems is therefore chosen without the pages in view. Stage 6 can only choose which of the system boundaries Stage 3 produced become page boundaries: it cannot move a system break, for instance to place a rest at a page turn. Optimising both together would require the heights of systems that Stage 5 has not built, and so would have to work from estimates of those heights. A system's width is its place's ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)), and its place depends on where the pages break, so Stage 3 knows places only as far as the first page holds its systems; how places beyond reach Stage 3 is not yet specified ([ADR-0037 §Joint System and Page Breaking](0037-Measure-Distribution-Optimization.md#joint-system-and-page-breaking)).
+**System and page breaking are optimised separately in a score**: Stage 3 chooses system breaks and Stage 6 chooses page breaks; the two are not optimised jointly. The number of systems is therefore chosen without the pages in view. Stage 6 can only choose which of the system boundaries Stage 3 produced become page boundaries: it cannot move a system break, for instance to fill a page better. Optimising both together requires the heights of systems that are not used in the end. In a part, whose systems have one stave, that is what is done, and the pages end where the player can turn ([ADR-0060](0060-Page-Turns-in-Parts.md)). A system's width is its place's ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)), and its place depends on where the pages break, so Stage 3 knows places only as far as the first page holds its systems; how places beyond reach Stage 3 is not yet specified ([ADR-0037 §Joint System and Page Breaking](0037-Measure-Distribution-Optimization.md#joint-system-and-page-breaking)).
 
 **Record accounting**: every barline carries a start and an end record beside its mid-system one, Stage 1 supplying the geometry and Stage 2 the records, used only where a system starts or ends there ([ADR-0058](0058-Variants-at-a-Break.md)). The preamble table keeps this small, one entry per combination of clefs and keys, but it is computation that may not be used.
 
@@ -822,6 +833,7 @@ These are not accidental costs. They are the necessary consequences of solving t
 - [ADR-0035: Remembered Alterations](0035-Remembered-Alterations.md) - Accidental decision algorithm; semantic model that is closed before rendering
 - [ADR-0038: Backend-Authoritative Rendering and Terminal Frontend Execution](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md) - GPU-accelerated terminal frontend execution of paintlists produced by this rendering pipeline
 - [ADR-0037: Measure Distribution Optimization](0037-Measure-Distribution-Optimization.md) - Stage 3 algorithm, reading every barline's records from Stage 2 for system breaking
+- [ADR-0060: Page Turns in Parts](0060-Page-Turns-in-Parts.md) - How a part's systems, pages and page turns are chosen in one search, in place of Stages 3 and 6
 - [ADR-0055: Horizontal Spacing](0055-Horizontal-Spacing.md) - How Stages 1 and 2 produce the springs Stage 3 fits: atoms and contours, the raster, ideal and blocking widths, constraints spanning several columns, and variants at a break
 - [ADR-0056: Glyph Geometry from Outlines](0056-Glyph-Geometry-from-Outlines.md) - Glyph profiles from the fonts’ outlines: Stage 1 builds contours from the left and right profiles, and Stage 5 reads the top and bottom
 - [ADR-0058: Variants at a Break](0058-Variants-at-a-Break.md) - What differs where a system starts or ends: every barline's three records, produced in Stages 1 and 2 and read in Stage 3; the preamble table

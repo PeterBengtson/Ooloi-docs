@@ -55,6 +55,7 @@ Accepted
   - [Width Allocation Implementation](#width-allocation-implementation)
   - [Break Reconstruction](#break-reconstruction)
   - [Key Implementation Notes](#key-implementation-notes)
+  - [Floating-Point Filters: Fast Comparisons, Exact Decisions](#floating-point-filters-fast-comparisons-exact-decisions)
 - [Relationship to Knuth-Plass](#relationship-to-knuth-plass)
 - [Prior Art](#prior-art)
   - [Optimal Breaking by Dynamic Programming](#optimal-breaking-by-dynamic-programming)
@@ -123,7 +124,8 @@ Accepted
 │  ┌─────────────────────────────────────────────────────────────────┐    │
 │  │  Stage 6: PAGE BREAKING (Single)                                │    │
 │  │  DP O(S²) over systems using actual heights from Stage 5;       │    │
-│  │  its cost function is not yet specified                         │    │
+│  │  a score's cost function is not yet specified; in a part,       │    │
+│  │  systems, pages and turns are chosen together (ADR-0060)        │    │
 │  │  Output: Final page breaks, layout FINAL                        │    │
 │  └─────────────────────────────────────────────────────────────────┘    │
 │                                                                         │
@@ -194,7 +196,7 @@ Fills each system's width through the springs of its gaps, positioning atoms at 
 Ties, slurs, and spanning attachments compute geometry based on finalized atom positions from Stage 4. They adapt to the determined layout rather than influencing it. At a system start, Stage 5 draws courtesy accidentals and tie and glissando continuations into the room the leading gap's system-start form reserved ([ADR-0058](0058-Variants-at-a-Break.md#stages-4-and-5)). Determines actual system heights from vertical extent of connecting elements.
 
 **Stage 6: Page Breaking**
-A dynamic programme over the system sequence, using actual system heights from Stage 5; its cost function is not yet specified. Produces final page breaks, completing the layout.
+In a score, a dynamic programme over the system sequence, using actual system heights from Stage 5; its cost function is not yet specified. In a part, the systems, the pages and the page turns are chosen together ([ADR-0060](0060-Page-Turns-in-Parts.md)). Produces final page breaks, completing the layout.
 
 **Why this is architectural, not algorithmic**:
 The reduction does not emerge from clever optimization techniques. It emerges from:
@@ -218,7 +220,7 @@ Dynamic programming over the sequence of N measure stacks determines optimal sys
 
 Break selection relies on **separable system costs** and **optimal substructure**, not convexity. The dynamic programming algorithm computes the break configuration of least total cost for the discrete segmentation problem, under the stated cost function and given its inputs.
 
-Complexity: O(N²) for system breaks, O(S²) for page breaks where S = number of systems.
+Complexity: O(N²) for system breaks, O(S²) for a score's page breaks where S = number of systems.
 
 **Continuous width allocation**:
 Within each system `[s, t)` determined by break selection, every gap receives the width its spring gives at the system's adjustment ratio `r`: the least value at which the gaps exactly fill the space remaining after the fixed widths of the system's records ([Gaps as Springs](#gaps-as-springs), [ADR-0058](0058-Variants-at-a-Break.md#what-stage-3-receives)):
@@ -287,7 +289,7 @@ d = (l + b)²           when p = 0, and for a forced break
 This separability enables independent evaluation of candidate break points during dynamic programming.
 
 **Page breaking: Second-order segmentation**:
-Page breaking is treated as a **second segmentation pass over the system sequence, never interleaved with system breaking**. After optimal system breaks are determined, page breaks are computed independently by a second dynamic programme over the system sequence, whose cost function is not yet specified. The two are separate because page breaking needs actual system heights, which exist only once Stage 5 has built the systems; optimising both together would have to work from estimated heights (see [ADR-0028 §Trade-offs](0028-Hierarchical-Rendering-Pipeline.md#trade-offs)).
+In a score, page breaking is treated as a **second segmentation pass over the system sequence, never interleaved with system breaking**. After optimal system breaks are determined, page breaks are computed independently by a second dynamic programme over the system sequence, whose cost function is not yet specified. The two are separate because page breaking needs actual system heights, which exist only once Stage 5 has built the systems; optimising both together would have to work from estimated heights (see [ADR-0028 §Trade-offs](0028-Hierarchical-Rendering-Pipeline.md#trade-offs)). In a part the two are one optimisation, which has the systems built whose heights it needs ([ADR-0060](0060-Page-Turns-in-Parts.md)).
 
 **Deterministic outcomes**:
 Given identical input (measure stacks with their bounds, system/page capacities), the algorithm produces identical output. This determinism arises from:
@@ -328,7 +330,7 @@ The algorithm implements **capacity-constrained segmentation with spring-based w
 2. Each system's adjustment ratio is solved exactly from its gaps' springs within the available space (after the fixed widths of its records)
 3. Atom positioning (Stage 4) fills each system through its gaps' springs to compute actual positions, under stretching with the room shared out through the gaps' stretch weights
 4. System heights (Stage 5) are computed from final geometry
-5. Page breaking (Stage 6) is a second dynamic programme, over systems with actual heights, whose cost function is not yet specified
+5. Page breaking (Stage 6) is, in a score, a second dynamic programme, over systems with actual heights, whose cost function is not yet specified; in a part, systems and pages are chosen together ([ADR-0060](0060-Page-Turns-in-Parts.md))
 
 ### Interface Contract
 
@@ -600,7 +602,7 @@ The room left of the staves has two widths, one for the first system and one for
 
 **Natural and actual width.** A system's *natural width* is its width at `r = 0`: its records' fixed widths and every gap at its natural width, `fixed(s, t) + natural(s, t)`. It is what the system's music asks for, and is called natural rather than ideal because a gap's ideal width is already `w`, which differs from its natural width wherever the gap is prestretched. A system's *actual width* is its place's width, or its own where it is frozen with margins of its own, and in this ADR's formulas `system_width` is that width. The adjustment ratio is solved from the actual width ([Gaps as Springs](#gaps-as-springs)): a result of casting off, never an input to it. A system whose actual width exceeds its natural width is stretched, and one whose actual width falls short of it is compressed.
 
-**What a width may depend on.** A system's width is its place's, with the first system's room left of its staves where it begins right after a barline that ends a movement, or its own where it is frozen with margins of its own, and depends on nothing else. Neither exception adds to the dynamic programme's state: the barline a candidate system begins after is known from its start, and a frozen system's measures, and so its own width, before Stage 3 begins. The code in this ADR takes widths by place alone, and how the width of a movement's first system and a frozen system's own reach it is not yet specified. Stage 3 counts a candidate system's place by the number of systems before it, so the place joins the dynamic programme's state ([Core Dynamic Programming Structure](#core-dynamic-programming-structure-stage-3)). The count is a system's place for as many systems as the first page holds; beyond them, a system's place depends on where Stage 6 breaks the pages, which Stage 3 does not have, and how those places reach Stage 3 is not yet specified ([Joint System and Page Breaking](#joint-system-and-page-breaking), [ADR-0028 §Trade-offs](0028-Hierarchical-Rendering-Pipeline.md#trade-offs)).
+**What a width may depend on.** A system's width is its place's, with the first system's room left of its staves where it begins right after a barline that ends a movement, or its own where it is frozen with margins of its own, and depends on nothing else. Neither exception adds to the dynamic programme's state: the barline a candidate system begins after is known from its start, and a frozen system's measures, and so its own width, before Stage 3 begins. The code in this ADR takes widths by place alone, and how the width of a movement's first system and a frozen system's own reach it is not yet specified. Stage 3 counts a candidate system's place by the number of systems before it, so the place joins the dynamic programme's state ([Core Dynamic Programming Structure](#core-dynamic-programming-structure-stage-3)). The count is a system's place for as many systems as the first page holds; beyond them, a system's place depends on where Stage 6 breaks the pages, which Stage 3 does not have, and how those places reach Stage 3 is not yet specified for a score ([Joint System and Page Breaking](#joint-system-and-page-breaking), [ADR-0028 §Trade-offs](0028-Hierarchical-Rendering-Pipeline.md#trade-offs)). In a part each page's systems are chosen with the page, so a system's place on it is known ([ADR-0060](0060-Page-Turns-in-Parts.md)).
 
 **What Stage 3 reads**: the records ([Interface Contract](#interface-contract)), each place's width and each frozen system's own width as numbers, the locks and the cost's parameters. It never reads the page definition, an inset or a glyph.
 
@@ -659,9 +661,11 @@ These scenarios are theoretical. The actual question is: **do they occur in real
 
 ### Page Breaking: Second Pass (Stage 6)
 
-**Stage 6: Page Breaking** is a second segmentation over the system sequence, never interleaved with system breaking. It is a dynamic programme of the same shape as Stage 3 — candidate pages `[a, b)` of systems, each judged by feasibility and a segment cost — over the actual system heights computed by Stage 5. Stage 3's cost does not carry over: it measures deviation from ideal widths, and systems have heights, not widths.
+In a score, **Stage 6: Page Breaking** is a second segmentation over the system sequence, never interleaved with system breaking. It is a dynamic programme of the same shape as Stage 3 — candidate pages `[a, b)` of systems, each judged by feasibility and a segment cost — over the actual system heights computed by Stage 5. Stage 3's cost does not carry over: it measures deviation from ideal widths, and systems have heights, not widths.
 
-Stage 6's cost function is not yet specified: how a page's fill is valued, how page turns and page parity enter, and how a page height that depends on the page — a first page carrying a title, running headers — enters the DP state. This ADR makes no optimality claim for page breaks.
+Stage 6's cost function for a score is not yet specified: how a page's fill is valued, how page parity enters, and how a page height that depends on the page — a first page carrying a title, running headers — enters the DP state. This ADR makes no optimality claim for a score's page breaks.
+
+**In a part, the systems, the pages and the page turns are chosen together.** A part's pages must end where the player can turn, which pages made of ready-chosen systems seldom do. [ADR-0060](0060-Page-Turns-in-Parts.md) specifies that search, which is exact for its cost. It takes from this ADR what a system costs, the tolerance, the rule for equal costs, and what a measure wider than its line does.
 
 ```clojure
 (defn find-page-breaks
@@ -878,7 +882,7 @@ The barline records eliminate feedback through **complete information** ([ADR-00
 3. **Stage 3** computes the system breaks that are optimal for its cost function, given these inputs - not heuristic, not iterative
 4. **Stage 4** positions atoms in the width each system's adjustment ratio from Stage 3 prices, at a ratio of its own
 5. **Stage 5** adds graphical decorations based on actual positions and computes system heights
-6. **Stage 6** computes page breaks by a dynamic programme over the systems, using actual system heights; its cost function is not yet specified
+6. **Stage 6** computes a score's page breaks by a dynamic programme over the systems, using actual system heights; its cost function is not yet specified. In a part, Stages 3 and 6 are one search ([ADR-0060](0060-Page-Turns-in-Parts.md))
 
 A start record is not "we might need space" - it's "this is exactly how much space this system start requires." Stage 3 doesn't guess. It has full information to make, in one pass, the decision that is globally optimal for its cost function.
 
@@ -952,6 +956,8 @@ When break configurations produce identical demerits (a "tie" in cost, not a mus
 Because the choice is a property of the configuration rather than of the order in which a procedure meets candidates, every procedure that minimises the pair — the full pass, and [Exact Re-optimisation After an Edit](#exact-re-optimisation-after-an-edit) from forward and backward tables — returns the same configuration. The result is deterministic across runs, platforms and editing histories: it depends on the piece alone, its music and its layout data ([Layout Is a Function of the Piece](#layout-is-a-function-of-the-piece)). Ties are expected rather than exceptional: under rational arithmetic, identical measures produce identical costs.
 
 In the Stage 3 code sketch a segment `[s, t)` adds its primary cost and the term `2^−t` for the breakpoint it ends at, and a candidate replaces the stored best only when its pair is lexicographically smaller.
+
+In a part, blank pages and page breaks are compared too, in ways that add componentwise like this one, so the optimum is unique there as well ([ADR-0060 §Which of the Cheapest Layouts Is Chosen](0060-Page-Turns-in-Parts.md#which-of-the-cheapest-layouts-is-chosen)).
 
 If editorial preferences are needed (e.g., prefer structural boundaries), they can be encoded via the optional `break-penalty-fn` parameter, which shifts costs rather than relying on tie-breaking.
 
@@ -1040,7 +1046,7 @@ Visual judgement, together with measurements taken on the same scores:
 - How much room overlapping constraints spanning several columns hold beyond what they need: the same systems solved offline with those constraints imposed exactly, system by system, compared with the springs as Stage 2 reduces them one at a time ([Constraints Spanning Several Columns](#constraints-spanning-several-columns))
 - The number of manual interventions (forced breaks, width overrides) needed to reach the layout of a reference engraving: the measure that matters most to an engraver
 
-The test material is chosen for where the difficulty lies: chromatic passages in short values, bars that mix long values with runs of very short ones, vocal scores with dense lyrics, tight orchestral pages, music of gradually changing density, and parts with page turns. Parts with page turns evaluate Stage 6 and the separation of system breaking from page breaking ([Joint System and Page Breaking](#joint-system-and-page-breaking)), not Stage 3 alone. The references are printed engravings, not the output of other programs.
+The test material is chosen for where the difficulty lies: chromatic passages in short values, bars that mix long values with runs of very short ones, vocal scores with dense lyrics, tight orchestral pages, music of gradually changing density, and parts with page turns. Parts with page turns evaluate the weights of [ADR-0060](0060-Page-Turns-in-Parts.md), not Stage 3 alone. The references are printed engravings, not the output of other programs.
 
 These measurements also decide the **defaults of the per-system penalty `l` and the tolerance**, starting from TeX's values ([Optimization Characterization](#optimization-characterization)), and the **stretchability `σ`**, starting from `1/2` ([Calibrating the Adjustment Ratio](#calibrating-the-adjustment-ratio)). The three are judged together, with the badness coefficient, exponent and cap at TeX's values: TeX's constants are meaningful only under the calibration, and `σ` sets the stretch at which a system counts as badly as one at its collision limit.
 ### Exact Re-optimisation After an Edit
@@ -1062,6 +1068,7 @@ min over feasible [s, t) with s ≤ m < t of   F(s) + cost′(s, t) + G(t)
 - **Backward early termination** stops at the widest place's width, as the forward search does ([Key Implementation Notes](#key-implementation-notes)), so it needs no assumption on widths.
 - **Places**: where widths differ by place, both tables are kept per (breakpoint, place class), and the minimum is taken over the class as well: `min over s ≤ m < t and c of F(s, c) + cost′(s, t, c) + G(t, next(c))`. The result is exact.
 - **Ties** are resolved as [Deterministic Tie-Breaking](#deterministic-tie-breaking) specifies, which both the full pass and re-optimisation apply, so a piece produces the same layout however its edits arrived ([Layout Is a Function of the Piece](#layout-is-a-function-of-the-piece)).
+- **Parts** keep the pages that an edit does not touch, and choose the sequence of pages again ([ADR-0060 §After an Edit to a Part](0060-Page-Turns-in-Parts.md#after-an-edit-to-a-part)).
 
 ### Stability Term
 
@@ -1148,15 +1155,17 @@ The width at a system's end that depends on where the system breaks is `end[t]`,
 
 ### Joint System and Page Breaking
 
-The design separates system breaking from page breaking ([ADR-0028 §Trade-offs](0028-Hierarchical-Rendering-Pipeline.md#trade-offs)). The alternative is for Stage 3 to emit the best breaking for each system count — one node per (breakpoint, count), O(S×N×K) — and for Stage 6 to choose among them, as LilyPond's optimal page breaker does. Stage 6 would then need the heights of systems that only exist for the breaking Stages 4 and 5 actually build. The ways of supplying them each give something up:
+In a score, the design separates system breaking from page breaking ([ADR-0028 §Trade-offs](0028-Hierarchical-Rendering-Pipeline.md#trade-offs)). The alternative is for Stage 3 to emit the best breaking for each system count — one node per (breakpoint, count), O(S×N×K) — and for Stage 6 to choose among them, as LilyPond's optimal page breaker does. Stage 6 would then need the heights of systems that only exist for the breaking Stages 4 and 5 actually build. The ways of supplying them each give something up:
 
 - **Estimated heights**, as LilyPond's "pure" heights are: the breaking is chosen on estimates, and the real heights may not match — a page may overflow, or a better choice may have existed. Correcting it by re-running Stage 6 in a way that can change the breaking is iteration, which the pipeline excludes.
 - **Every candidate built**: Stages 4 and 5 run for each candidate breaking, so Stage 6 chooses on real heights. Exact and unidirectional, but Stage 5 runs once per candidate; limited to a few counts around the optimum (`S − 1`, `S`, `S + 1`), it multiplies that work by the number of candidates.
-- **Separation**, the current design: system breaks are chosen without pages in view, and page turns can only use system boundaries Stage 3 produced.
+- **Separation**, the design for scores: system breaks are chosen without pages in view, and pages can only end at system boundaries Stage 3 produced.
 
-**Places beyond the first page.** A system's width is its place's ([Variable System Widths](#variable-system-widths)), and its place is its position on its page, which depends on how many systems the pages before it hold: Stage 6's decision, made after Stage 3. Stage 3 counts a candidate's place by the systems before it, as on one page. That is exact for every place the first page holds, its first among them, and not beyond, where the count and the position on the page part at each page break. Where every inset lies on the first page, at a place that page holds, nothing is lost: every place beyond takes the margins. How places beyond the first page reach Stage 3 is not yet specified. Stage 3's place classes already count systems, up to the last place with an inset ([Core Dynamic Programming Structure](#core-dynamic-programming-structure-stage-3)), as the alternative above counts them for Stage 6.
+A fourth way gives none of this up, and is the design for parts: **systems built as the search asks for them**. Every page has an estimate it can never cost less than, only the pages the best layout depends on are worked out, on real heights, and the result is exact ([ADR-0060](0060-Page-Turns-in-Parts.md)). It builds 15 to 18 systems for each one used, which one stave makes cheap. A score's systems have many staves, and whether its pages are chosen this way is not decided.
 
-Determinism holds under all three. Adopting either of the first two changes the ADR-0028 trade-off as well as this ADR, and is decided by the same evaluation.
+**Places beyond the first page.** A system's width is its place's ([Variable System Widths](#variable-system-widths)), and its place is its position on its page, which depends on how many systems the pages before it hold: Stage 6's decision, made after Stage 3. Stage 3 counts a candidate's place by the systems before it, as on one page. That is exact for every place the first page holds, its first among them, and not beyond, where the count and the position on the page part at each page break. Where every inset lies on the first page, at a place that page holds, nothing is lost: every place beyond takes the margins. How places beyond the first page reach Stage 3 is not yet specified for a score; in a part they are known, since a page's systems are chosen with the page. Stage 3's place classes already count systems, up to the last place with an inset ([Core Dynamic Programming Structure](#core-dynamic-programming-structure-stage-3)), as the alternative above counts them for Stage 6.
+
+Determinism holds under all four. Which of them scores take is decided by the same evaluation, and any but separation changes the ADR-0028 trade-off as well as this ADR.
 
 ## Implementation
 
@@ -1767,6 +1776,7 @@ Every per-segment step is O(1) except where prestretched or raised gaps take par
 - Ratio growth managed through Clojure's automatic normalization (gcd)
 - Kinks are rationals, so the sorted map orders them exactly
 - Demerits are rationals of degree six in `r` with the documented exponent, so their numerators and denominators grow faster than the widths'; evaluation remains O(1) arithmetic per segment
+- Where long sums of rationals are too slow to compare, a [floating-point filter](#floating-point-filters-fast-comparisons-exact-decisions) lets doubles decide what they can decide with certainty, and rationals the rest
 - The badness exponent is an integer, so badness is computed exactly; any approximation, such as for a non-integer exponent, must be deterministic
 
 **nil Semantics for Infinity**:
@@ -1813,9 +1823,23 @@ Every per-segment step is O(1) except where prestretched or raised gaps take par
 | Cost computation | O(1) fast path | Adjustment ratio from prefix sums; one step per kink passed when a raised gap blocks or a prestretched gap starts to stretch; badness and demerits from it |
 | **Total (worst case)** | O(N²) | Without early termination |
 | **Total (typical)** | O(N×K×C) | K ≈ 15; C = 1 where every place is alike |
-| Page breaking | O(S²) | S = number of systems |
+| Page breaking, in a score | O(S²) | S = number of systems |
 
 At N=800 measures, K=15: ~12,000 segment evaluations, each O(1) for feasibility and, on the fast path, for cost.
+
+### Floating-Point Filters: Fast Comparisons, Exact Decisions
+
+Rationals are exact, but adding up many of them is slow: each sum's denominator grows, and every addition and comparison works on longer integers. Where a search compares many such sums, Ooloi uses a **floating-point filter**. It computes each value in doubles as well, lets the doubles decide a comparison only where they are certain, and compares the rationals everywhere else. Every decision is the one exact arithmetic makes, so the result is exact and the same on every platform.
+
+**When doubles are certain.** Two values differ with certainty when their doubles differ by more than a margin far larger than their rounding error. The margin is 10⁻⁹ of the sum of the magnitudes that were added up; the rounding error of a sum of a thousand terms is about 10⁻¹³ of it. It is measured against what was added, not against the result: where terms cancel, as a negative penalty does against demerits, a small result can carry the error of large terms.
+
+**Otherwise the rationals decide.** Values within the margin are compared as rationals, and these are computed only then: a search that computes them for every candidate gains little from the filter. An exact tie always lies within the margin, so it reaches [Deterministic Tie-Breaking](#deterministic-tie-breaking) as a tie.
+
+**What is never floating point.** Positions, widths, springs, ratios and costs are rationals, and so is everything one stage hands to another. A double exists only inside a search, for a comparison, and no result contains one. What a search keeps for the next one, as the search for a part's pages keeps [its estimates](0060-Page-Turns-in-Parts.md#what-is-saved-with-the-layout), can save time and never change a result.
+
+**When to use a filter.** Only where exact arithmetic has been measured to be too slow. The exact search is kept as the definition, and a test holds the filtered search equal to it, on passages of repeated measures too, whose equal costs make the rationals decide.
+
+**Where filters are used.** In the search for where a brace's arms are lengthened ([ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#a-brace-elongated-algorithmically)), and in the search for a part's systems and pages ([ADR-0060](0060-Page-Turns-in-Parts.md#where-rationals-decide)).
 
 ## Relationship to Knuth-Plass
 
@@ -1973,11 +1997,11 @@ Each breaker is described against its own cost: whether the result it returns is
 | Dorico (by its developers' account) | One pass from start to end, with remainder distribution at the end of each flow | Not published | No: greedy |
 | MuseScore | Measures added while they fit at natural width | None | No: greedy |
 | Stage 3 | DP, one node per (breakpoint, place class), per breakpoint where every place is alike | Knuth–Plass demerits (l + b(r))² ± p², from each system's adjustment ratio under blocking springs | Yes |
-| Stage 6 | DP over systems | Not yet specified | Not established |
+| Stage 6, in a score | DP over systems | Not yet specified | Not established |
 
 **Why Stage 3 is exact**: its cost has no term linking adjacent systems, so one node per breakpoint loses nothing where every place is alike, and one per (breakpoint, place class) where places differ; every other input (`start[s]`, `end[t]`, the interiors and the mids of the inner barlines and their kinks, `break-penalty-fn`) depends only on the candidate segment, and its width only on its place, which the state carries; each system's adjustment ratio is the exact solution of the segment's own piecewise-linear equation; locks partition the problem into independent subproblems; forced and prevented breaks only reduce the set of candidates; and the early-termination bound excludes only infeasible segments (see [Key Implementation Notes](#key-implementation-notes)). In this sense Stage 3 is an exact Knuth–Plass computation over Hegazy and Gourlay's springs. Its cost is the baseline, not the full Knuth–Plass cost model; which extensions keep exactness at which cost in state is stated under [Relationship to Knuth-Plass](#relationship-to-knuth-plass).
 
-**Why Stage 6 is not established**: its cost function is not specified, and page heights that depend on the page (a first page carrying a title, running headers) require the page number, or at least its parity, in the DP state. Both are open.
+**Why Stage 6 is not established for a score**: its cost function is not specified, and page heights that depend on the page (a first page carrying a title, running headers) require the page number, or at least its parity, in the DP state. Both are open.
 
 ### What Is Specific to Ooloi
 
@@ -2018,11 +2042,11 @@ For remembered alterations, the timewalk provides temporal ordering independent 
 
 **Negative:**
 
-1. **Breaks that align protrusions** - System breaks are chosen before system heights exist, so the breaker cannot avoid breaks that align protruding symbols of adjacent systems, which force those systems apart vertically ([Joint System and Page Breaking](#joint-system-and-page-breaking)). LilyPond avoids such breaks (Han-Wen Nienhuys, in a comment of 1 July 2015 on Dorico’s development diary, part 11). The cost is accepted as the price of the one-way pipeline; any mitigation belongs to Stage 6 ([Page Breaking: Second Pass (Stage 6)](#page-breaking-second-pass-stage-6)).
+1. **Breaks that align protrusions** - In a score, system breaks are chosen before system heights exist, so the breaker cannot avoid breaks that align protruding symbols of adjacent systems, which force those systems apart vertically ([Joint System and Page Breaking](#joint-system-and-page-breaking)). LilyPond avoids such breaks (Han-Wen Nienhuys, in a comment of 1 July 2015 on Dorico’s development diary, part 11). The cost is accepted as the price of the one-way pipeline; any mitigation belongs to Stage 6 ([Page Breaking: Second Pass (Stage 6)](#page-breaking-second-pass-stage-6)).
 
 **Neutral:**
 
-1. **Two-pass approach** - System and page breaking separated, not jointly optimized
+1. **Two-pass approach** - System and page breaking separated in a score, not jointly optimized; in a part they are one search ([ADR-0060](0060-Page-Turns-in-Parts.md))
 2. **Knuth–Plass demerits** - Badness of each system's adjustment ratio, calibrated so that `r = −1` is the system's collision limit, with TeX's badness, and TeX's tolerance and per-system penalty and the stretchability `σ = 1/2` as starting points; the defaults of the two settings, `σ` and any asymmetric treatment are settled by empirical validation
 3. **Stave-local effects** - Compression affects individual staves within stacks, not uniform visual degradation
 4. **Policy-free core** - Algorithm is purely geometric by default; editorial preferences can be added via optional `break-penalty-fn` without modifying the core
