@@ -35,7 +35,7 @@ Implemented
     - [The event is named for what happened, not for the mechanism](#the-event-is-named-for-what-happened-not-for-the-mechanism)
     - [A component that builds commit closures requires a dispatch function, and asserts it](#a-component-that-builds-commit-closures-requires-a-dispatch-function-and-asserts-it)
     - [A control either hands its handler to cljfx or invokes it itself, and only the first takes a map](#a-control-either-hands-its-handler-to-cljfx-or-invokes-it-itself-and-only-the-first-takes-a-map)
-    - [A spinner commits on focus loss, carrying its value, never per arrow click](#a-spinner-commits-on-focus-loss-carrying-its-value-never-per-arrow-click)
+    - [A spinner commits every click, and a held arrow once](#a-spinner-commits-every-click-and-a-held-arrow-once)
     - [Consequence for undo — one commit is one named step](#consequence-for-undo--one-commit-is-one-named-step)
   - [Per-Window Reactive Renderer](#per-window-reactive-renderer)
     - [Architecture](#architecture)
@@ -745,18 +745,18 @@ one that noticed.
 
 A control commits at a *moment*, and a moment says nothing about whether anything was typed. The two
 groups below differ here as they differ everywhere else: a checkbox or combo box commits *because* the
-toolkit reported that its value changed, so it cannot fire on an unchanged one, while a text field,
-numeric field or spinner commits when Enter is pressed or focus moves — events that arrive whether or
-not the user touched anything. The self-invoking group must therefore establish for itself what the
-other group is given: **a commit is dispatched only where the value differs from the one the control
-displays.**
+toolkit reported that its value changed, so it cannot fire on an unchanged one, while a text field or
+numeric field commits when Enter is pressed or focus moves, and a spinner whenever a key or the mouse
+button is let go in it or focus moves — events that arrive whether or not the user touched anything.
+The self-invoking group must therefore establish for itself what the other group is given: **a commit
+is dispatched only where the value differs from the one the control displays.**
 
 The comparison belongs to the control, because the control is what holds both values — the model's, as
 its `:text` or `:value` prop, and the user's, as its contents. Each level compares what *it* considers
 the value, and the two compose rather than duplicate: a text field asks whether the text it would send
 differs from the text it shows, and the numeric field wrapping it asks whether the *number* differs, so
 `03` typed over a displayed `3` passes the first question and stops at the second. A spinner compares
-against the `:value` it was last rendered with.
+against the `:value` it was last rendered with, or against what it has sent since.
 
 Nor is anything validated. A value already in the model was accepted when it was written, so asking
 again answers the same question and could only refuse something the piece already contains.
@@ -831,8 +831,8 @@ Which one it is follows from when the control commits. A checkbox, combo box or 
 so the handler is an ordinary cljfx prop — `:on-selected-changed`, `:on-value-changed` — and may be a
 function *or* a map: for a map, cljfx merges the new value in as `:fx/event` and dispatches it through
 the renderer's `:fx.opt/map-event-handler`. A text field, numeric field, spinner or search field
-commits at a moment the **component** chooses — Enter, blur, focus loss — and no JavaFX property
-reports that moment carrying the committed value, so the component holds the handler and calls it. Its
+commits at a moment the **component** chooses — Enter, blur, focus loss, a button let go — and no JavaFX
+property reports that moment carrying the committed value, so the component holds the handler and calls it. Its
 prop takes a function only, and a map passed to one is a *map lookup* returning nil rather than an
 error, which is why it is asserted in the manner `:dispatch` is. The asymmetry is not a wart to be
 filed off by giving every control one prop name: the two groups differ because their commits are
@@ -853,13 +853,22 @@ renderer's `:fx.opt/map-event-handler`, which lives in cljfx's opts and is never
 component function, so the handler is turned into a callable by cljfx's own event-handler lifecycle
 and parked on the node for the listener to find.
 
-#### A spinner commits on focus loss, carrying its value, never per arrow click
+#### A spinner commits every click, and a held arrow once
 
-Routing each
-increment to a save turns a held arrow into a stream of writes, and — where those writes are undoable —
-into a stream of undo steps for one gesture. This rule belongs to the spinner component rather than to
-its call sites, so every spinner obeys it and a future one inherits it. For the same reason, the
-string-to-number coercion belongs to the numeric field component, whose stated purpose is owning it.
+A spinner commits when the mouse button or a key is let go in it, and when it loses the focus. A click
+on an arrow therefore takes effect at once: the piece is marked unsaved while the focus is still in the
+spinner, and closing the window straight after a click loses nothing. Each click is one write and one
+undo step. An arrow or a key held down is sent once, when it is let go: routing each increment to a save
+would turn one gesture into a stream of writes and of undo steps.
+
+Text that is not a whole number, or no text at all, counts as the number the spinner held, which is
+shown again, and nothing is committed. A missing value is shown as 0, or as the nearest number the range
+allows, since a window is drawn as a whole and a spinner without a number would keep all of it off the
+screen.
+
+These rules belong to the spinner component rather than to its call sites, so every spinner obeys them
+and a future one inherits them. For the same reason, the string-to-number coercion belongs to the
+numeric field component, whose stated purpose is owning it.
 
 #### Consequence for undo — one commit is one named step
 
@@ -1952,6 +1961,12 @@ the native application menu — three surfaces, so three layers:
 3. **Native Cocoa accelerators.** `setup-macos-app-menu!` gives the application-menu items native key
    equivalents via `native-modifier-map`, which maps to `META_DOWN` rather than `SHORTCUT_DOWN` —
    NSMenuFX inspects `getMeta()` directly and does not resolve the platform-agnostic modifier.
+
+**A spinner leaves the shortcuts to the menus.** macOS tries the menus only with a key press that
+nothing in the window has used, and JavaFX's spinner uses up every key press while its number can be
+typed. So `ooloi-dense-spinner` passes on every press with the shortcut key down, except those that work
+on the text of the number, such as Cut, Copy, Paste and Select All. Undo is not among them: Cmd-Z in a
+spinner is Ooloi's undo, never that of the text.
 
 The catalogue is the source of truth for every binding; the maintained table of current assignments is
 in the [Frontend Architecture Guide](../guides/FRONTEND_ARCHITECTURE_GUIDE.md) §*Appendix: Key Bindings*.

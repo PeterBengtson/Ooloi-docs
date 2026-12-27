@@ -56,7 +56,7 @@ The Instrument Library differs from every other data entity in the system:
 - It is **collaboratively editable**: in a shared session, the host and any guest granted write
   permission may modify the library simultaneously. Modifications must not silently overwrite each
   other. Instruments must never vanish due to a concurrent write.
-- It is **persistently stored**: the library survives application restarts, stored as EDN in the
+- It is **persistently stored**: the library survives application restarts, stored in the
   platform-standard user data directory.
 
 The Instrument Library is the first non-piece backend entity in Ooloi. It is implemented before the
@@ -171,6 +171,8 @@ Assigning an instrument from the library to a piece uses the library record dire
 | `:brackets` | vector | `[]` | The brackets and braces the instrument stands in that its family does not say, from the staves outwards: `[{:kind :brace}]` for a piano, `[{:group :violins :kind :brace}]` for the first violins, `[{:kind :brace :staves [0 1]}]` for an organ's manuals without its pedal ([ADR-0059 §Brackets and Braces as Data](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#brackets-and-braces-as-data)) |
 | `:barline-break-before?` | boolean | `false` | Whether barlines break between this instrument and the one before it ([ADR-0059 §Barlines Joined and Broken](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#barlines-joined-and-broken)) |
 | `:barline-break-after?` | boolean | `false` | Whether barlines break between this instrument and the one after it. A piano, a harp, a choir and a solo voice break them both before and after, so that their barlines join their own staves and no others. |
+| `:extra-space-above` | number | `0` | Extra vertical space above each of the instrument's staves, in stave spaces, from -5 to 10, added to the distance to the stave above it in a system. Below 0 it brings the staves closer together, as for percussion on a single line. It never counts from one system to the next ([ADR-0016 §System layout](0016-Settings.md#system-layout)). |
+| `:extra-space-below` | number | `0` | The same below each stave, as for a singer, whose words stand there |
 | `:next-id` | integer | `1` | Internal counter for voice ID generation |
 | `:key-signature-overrides` | ChangeSet | empty | Overrides of piece-level key signatures. Hierarchically resolved by timewalk: stave overrides instrument overrides piece. An instrument that takes no key signature, a horn in old notation or the timpani, carries a keyless key signature at `[0 0]` ([ADR-0034 §Instruments Without a Key Signature](0034-Key-Signature-Architecture.md#instruments-without-a-key-signature)). |
 
@@ -775,7 +777,7 @@ whether a historical reconstruction, a microtonal variant, a folk instrument, or
 invented sound source — can be added by the user at any time through the Instrument Library
 window and is saved permanently to the user's library file.
 
-**Persistence format.** The user's library file is an EDN map with three keys:
+**Persistence format.** The user's library file, `instrument_library.nippy`, holds a map with three keys:
 
 ```clojure
 {:version   <integer>
@@ -783,7 +785,9 @@ window and is saved permanently to the user's library file.
  :excluded  #{<keyword> ...}}
 ```
 
-Both the bundled EDN and the user file store instruments as **plain maps**, not as defrecord tagged literals. `load-bundle` and `load-user-library` construct real Instrument/Staff records from plain maps on load. `persist!` converts records back to plain maps before writing. An instrument's key signature overrides are written as a map of position to the plain map of each key signature's fields, `{[0 0] {:mode :keyless}}`, each read back through `create-key-signature`. This keeps EDN files human-readable, avoids coupling the serialization format to Clojure class names, and requires no custom EDN readers for round-trip.
+The instruments in it are the `Instrument` records themselves, with their `Staff` records, written and read as a piece is ([ADR-0007](0007-Nippy.md)). Nothing on the way lists the fields of an instrument or a stave, so a field added to either is saved with nothing to add here. An instrument saved before a field existed has `nil` in that field when it is read, as in a saved piece.
+
+The bundled EDN files are written by hand, so they hold **plain maps**. `load-bundle` makes records of them through `map->instrument`, which gives each stave's map to `create-staff` and the instrument's to `create-instrument`; a field that is left out has its constructor's default. An instrument's key signature overrides are written as a map of position to the plain map of each key signature's fields, `{[0 0] {:mode :keyless}}`, each read through `create-key-signature`.
 
 The write is **atomic**, through the shared writer every file under the platform directory uses: the new content is staged in a sibling temp file and moved over the target, so a write that fails part-way leaves the previous library intact. The whole file is rewritten on every mutation, and it is the only record of every instrument the user has added, renamed or deleted across all sessions — so an in-place write that failed would lose all of them at once, and lose them quietly, since the failure does not propagate (below) and merge-on-load reads the file back at initialisation.
 
@@ -823,7 +827,7 @@ or manages `:excluded`; it is entirely a backend concern.
 For the complete listing of all bundled instruments — grouped by family with clefs, transpositions,
 and notes — see the [Bundled Instrument Library Catalogue](../guides/INSTRUMENT_LIBRARY_CATALOGUE.md).
 
-The [Examples](#examples) above show `create-instrument` constructor calls demonstrating the three transposer lanes. The following examples show the EDN persistence format — plain maps covering six structural variations:
+The [Examples](#examples) above show `create-instrument` constructor calls demonstrating the three transposer lanes. The following examples show the format of the bundled EDN files — plain maps covering six structural variations:
 
 **Non-transposing instrument** (Flute):
 
@@ -961,7 +965,7 @@ sequenceDiagram
     participant FE as Frontend<br/>(*library atom)
     participant SRV as SRV/ gRPC
     participant BE as Backend
-    participant FS as EDN File
+    participant FS as Library File
 
     UI->>FE: user saves change
     Note over FE: holds version=42
@@ -1172,7 +1176,7 @@ the protocol is correct regardless of timing, which is what matters.
   studio), all users sharing a backend share one library. There is no per-user library isolation.
   This is a deliberate constraint: the library is a shared organisational resource, not a personal
   preference file.
-- **Persistence failures are non-fatal but visible.** If the writer agent fails to write the EDN
+- **Persistence failures are non-fatal but visible.** If the writer agent fails to write the library
   file (disk full, permissions error, etc.), the in-memory atom remains correct — the session
   continues with the user's changes intact. The failure must be logged and surfaced as a non-fatal
   error in the UI. Changes made since the last successful write are lost on application restart.

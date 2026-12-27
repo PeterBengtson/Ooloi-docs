@@ -9,12 +9,13 @@ The decision is made: in a part, the systems, the pages and the page turns are c
 - **Systems close to their natural width come first**, `r` near 0. The number of systems and of pages is no aim.
 - **A page turn is priced by the seconds of rest around it.** A right-hand page ends in a rest wherever the music has one at a reasonable cost to the spacing.
 - **Pages are filled from top to bottom**, the last included, as long as their systems then stand no more than twice as far apart as is natural. The user can change that limit. A page with too few systems is left short.
+- **A page has twelve staves at the most**, as the orchestra librarians ask, or as many as the user allows.
 - **Facing pages look alike.** A blank page can stand before a movement.
 - **The layout is exact, and always the same.** No other layout costs less, and where several cost the same, one rule chooses.
 - **In a part, Stages 3 and 6 are one search.** It works out only the pages that the best layout depends on, and has a system built only where its height matters.
 - **An edit is worked out at its own place**, and what the search has found out is saved with the layout.
 
-The costs are judged by eye, on four orchestral parts from the first page to the last. The distances between a part's systems, and some other points, are still open ([Open Items](#open-items)).
+The costs are judged by eye, on four orchestral parts from the first page to the last. Some points are still open ([Open Items](#open-items)).
 
 ## Table of Contents
 
@@ -26,6 +27,7 @@ The costs are judged by eye, on four orchestral parts from the first page to the
   - [In a Part, Stages 3 and 6 Are One Search](#in-a-part-stages-3-and-6-are-one-search)
   - [What the Systems of a Part Cost](#what-the-systems-of-a-part-cost)
   - [What the Pages of a Part Cost](#what-the-pages-of-a-part-cost)
+  - [How Many Staves a Page Has](#how-many-staves-a-page-has)
   - [How Far a Page Is Opened](#how-far-a-page-is-opened)
   - [What a Page Turn Costs](#what-a-page-turn-costs)
   - [Blank Pages and Facing Pages](#blank-pages-and-facing-pages)
@@ -127,7 +129,9 @@ max(V, need_a) + y               y ≥ 0
 max(V + y, need_a, V_min)        y < 0            a = 1 … q − 1
 ```
 
-`y` is the value nearest 0 at which staves and gaps fill the page exactly, the solution of a piecewise-linear equation, as `r` is. A page with room left over shares it equally among its gaps. One that is too full closes them evenly, each until it has come down to its need or to `V_min`; where even that is not enough, the systems make no page. In a page of one system `y` is all the room below it. A page holds at most `⌊(H + V_min) / (h + V_min)⌋` systems.
+`y` is the value nearest 0 at which staves and gaps fill the page exactly, the solution of a piecewise-linear equation, as `r` is. A page with room left over shares it equally among its gaps. One that is too full closes them evenly, each until it has come down to its need or to `V_min`; where even that is not enough, the systems make no page. In a page of one system `y` is all the room below it. A page has room for `⌊(H + V_min) / (h + V_min)⌋` systems at the most, and [the number of its staves](#how-many-staves-a-page-has) has a limit too.
+
+Between two systems of one stave each, `V` is 8 stave spaces and `V_min` 5. As soon as either of the two has more staves, they are 10 and 6. All four are piece settings, the same for parts and scores.
 
 ![Three pages: with every gap at its natural size V and room left over at the foot; opened by y, so that the gaps share that room; and closed by y, where one gap is held open by its need](../img/page-turns/gaps-of-a-page.svg)
 
@@ -139,6 +143,16 @@ A page pays in one of two ways:
 - **With room to spare**, where `y > 0`. It costs `150 + 3000 × f²`, with `f` the share of `H` that is left over at `y = 0`.
 
 The second way is what lets a page hold fewer systems where a good turn asks for it. Because `f` is squared, the same room costs least when it is shared out: two facing pages that leave `f₁` and `f₂` cost least, for the same sum, when the two are equal. So facing pages come out alike, and no page is left with all the empty room. How the page is drawn does not depend on which way it pays.
+
+### How Many Staves a Page Has
+
+A page has at most `N` staves, those of all its systems together. `N` is a piece setting, 12 by default, from 4 to 24. It holds in parts only: a page of a string quartet's score has 16 staves as soon as it holds four systems. A system that has more than `N` staves by itself still gets a page, and stands on it alone.
+
+- **Twelve is the most that the orchestra librarians allow.** "Up to twelve staves may be used as long as symbols are not crowded and clarity of the notational elements is maintained" ([MOLA](#external-references)). Engraved parts keep to it. Of 760 full pages in five sets of orchestral parts, 711 have twelve staves or fewer, and none has more than 14.
+- **Staves are counted, not systems**, so that one number serves every instrument. It gives a flute twelve systems to a page and a harp six, which is also the most that the engraved harp parts examined have.
+- **High and low notes need no number of their own.** MOLA asks for eight to ten staves where an instrument plays many ledger lines. The engraved parts make no such difference, and here a system whose notes reach far takes the room it needs (`need`).
+- **It matters on large paper.** With staves of 7.5 mm and margins of 20 mm, A4 has room for twelve systems 8 stave spaces apart, and B4 (JIS) for fifteen. At 24 nothing is limited any more on B4, with staves of 7 mm or larger.
+- **It takes possibilities away and changes no price.** A page with too many staves is not a candidate, and every other page costs what it did ([Measured on Real Parts](#measured-on-real-parts)).
 
 ### How Far a Page Is Opened
 
@@ -438,7 +452,7 @@ The result is the one a full search gives, and the time hardly depends on how lo
 - **A changed silence**, as when a note is entered in a measure of rest, changes what a turn costs at the barlines around it, as far as the rest goes. A changed tempo does so as far as the tempo lasts. The pages keep their prices, and the tables are brought up to date from the first barline, or back from the last, whose turn has changed. Where no measure has changed, `x` is the one that this first barline begins.
 - **A movement's end set or taken away** changes its barline, and with it the measure before. The system that begins after it has another width, and whether a system may cross it changes too. The measures on both sides of it therefore count as changed.
 - **A clef or key change** changes how every later system begins, up to the next one, and so the pages that contain such a system.
-- **A change to the page's height or to the distances between systems** changes every page, and the search begins anew. The systems' costs and heights are kept.
+- **A change to the page's height, to the distances between systems or to `N`** ([How Many Staves a Page Has](#how-many-staves-a-page-has)) changes every page, and the search begins anew. The systems' costs and heights are kept.
 - **Another limit `S`** ([How Far a Page Is Opened](#how-far-a-page-is-opened)) changes no price, so nothing is searched. The systems keep their pages and are only given new places on them.
 
 ### When a Part Is Laid Out
@@ -466,7 +480,7 @@ Each is a property test over generated parts, with measures repeated so that cos
 5. **The same after saving and opening**, with all the findings, with some, and with none.
 6. **The same in rationals alone.** With the filter switched off, every comparison made in rationals, nothing changes.
 7. **No estimate lies above its price**, for every possible page of a short part, and at every step of the search.
-8. **Every page is full, or short by the rule.** On every page of two systems or more that can be filled within the limit, staves and gaps add up to the page's height. Every other page is opened by as much as [How Far a Page Is Opened](#how-far-a-page-is-opened) says. No gap is smaller than its need or than `V_min`. With another `S`, systems, pages and costs stay as they were.
+8. **Every page is full, or short by the rule.** On every page of two systems or more that can be filled within the limit, staves and gaps add up to the page's height. Every other page is opened by as much as [How Far a Page Is Opened](#how-far-a-page-is-opened) says. No gap is smaller than its need or than `V_min`. With another `S`, systems, pages and costs stay as they were. No page of two systems or more has more than `N` staves.
 9. **A system's height is its own.** A system built for the search equals the one built for the page, whichever search asked for it, and building it changes no record of Stage 2.
 10. **Turns move pages, not prices.** With another tempo, every page's two prices stay as they were.
 
@@ -489,6 +503,15 @@ Each is a property test over generated parts, with measures repeated so that cos
 A turn after a blank first page is not counted, since nothing has been played yet. The last 79 turns are all in string parts, 66 in the quartets and 13 in the orchestra. In every one of them more than two pages of music, 2.2 to 6.0, lie between the nearest places with two seconds of rest. Two facing pages hold no more than two, so a turn has to fall in between.
 
 With `S = 2`, 134 of the 6,806 pages with music cannot be filled within the limit, and all of them have six systems or fewer. 54 end their part, 17 another movement, and 63 stand inside one. 32 of them face a page that is filled, and are opened as far as that one.
+
+These figures are without [a limit to the number of staves](#how-many-staves-a-page-has). With `N = 12` one of the 835 parts is laid out differently, where a page had 13 systems. On B4 (JIS), with staves of 7.5 mm and margins of 20 mm, most pages have 14 or 15 systems without the limit, and there it tells:
+
+| On B4 | Without a limit | `N = 12` |
+|---|---|---|
+| Pages with music | 5,359 | 6,474 |
+| Page turns with 2 seconds or more | 99% | 98% |
+| Nine systems in ten have `r` within | 0.22 of 0 | 0.24 of 0 |
+| Pages that cannot be filled within `S = 2` | 147 | 597 |
 
 **The result is the same however it is reached.** On 300 short parts, under five sets of weights, the layout was held to that of going through every possible one: the same systems, pages and blank pages every time, also after edits. On all 835 parts it was the same with one, three and seven threads, and with every system's height known from the start. A second program, written from this description and not from the first, finds the same layouts for all of them.
 
@@ -569,16 +592,16 @@ A part's pages are a shortest path whose steps, the pages, are too costly to wor
 
 | Item | Question | Settled by |
 | --- | --- | --- |
-| T1: Distances in a part | The natural and the least distance between a part's systems, and the clearance. The measurements above use 8, 5 and 1 stave spaces | The plates |
+| T1: Distances in a part | The natural and the least distance between a part's systems are settled ([What the Pages of a Part Cost](#what-the-pages-of-a-part-cost)). Open is the clearance, 1 stave space in the measurements above | The plates |
 | T2: The reach of what spans notes | How far beyond its notes each kind may reach. The measurements above allow 2 stave spaces more than drawn, above and below | The rules for beams, slurs, hairpins and tuplet brackets |
 | T3: Very few systems on a page | How far apart they may be drawn, as in a part or a movement too short to fill a page | Settled: twice as far as is natural, unless the user sets another limit ([How Far a Page Is Opened](#how-far-a-page-is-opened)) |
 | T4: Four seconds | Whether that is where "V.S." is no longer needed, and whether it differs between instruments | Players |
-| T5: Parts with several staves | How the room between a system's staves, as the harp's, and the room between systems share a page | With the distances in scores |
+| T5: Parts with several staves | The formulas for a page whose systems have several staves, as the harp's: how the room between a system's staves and the room between systems share it, and what it costs. Those above are for one stave | With the distances in scores |
 | T6: Players who can turn while they play | Whether a turn costs less at the keyboard, and where two players share a stand | Players |
 | T7: Pages that differ | Insets at any place but the first system's, left-hand and right-hand pages of different heights, a heading on the first page | With the page definition of [ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths) |
 | T8: What the user has fixed | Locks to a place, and page breaks set by hand | With [ADR-0037 §Editorial Control Mechanisms](0037-Measure-Distribution-Optimization.md#editorial-control-mechanisms) |
 | T9: A repeat that goes back over a turn | Whether the turn back has a cost of its own | Players |
-| T10: Settings | Which of the weights and distances the user can change besides the limit `S`, and what the setting for the per-system penalty does in a part, where the number of systems is no aim | The workbench |
+| T10: Settings | Which of the weights the user can change, besides the distances, the limit `S` and the number of staves `N`, and what the setting for the per-system penalty does in a part, where the number of systems is no aim | The workbench |
 | T11: Where the findings are held | What has been found out when a search ends depends on timing, so two pieces with the same music can hold different findings. Neither a comparison of two pieces nor change detection may count that as a difference | The implementation, with [ADR-0052](0052-Change-Detection-and-Event-Generation.md) |
 | T12: A turn without enough rest | What the user is told, and whether Ooloi writes "V.S." by itself | The interface's design |
 

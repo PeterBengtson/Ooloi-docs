@@ -40,6 +40,7 @@ Implemented
 - [The Piece Settings](#the-piece-settings)
   - [Fonts](#fonts)
   - [Spacing](#spacing)
+  - [System layout](#system-layout)
   - [Clearances](#clearances)
   - [Staves](#staves)
   - [Ledger lines](#ledger-lines)
@@ -663,6 +664,31 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 | Knuth–Plass tolerance | `:knuth-plass-tolerance` | slider | 0 – 2000 | 200 | 3 | notes and breaks |
 | Knuth–Plass penalty per system | `:knuth-plass-penalty-per-system` | slider | 0 – 1000 | 10 | 3 | notes and breaks |
 
+### System layout
+
+| Label | Setting | Control | Legal values | Default | Stage | Can move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Between staves | `:distance-between-staves` † | slider | 0 – 20 | 5 | 5 | in a part, notes and breaks |
+| Between families | `:distance-between-families` † | slider | 0 – 20 | 6 | 5 | in a part, notes and breaks |
+| Extra space above the strings | `:extra-space-above-strings` † | slider | 0 – 20 | 3 | 5 | neither |
+| Between systems | `:distance-between-systems` † | slider | 0 – 20 | 10 | 6 | in a part, notes and breaks |
+| Between systems of one stave | `:distance-between-single-stave-systems` † | slider | 0 – 20 | 8 | 6 | in a part, notes and breaks |
+| Least between staves | `:least-distance-between-staves` † | slider | 0 – 20 | 3 | 6 | in a part, notes and breaks |
+| Least between systems | `:least-distance-between-systems` † | slider | 0 – 20 | 6 | 6 | in a part, notes and breaks |
+| Least between systems of one stave | `:least-distance-between-single-stave-systems` † | slider | 0 – 20 | 5 | 6 | in a part, notes and breaks |
+| Widest opening of a page | `:widest-page-opening` † | slider | 1 – 5 | 2 | 6 | neither |
+| Most staves on a page of a part | `:most-staves-on-part-page` † | spinner | 4 – 24 | 12 | 6 | in a part, notes and breaks |
+| System dividers | `:system-dividers?` † | checkbox | `true`, `false` | `true` | 6 | neither |
+| System divider glyph | `:system-divider-glyph` † | menu | `:short`, `:long`, `:extra-long` | `:short` | 6 | neither |
+| System divider side | `:system-divider-side` † | menu | `:left`, `:right`, `:both` | `:left` | 6 | neither |
+| System divider, moved sideways | `:system-divider-offset` † | slider | -5 – 5 | 0 | 6 | neither |
+
+Every distance is the white from one stave's bottom line to the next one's top line. These are defaults: the user can change them for the whole piece, or drag staves and systems on the page. Words between two staves push them apart as notes do. Clef changes are used to need less height; an octave sign is the user's choice only. An instrument can have extra space of its own above and below its staves, which counts only inside a system.
+
+The room left on a page is shared so that every gap inside a system gets the same amount, and the gap between two systems twice as much. A page that would have to be opened further than the widest opening is left short. On a page that is too full, the gaps shrink in the same way, down to the least distances.
+
+System dividers stand between all systems of a score, never in a part, centred on the start of the staves and midway between the two systems. Where one system is indented further, they stand at the further left of the two starts, or on the right at the further right of the two ends. The user can drag each one, or give it another of the glyphs.
+
 ### Clearances
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
@@ -958,7 +984,7 @@ The numbering settings have Stage 5, which draws the names in the left margin. T
 
 | Label | Setting | Control | Legal values | Default | Stage | Can move |
 | --- | --- | --- | --- | --- | --- | --- |
-| Soft preferences | `:soft-break-preferences?` | checkbox | `true`, `false` | `false` | 3 | notes and breaks |
+| Soft preferences | `:soft-break-preferences?` | checkbox | `true`, `false` | `true` | 3 | notes and breaks |
 | Thin barline | `:break-penalty-at-thin-barline` | slider | -1000 – 1000 | 0 | 3 | notes and breaks |
 | Double barline | `:break-penalty-at-double-barline` | slider | -1000 – 1000 | -700 | 3 | notes and breaks |
 | Final barline | `:break-penalty-at-final-barline` | slider | -1000 – 1000 | -1000 | 3 | notes and breaks |

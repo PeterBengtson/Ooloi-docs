@@ -132,7 +132,7 @@ Every change to the piece's *makeup* — what it contains, and in what order —
 
 #### Spring-loaded expansion
 
-**Spring-loaded expansion.** A container closed at the moment of a drag is not a dead end. Hovering a compatible drag over a *collapsed* container — a stave over a closed Instrument, an instrument over a closed Musician, a Musicians selection over a closed Layout — opens it after a short dwell, so the drop lands inside where the user can see it, rather than being rejected. The behaviour belongs to the drop *target*, not the drag: a container opens for any drag it would accept, whatever the drag's source or window (an Instrument-Library instrument opens a closed Musician exactly as a within-pane one does). The dwell distinguishes a deliberate hover from a cursor merely passing over on its way elsewhere.
+**Spring-loaded expansion.** A container closed at the moment of a drag is not a dead end. Hovering a compatible drag over a *collapsed* container — a stave over a closed Instrument, an instrument over a closed Musician, a Musicians selection over a closed Layout — opens it after a short dwell, so the drop lands inside where the user can see it, rather than being rejected. The behaviour belongs to the drop *target*, not the drag: a container opens for any drag it would accept, whatever the drag's source or window (an Instrument-Library instrument opens a closed Musician exactly as a within-pane one does). The dwell distinguishes a deliberate hover from a cursor merely passing over on its way elsewhere. A drop needs no dwell: a closed container that accepts one opens at once, however quickly the drop follows, so that what was dropped is seen to land.
 
 #### Shared selection and drag infrastructure
 

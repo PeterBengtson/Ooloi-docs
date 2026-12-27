@@ -1172,7 +1172,7 @@ The general shape: ask what a teardown step **causes**, not merely what it **sto
 
 A suite log is expected to contain **zero stack traces**. A run that is green but prints one is not a clean run, and the trace is a defect to be fixed rather than an artefact to be explained.
 
-The distinction that matters is between a message and a trace. A production error handler that prints *"Instrument library persistence error: Simulated disk error"*, driven by a fact that redefs `spit` to throw, is expected furniture: the fact provokes the handler on purpose and the handler's entire job is to say so. A block of `at …` frames is never furniture. It means a throwable reached the single write site and nothing in the run absorbed it.
+The distinction that matters is between a message and a trace. A production error handler that prints *"Instrument library persistence error: Simulated disk error"*, driven by a fact that redefs `nippy/freeze-to-file` to throw, is expected furniture: the fact provokes the handler on purpose and the handler's entire job is to say so. A block of `at …` frames is never furniture. It means a throwable reached the single write site and nothing in the run absorbed it.
 
 **Every such trace arrives through one function.** `ooloi.shared.components.thread-pool/log-error` is the one place a failure becomes a written record ([ADR-0017 §What a Deliberate `catch` May Do](../ADRs/0017-System-Architecture.md)). It is public, on every classpath, and reachable from all three projects. Whether the throwable came from the pool's `afterExecute` net, a deliberate `catch`, or a JavaFX callback, the writing happens there — so that is where a test intercepts it.
 

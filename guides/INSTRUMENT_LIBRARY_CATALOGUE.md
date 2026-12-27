@@ -90,6 +90,15 @@ words between the staves clear. Every other instrument says nothing, the percuss
 and is joined to its neighbours or broken from them as the rest of the score decides
 ([ADR-0059 §Barlines Joined and Broken](../ADRs/0059-Instruments-Names-Brackets-Braces-and-Barlines.md#barlines-joined-and-broken)).
 
+**Extra space** above or below the staves is given to the voices and to percussion without
+definite pitch. Every choir and every solo voice, the narrator included, has 2 stave spaces more
+below each stave, for the words. Percussion and special effects on a single line stand 1 stave
+space closer to the stave above. Percussion without definite pitch on five lines stands 2 closer:
+the drum kit, temple blocks, tom-tom, rototoms, timbales, bongos, congas, agogô, djembe, tabla
+and cajón. Every other instrument has none, the tuned percussion and the cowbells included. The
+space counts between the staves of a system, never from one system to the next
+([ADR-0045 §Instrument Fields](../ADRs/0045-Instrument-Library.md#instrument-fields)).
+
 ---
 
 ## Woodwinds
