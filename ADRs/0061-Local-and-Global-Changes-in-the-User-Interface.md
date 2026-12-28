@@ -4,25 +4,29 @@
 
 Accepted
 
-How far a change made on the page reaches, and how the user decides it. The rule holds for every gesture in Ooloi's frontend: on the score page that Skija draws, for what is dropped on it from a palette, in its context menus and from the keyboard.
+How far a change reaches, and how the user decides it. Where a change could be made in one system or in all of them, one rule holds throughout Ooloi's frontend: on the score page that Skija draws, for what is dropped on it from a palette, in its context menus and from the keyboard. Where there is no such choice, as in an editor for the whole layout, there is nothing for it to decide.
 
+- **What is intuitive comes first.** The rule is for changes that could be meant either way, and gives way where a gesture is plainly meant for one system or for all of them.
 - **A change is local.** It is made where the user makes it: in that system, at that barline, at that place on the page.
 - **Option on macOS, or Ctrl on Windows and Linux, makes it global.** With the key held, the same gesture changes every system of the layout.
 - **The key always means more.** In a drag that copies it makes one more of a thing; on the page it makes a change in more systems.
+- **Where there is no choice, the key makes no difference.** Some editors, and some things on the page, are global or local by nature.
 - **The user sees how far a change reaches before it is made.**
 
 ## Table of Contents
 
 - [Context](#context)
 - [Decision](#decision)
+  - [What Is Intuitive Comes First](#what-is-intuitive-comes-first)
   - [A Change Is Local](#a-change-is-local)
   - [Option or Ctrl Makes It Global](#option-or-ctrl-makes-it-global)
-  - [What There Is Only One Of](#what-there-is-only-one-of)
+  - [Global or Local by Nature](#global-or-local-by-nature)
   - [Seen Before It Is Made](#seen-before-it-is-made)
   - [Where Local and Global Changes Are Kept](#where-local-and-global-changes-are-kept)
   - [The Key Is the Frontend's](#the-key-is-the-frontends)
 - [Alternatives Considered](#alternatives-considered)
 - [Consequences](#consequences)
+- [Open Items](#open-items)
 - [Related ADRs](#related-adrs)
 
 ## Context
@@ -33,9 +37,13 @@ If each gesture settled that for itself, one would change a system and the next 
 
 ## Decision
 
+### What Is Intuitive Comes First
+
+The interface does what its user expects of it, and that counts for more than any rule. The rule here is for changes that could be meant either way: it gives them one answer, so that the user need not learn them gesture by gesture. Where a gesture is plainly meant for the whole score, or plainly for one place, it does what is meant, and the rule gives way. Which of these choices the user can set, as a preference of the application or of the piece, is open ([Open Items](#open-items)).
+
 ### A Change Is Local
 
-A gesture changes what it is made on, where it is made. A bracket removed at one system is removed there. A stave dragged up or down takes a distance of its own in that system. A barline broken between two staves is broken there, and the next one is not. A name typed in the left margin is that system's; the instrument's own name, which every system shows, is changed on the instrument.
+On the page, a gesture changes what it is made on, where it is made. A bracket removed at one system is removed there. A stave dragged up or down takes a distance of its own in that system. A barline broken between two staves is broken there, and the next one is not. A name typed in the left margin is that system's; the instrument's own name, which every system shows, is changed on the instrument.
 
 So nothing changes out of sight, and what has changed is seen where it was changed.
 
@@ -57,9 +65,13 @@ With Option held on macOS, or Ctrl on Windows and Linux, the same gesture change
 
 **It counts in a drag, not in a click.** On Windows and Linux Ctrl-click also adds to a selection, or takes away from it. A press that moves is a drag, and one that does not is a click.
 
-### What There Is Only One Of
+### Global or Local by Nature
 
-An instrument's place in the score is the same in every system, and a page's margin runs past all of them. So moving, adding or deleting an instrument, and dragging a margin, changes every system, with the key or without it. What stands in one place only, as a column of notes does, has nowhere else to be changed, and there too the key makes no difference.
+The key decides where there is a choice, and there is not always one. Some editors, and some things on the page, are global or local by nature, and for them the key makes no difference:
+
+- **An editor reaches as far as what it edits.** The brackets and braces set in a layout's editor, in the Piece Window, are the layout's, and stand in every system.
+- **What is the same on every page is global.** An instrument's place in the score is the same in every system, a page's margin runs past all of them, and the page numbers are placed for all pages at once. Moving, adding or deleting an instrument, or dragging a margin, changes them all.
+- **What stands in one place is local.** A title stands where it is placed, and a column of notes has nowhere else to be changed.
 
 ### Seen Before It Is Made
 
@@ -93,14 +105,18 @@ The backend knows nothing of keys. It has an operation that makes a change in th
 
 ### Positive
 
-- One rule for everything on the page, and one meaning for the key throughout Ooloi.
+- One rule wherever there is a choice, and one meaning for the key throughout Ooloi.
 - The gesture made without a thought changes least.
 - One system can differ from the rest without the rest being touched.
 
 ### Negative
 
-- A bracket meant for the whole score needs the key when it is made on the page.
+- A bracket meant for the whole score needs the key when it is made on the page, though not in the layout's editor.
 - Option and Ctrl are not free for anything else in a drag on the page. The choice between the two ways of dragging a barline needs another means ([ADR-0055 H21](0055-Horizontal-Spacing.md#h21-barline-drag-modes)).
+
+## Open Items
+
+- **Preferences.** Which of these choices become preferences, of the application or of the piece. Settled by use.
 
 ## Related ADRs
 

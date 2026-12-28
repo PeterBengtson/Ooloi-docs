@@ -1183,7 +1183,9 @@ The event system therefore acts as connective tissue. It keeps subsystems decoup
 
 ### 5.4 Local and Global Changes: Option or Ctrl
 
-Most of what stands on a page stands there in every system, so every gesture on the page has to answer one question: does it change this system, or all of them? Ooloi has one answer for all gestures ([ADR‑0061](../ADRs/0061-Local-and-Global-Changes-in-the-User-Interface.md)). **A change is local, made where the user makes it. With Option held on macOS, or Ctrl on Windows and Linux, it is global, made in every system of the layout.** A new gesture follows this from the start, and never settles the question for itself.
+Most of what stands on a page stands there in every system, so a gesture on the page often has to answer one question: does it change this system, or all of them? Wherever there is that choice, Ooloi has one answer ([ADR‑0061](../ADRs/0061-Local-and-Global-Changes-in-the-User-Interface.md)). **A change is local, made where the user makes it. With Option held on macOS, or Ctrl on Windows and Linux, it is global, made in every system of the layout.** A new gesture that could be meant either way follows this.
+
+**What is intuitive comes first, and the rule gives way to it.** Where a gesture is plainly meant for the whole score, or plainly for one place, it does what is meant, and the key makes no difference. An editor reaches as far as what it edits: the brackets and braces set in a layout's editor, in the Piece Window, stand in every system. On the page too some things are global by nature, as an instrument's place, the margins and the page numbers are, and some are local, as a title is.
 
 **Read the key where the gesture brings it:**
 
@@ -2616,10 +2618,6 @@ The correct model: the renderer's `:middleware` function returns a spec that inc
 For nested custom component functions that call `tr` internally on keyword props, the `:locale` cache-buster pattern (see §9.8) must be used — `swap! identity` alone is not sufficient because cljfx skips re-invoking components whose props are identical.
 
 One-time materialisation (`cljfx/create-component` + `cljfx/instance` without a mounted renderer) is reserved for windows a re-render could not change: `show-confirmation!` — a blocking modal that returns synchronously via `.showAndWait` and has no ongoing lifecycle — the splash screen, and the collaboration palette, which carries no translated text. No other window uses it.
-
-### 13.11 A Change on the Page Is Local Unless Option or Ctrl Is Held
-
-A gesture on the page changes the system, the barline or the place it is made on. With Option held on macOS, or Ctrl on Windows and Linux, it changes every system of the layout. No gesture is global without the key, except on what there is only one of, such as an instrument's place in the score. See §5.4 and [ADR‑0061](../ADRs/0061-Local-and-Global-Changes-in-the-User-Interface.md).
 
 ---
 
