@@ -186,15 +186,18 @@ Reads resolve to `Musician` records in the layout's order (not the piece's). **`
 
 #### A layout never refers to what is gone
 
-**No operation leaves a layout referring to a musician or a stave the piece does not have.** A layout refers by id to its musicians, in `:musician-uuids`, and to staves, in the user's brackets and braces and in its barlines (`:brackets` and `:barlines`, [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md)). No musician, instrument or stave knows that a layout refers to it. Each operation keeps the references right by itself, by VPD and, where it has the piece in hand, in its object form, since a plugin may call any one of them; nothing is repaired afterwards.
+**No operation leaves a layout referring to a musician the piece does not have, or to a stave that none of the musicians it lists has.** A layout refers by id to its musicians, in `:musician-uuids`, and to staves, in its barlines (`:barlines`, [ADR-0059](0059-Instruments-Names-Brackets-Braces-and-Barlines.md)). No musician, instrument or stave knows that a layout refers to it. Each operation keeps the references right by itself, by VPD and, where it has the piece in hand, in its object form, since a plugin may call any one of them; nothing is repaired afterwards.
 
 | Operation | What it does about the references |
 |---|---|
-| `remove-musician`, `remove-instrument`, `remove-staff` | drops those to what is gone: from every layout where it is deleted from the piece, from the one layout where a musician is taken out of it. An id that something in the piece still has is kept, so that an instrument moved to another musician keeps its brackets |
+| `remove-musician`, `remove-instrument`, `remove-staff` | drops those to what is gone: from every layout where it is deleted from the piece, from the one layout where a musician is taken out of it. An id that something in the piece still has is kept, so that an instrument moved to another musician keeps what is said of its barlines |
 | `set-musician`, `set-instrument`, `set-staff`, `set-layout` | writes the same object back, edited, and throws where its id is not the one in that position. References to staves the edited object no longer has are dropped. On a layout, `set-musician` changes which musician the position refers to, and the references to the staves of the one no longer listed are dropped |
 | `add-layout`, `set-layout` | drops references to staves of musicians the layout does not list, and throws for an id that nothing in the piece has |
-| `add-musician`, `set-musician`, `set-brackets` and `set-barlines` on a layout, and the operations on its selected barlines | throws for an id that is no musician's, or no stave's, in the piece; `set-brackets` also for a stave of a musician the layout does not list |
+| `add-musician` and `set-musician` on a layout | throws for an id that is no musician's in the piece |
+| `set-barlines` on a layout, and the operations on its selected barlines | throws for an id that is no stave's of a musician the layout lists. `remove-barline-overrides` and `show-barlines`, which only take away, find nothing there to change |
 | `individuate` | throws on a musician, an instrument or a stave where a layout refers to it, or to one of its staves, and nothing else in the piece has that id. A copy just added passes |
+
+The user's brackets and braces, `:brackets`, refer to nothing by id. They describe instruments by what these say of themselves, and an operation that renames an instrument renames it there too ([ADR-0059 §The User's Changes, by Their Meaning](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#the-users-changes-by-their-meaning)).
 
 A refusal is thrown inside the transaction, so that nothing is written, and its message holds the id, the operation and the layout, since only the message reaches a client ([Polymorphic API Guide](../guides/POLYMORPHIC_API_GUIDE.md#error-surfacing-contract-response-data-client-side-throw)).
 

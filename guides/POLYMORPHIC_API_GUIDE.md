@@ -167,11 +167,12 @@ So `set-musician-uuids` (internal primitive) and `set-musician [:l n]` (public v
 
 ### A layout's references stay right
 
-A layout refers by id to its musicians, and to staves in its brackets and its barlines. You never have to tidy those references: every operation leaves them right by itself ([ADR-0053](../ADRs/0053-Piece-Window-and-Piece-Preferences.md#a-layout-never-refers-to-what-is-gone)).
+A layout refers by id to its musicians, and to staves in its barlines. You never have to tidy those references: every operation leaves them right by itself ([ADR-0053](../ADRs/0053-Piece-Window-and-Piece-Preferences.md#a-layout-never-refers-to-what-is-gone)).
 
 - **Removing** a musician, an instrument or a stave drops what the layouts said of its staves.
 - **Setting** one, with `set-musician`, `set-instrument`, `set-staff` or `set-layout`, writes the same object back, edited. It throws where the object's id is not the one in that position; to put another object there, remove the one and add the other. A musician set on a *layout* is the exception, since that only changes which musician the position refers to.
-- **Referring** to a musician or a stave the piece does not have throws, and nothing is written.
+- **Referring** to a musician the piece does not have, or to a stave that none of the layout's musicians has, throws, and nothing is written.
+- **Renaming** an instrument, with `set-name` or `set-instrument`, renames it in the layouts' brackets and braces, which describe instruments by name.
 
 There is no operation that sets a whole list of musicians, instruments, staves or layouts. Add, remove, reorder, copy and set them one at a time, and compose several into one step with [`SRV/atomic`](#remote-atomic-operations-srvatomic).
 
