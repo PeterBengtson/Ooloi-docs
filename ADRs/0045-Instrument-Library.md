@@ -163,6 +163,7 @@ Assigning an instrument from the library to a piece uses the library record dire
 | `:number` | integer or nil | `nil` | Ordinal for numbered parts: 1, 2, 3. Renders as `short-name + " " + number` → `"Fl. 1"`, `"Fl. 2"`. `nil` means unnumbered. |
 | `:language` | keyword or nil | `nil` | Language of name fields: `:it`, `:de`, `:fr`, `:en`, or any user-defined keyword. Open set — not limited to bundled languages. |
 | `:family` | keyword or nil | `nil` | Instrument family: `:woodwind`, `:brass`, `:strings`, `:percussion`, `:keyboard`, `:plucked`, `:voice`, `:other` |
+| `:subfamily` | keyword or nil | `nil` | What the instrument is within its family, whatever its size, key, language or notation: `:trombones` for every trombone, `:horns` for every horn. Any keyword will do, and every bundled instrument has one. The user does not edit it, as with the family: a copy keeps it, and renaming the instrument leaves it as it is. |
 | `:transposition` | map or nil | `nil` | Unified transposition data. `nil` for non-transposing instruments. See **Transposition** below. |
 | `:range` | map or nil | `nil` | Professional/full range: `{:low <pitch> :high <pitch>}`. Notes outside this range are coloured red in the frontend as a range warning. Uses ADR-0026 pitch strings. |
 | `:amateur-range` | map or nil | `nil` | Non-professional range: `{:low <pitch> :high <pitch>}`. Notes outside this range but within `:range` are coloured yellow. `nil` means no amateur range distinction. |
@@ -298,7 +299,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :flute-it :language :it
   :name "Flauto" :short-name "Fl."
-  :family :woodwind
+  :family :woodwind :subfamily :flutes
   :staves [(create-staff
              :clefs {:sounding {:default-clef :treble}
                      :written  {:default-clef :treble}})])
@@ -307,7 +308,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :piccolo-it :language :it
   :name "Flauto piccolo" :short-name "Fl. picc."
-  :family :woodwind
+  :family :woodwind :subfamily :flutes
   :transposition {:sounding->written [:down :perfect :octave]}
   :staves [(create-staff
              :clefs {:sounding {:default-clef :treble}
@@ -317,7 +318,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :piano-it :language :it
   :name "Pianoforte" :short-name "Pf."
-  :family :keyboard
+  :family :keyboard :subfamily :pianos
   :staves [(create-staff
              :clefs {:sounding {:default-clef :treble}
                      :written  {:default-clef :treble}})
@@ -329,7 +330,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :clarinet-bb-it :language :it
   :name "Clarinetto in Si♭" :short-name "Cl."
-  :family :woodwind
+  :family :woodwind :subfamily :clarinets
   :transposition {:sounding->written [:up :major :second]}
   :staves [(create-staff
              :clefs {:sounding {:default-clef :treble}
@@ -340,7 +341,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :bass-clarinet-bb-french-it :language :it
   :name "Clarinetto basso in Si♭" :short-name "Cl. b."
-  :family :woodwind
+  :family :woodwind :subfamily :clarinets
   :transposition {:sounding->written [:up :major :ninth]}
   :staves [(create-staff
              :clefs {:sounding {:default-clef :bass}
@@ -350,7 +351,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :horn-f-it :language :it
   :name "Corno in Fa" :short-name "Cor."
-  :family :brass
+  :family :brass :subfamily :horns
   :transposition {:sounding->written [:up :perfect :fifth]}
   :range        {:low "B1" :high "F5"}
   :amateur-range {:low "E2" :high "C5"}
@@ -363,7 +364,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :horn-f-old-notation-it :language :it
   :name "Corno in Fa" :short-name "Cor."
-  :family :brass
+  :family :brass :subfamily :horns
   :comment "Notazione antica"
   :transposition {:sounding->written [:up :perfect :fifth]
                   :clef-overrides {:bass {:sounding->written [:down :perfect :fourth]}}}
@@ -377,7 +378,7 @@ seeds a plain unison rather than restoring them. Undo is the route back.
 (create-instrument
   :id :quartertone-bb-tpt-en :language :en
   :name "Quarter-tone Trumpet in B♭" :short-name "Tpt."
-  :family :brass
+  :family :brass :subfamily :trumpets
   :transposition {:sounding->written [:up :major :second :cents 50]}
   :staves [(create-staff
              :clefs {:sounding {:default-clef :treble}
@@ -391,10 +392,10 @@ language map per instrument and no automatic translation. Instead, the bundled E
 copies of each instrument, one per supported language, each carrying a `:language` keyword:
 
 ```clojure
-{:id :flute-en :language :en :family :woodwind :name "Flute"  :short-name "Fl."  ...}
-{:id :flute-it :language :it :family :woodwind :name "Flauto" :short-name "Fl."  ...}
-{:id :flute-de :language :de :family :woodwind :name "Flöte"  :short-name "Fl."  ...}
-{:id :flute-fr :language :fr :family :woodwind :name "Flûte"  :short-name "Fl."  ...}
+{:id :flute-en :language :en :family :woodwind :subfamily :flutes :name "Flute"  :short-name "Fl."  ...}
+{:id :flute-it :language :it :family :woodwind :subfamily :flutes :name "Flauto" :short-name "Fl."  ...}
+{:id :flute-de :language :de :family :woodwind :subfamily :flutes :name "Flöte"  :short-name "Fl."  ...}
+{:id :flute-fr :language :fr :family :woodwind :subfamily :flutes :name "Flûte"  :short-name "Fl."  ...}
 ```
 
 The Instrument Library window filters by `:language`, showing only the entries the user wants to
@@ -720,7 +721,7 @@ All editing operations apply to the current selection. Write permission is requi
   order within each family.
 - **Reorder (drag)**: moves selected instruments within their family. Relative order of dragged
   instruments is preserved. Instruments cannot be dragged across families.
-- **Modifier-drag** (Option on macOS, Alt on other platforms): produces copies at the drop
+- **Modifier-drag** (Option on macOS, Ctrl on other platforms): produces copies at the drop
   position instead of moving the originals. Same duplication semantics as Duplicate (new UUID `:id`,
   `" (copy)"` suffix).
 
@@ -834,7 +835,7 @@ The [Examples](#examples) above show `create-instrument` constructor calls demon
 ```clojure
 {:id :flute-en
  :name "Flute" :short-name "Fl."
- :language :en :family :woodwind
+ :language :en :family :woodwind :subfamily :flutes
  :transposition nil
  :staves [{:clefs {:sounding {:default-clef :treble}
                    :written  {:default-clef :treble}}}]}
@@ -848,7 +849,7 @@ additional checks needed.
 ```clojure
 {:id :clarinet-bb-en
  :name "Clarinet in B♭" :short-name "Cl. in B♭"
- :language :en :family :woodwind
+ :language :en :family :woodwind :subfamily :clarinets
  :transposition {:sounding->written [:up :major :second]}
  :staves [{:clefs {:sounding {:default-clef :treble}
                    :written  {:default-clef :treble}}}]}
@@ -863,7 +864,7 @@ is derivable via `invert-transposition-direction`.
 ```clojure
 {:id :horn-f-old-notation-en
  :name "Horn in F" :short-name "Hn. in F"
- :language :en :family :brass
+ :language :en :family :brass :subfamily :horns
  :comment "Old notation"
  :transposition {:sounding->written [:up :perfect :fifth]
                  :clef-overrides {:bass {:sounding->written [:down :perfect :fourth]}}}
@@ -893,7 +894,7 @@ is expressed as `:clef-overrides {:bass {...}}`. At the call site, the active cl
 ```clojure
 {:id :violoncello-en
  :name "Violoncello" :short-name "Vc."
- :language :en :family :strings
+ :language :en :family :strings :subfamily :solo-violoncellos
  :transposition nil
  :range         {:low "C2"  :high "C6"}
  :amateur-range {:low "C2"  :high "G5"}
@@ -916,7 +917,7 @@ preferred for everything below the lowest auxiliary range.
 ```clojure
 {:id :bass-clarinet-french-en
  :name "Bass Clarinet" :short-name "B.Cl."
- :language :en :family :woodwind
+ :language :en :family :woodwind :subfamily :clarinets
  :comment "French notation"
  :transposition {:sounding->written [:up :major :ninth]}
  :staves [{:clefs {:sounding {:default-clef :bass}
@@ -933,7 +934,7 @@ variant uses bass clef for both and transposes only a major second.
 ```clojure
 {:id :piano-en
  :name "Piano" :short-name "Pno."
- :language :en :family :keyboard
+ :language :en :family :keyboard :subfamily :pianos
  :transposition nil
  :range {:low "A0" :high "C8"}
  :staves [{:clefs {:sounding {:default-clef :treble}

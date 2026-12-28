@@ -99,6 +99,21 @@ and cajón. Every other instrument has none, the tuned percussion and the cowbel
 space counts between the staves of a system, never from one system to the next
 ([ADR-0045 §Instrument Fields](../ADRs/0045-Instrument-Library.md#instrument-fields)).
 
+**Subfamilies** say what each instrument is within its family, whatever its size, key, language or
+notation: the clarinets in E♭, B♭ and A, the basset horn and the bass clarinet in either notation
+are all `:clarinets`. The 315 instruments have 120 between them:
+
+| Family | Subfamilies |
+|---|---|
+| Woodwinds | `:flutes` `:oboes` `:clarinets` `:saxophones` `:bassoons` `:recorders` `:chalumeaux` `:cornetts` `:crumhorns` `:shawms` `:sorduns` `:dulcians` `:duduks` |
+| Brass | `:horns` `:wagner-tubas` `:tenor-horns` `:mellophones` `:trumpets` `:cornets` `:flugelhorns` `:trombones` `:baritone-horns` `:euphoniums` `:tubas` `:ophicleides` `:serpents` `:sackbuts` |
+| Percussion | `:timpani` `:mallets` `:tubular-bells` `:crotales` `:kalimbas` `:glass-harmonicas` `:steel-pans` `:gongs` `:drums` `:tom-toms` `:rototoms` `:drum-kits` `:cymbals` `:triangles` `:tambourines` `:castanets` `:claves` `:wood-blocks` `:guiros` `:maracas` `:rutes` `:sleigh-bells` `:wind-chimes` `:bell-trees` `:vibraslaps` `:flexatones` `:cabasas` `:brake-drums` `:metal-junk` `:hammers` `:lions-roars` `:bongos` `:congas` `:timbales` `:agogos` `:djembes` `:tablas` `:cajons` `:wind-machines` `:anvils` `:slapsticks` `:ratchets` `:ships-bells` `:thunder-machines` `:cowbells` `:sirens` |
+| Other | `:bagpipes` `:shakuhachis` `:ocarinas` `:zithers` `:cimbaloms` `:kotos` `:shamisens` `:sitars` `:ouds` `:koras` `:bouzoukis` `:balalaikas` `:domras` `:electronics` |
+| Keyboards | `:pianos` `:organs` `:harpsichords` `:celestas` `:accordions` `:harmoniums` `:melodicas` `:harmonicas` `:ondes-martenot` `:theremins` `:mellotrons` `:synthesizers` `:clavichords` |
+| Plucked | `:harps` `:guitars` `:electric-basses` `:banjos` `:mandolins` `:ukuleles` `:lutes` |
+| Voices | `:choirs` `:solo-voices` `:narrators` |
+| Strings | `:solo-violins` `:solo-violas` `:solo-violoncellos` `:solo-double-basses` `:violins` `:violas` `:violoncellos` `:double-basses` `:viols` `:hurdy-gurdies` |
+
 ---
 
 ## Woodwinds

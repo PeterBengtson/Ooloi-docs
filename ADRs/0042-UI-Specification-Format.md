@@ -2568,3 +2568,4 @@ Frontend plugins reference Clojure vars directly — no serialization needed:
 - **ADR-0003:** Plugins - Plugin architecture requirements
 - **ADR-0043:** Frontend Settings - Application preferences system with registry-driven Settings window
 - **ADR-0053:** The Piece Window and Piece Preferences - The piece window consuming this format: title decorators, dynamic title, and the spec-fn window pipeline
+- **ADR-0061:** Local and Global Changes in the User Interface - How far a gesture on the page reaches, and the key that makes it global

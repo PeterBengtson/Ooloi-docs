@@ -28,6 +28,7 @@
    - [4.7 JavaFX Event Phases and the Interactive Control Guard](#47-javafx-event-phases-and-the-interactive-control-guard)
    - [4.8 Nested TitledPane Event Handling](#48-nested-titledpane-event-handling)
 5. [Event Architecture](#5-event-architecture)
+   - [5.4 Local and Global Changes: Option or Ctrl](#54-local-and-global-changes-option-or-ctrl)
 6. [The JAT Boundary](#6-the-jat-boundary)
    - [6.6 Teardown: Why the Application Does Not Drain the Pool](#66-teardown-why-the-application-does-not-drain-the-pool)
    - [6.7 Rendering and the JAT: Rules for the Score Viewport](#67-rendering-and-the-jat-rules-for-the-score-viewport)
@@ -1179,6 +1180,26 @@ At no point does the frontend attempt to predict engraving side effects. It perf
 Because events are explicit and category-based, the same mechanism works when the mutation originates from another collaborator across the network. The frontend does not distinguish between local and remote invalidation. The transport layer changes; the architectural contract does not.
 
 The event system therefore acts as connective tissue. It keeps subsystems decoupled, makes invalidation explicit, and allows rendering to remain a pure derivation of authoritative state.
+
+### 5.4 Local and Global Changes: Option or Ctrl
+
+Most of what stands on a page stands there in every system, so every gesture on the page has to answer one question: does it change this system, or all of them? Ooloi has one answer for all gestures ([ADR‑0061](../ADRs/0061-Local-and-Global-Changes-in-the-User-Interface.md)). **A change is local, made where the user makes it. With Option held on macOS, or Ctrl on Windows and Linux, it is global, made in every system of the layout.** A new gesture follows this from the start, and never settles the question for itself.
+
+**Read the key where the gesture brings it:**
+
+| The gesture | Where the key is read |
+|---|---|
+| A press and drag on the page | the `MouseEvent`: `.isAltDown` on macOS, `.isControlDown` elsewhere |
+| An icon dropped from a palette | the `DragEvent`, which has no modifier keys. The source offers `TransferMode/COPY_OR_MOVE`, and `.getTransferMode` gives `COPY` while the key is held |
+| Delete | the `KeyEvent`, as the `MouseEvent` |
+
+It is the key that copies in the windows ([ADR‑0053](../ADRs/0053-Piece-Window-and-Piece-Preferences.md#move-and-copy)). It is not the shortcut key: `.isShortcutDown` is Cmd on macOS, and in a click it adds to a selection (`ui.core.input`).
+
+**Read it at every event, not only at the press**, since the user can press or release it while dragging. Each update says the whole change, worked out from what stood before the drag, and never a step from the last one. Going from global to local then leaves the other systems as they were.
+
+**Say how far the change reaches before it is made**, in the popup beside the pointer and in the menu's own words, through `tr` as every string is.
+
+**Call the operation that is meant.** The backend has one that makes a change in the whole layout and one that makes it at one system, and knows nothing of keys.
 
 ---
 
@@ -2596,6 +2617,10 @@ For nested custom component functions that call `tr` internally on keyword props
 
 One-time materialisation (`cljfx/create-component` + `cljfx/instance` without a mounted renderer) is reserved for windows a re-render could not change: `show-confirmation!` — a blocking modal that returns synchronously via `.showAndWait` and has no ongoing lifecycle — the splash screen, and the collaboration palette, which carries no translated text. No other window uses it.
 
+### 13.11 A Change on the Page Is Local Unless Option or Ctrl Is Held
+
+A gesture on the page changes the system, the barline or the place it is made on. With Option held on macOS, or Ctrl on Windows and Linux, it changes every system of the layout. No gesture is global without the key, except on what there is only one of, such as an instrument's place in the score. See §5.4 and [ADR‑0061](../ADRs/0061-Local-and-Global-Changes-in-the-User-Interface.md).
+
 ---
 
 Taken together, these invariants create a frontend that is simultaneously:
@@ -2683,6 +2708,8 @@ The application's keyboard bindings, one row per assigned accelerator. The sourc
 | Cmd/Ctrl+I | Instrument Library | Window |
 | Cmd+, / Ctrl+, | Settings / Options | App menu (macOS) / Edit (Linux) / Tools (Windows) |
 | Cmd+Q / Ctrl+Q | Quit / Exit | App menu (macOS) / File (Linux: Quit; Windows: Exit) |
+
+Option on macOS, or Ctrl on Windows and Linux, held during a gesture is not in the catalogue, being no command's binding: on the page it makes a change in every system of the layout (§5.4), and in a drag of an instrument, a stave or a musician it makes a copy.
 
 ## Related Guides
 

@@ -978,7 +978,7 @@ Each update is a transaction, and the drag is one undo step however many transac
 
 ### H21: Barline drag modes
 
-Which of a barline drag's two modes ([User Inputs](#user-inputs)), the transfer between the measure and the next or the measure's own width, a drag takes by default, and how the other is chosen: a modifier key or a toggle.
+Which of a barline drag's two modes ([User Inputs](#user-inputs)), the transfer between the measure and the next or the measure's own width, a drag takes by default, and how the other is chosen: a toggle, or a modifier key other than Option and Ctrl, which make a change global ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)).
 
 ### H22: Minimum forms
 

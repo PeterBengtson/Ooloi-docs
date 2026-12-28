@@ -135,7 +135,7 @@ catch the other's mistake, which is why both halves are stated here together.
 | every node **except Piece** | `:settings` | — |
 | Piece | `:time-signatures` `:key-signatures` `:tempos` `:barline-types` `:family-barline-types` | `:id` `:title` `:musicians` `:layouts` `:settings` |
 | Musician | `:instrument-changes` | `:id` `:name` `:short-name` `:number` `:barline-break-before?` `:barline-break-after?` `:instruments` |
-| Instrument | `:key-signature-overrides` `:barline-types` `:next-id` | `:id` `:name` `:short-name` `:number` `:language` `:family` `:transposition` `:range` `:amateur-range` `:comment` `:staves` `:brackets` `:barline-break-before?` `:barline-break-after?` `:extra-space-above` `:extra-space-below` |
+| Instrument | `:key-signature-overrides` `:barline-types` `:next-id` | `:id` `:name` `:short-name` `:number` `:language` `:family` `:subfamily` `:transposition` `:range` `:amateur-range` `:comment` `:staves` `:brackets` `:barline-break-before?` `:barline-break-after?` `:extra-space-above` `:extra-space-below` |
 | Staff | `:measures` `:key-signature-overrides` `:clef-changes` `:barline-types` | `:id` `:name` `:short-name` `:clefs` `:num-lines` `:barline-break-before?` `:barline-break-after?` |
 | Layout | `:page-views` `:stack-formatters` `:barlines` | `:id` `:name` `:musician-uuids` `:sections` `:brackets` `:bracket-one-stave-sections?` |
 

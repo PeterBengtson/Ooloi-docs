@@ -125,7 +125,7 @@ In the visual hierarchy, what stands in a score or part is decided on the layout
 | Measure view | Nothing | Its closing barline's stretch across its own stave |
 | Page and stave views | Nothing | Nothing |
 
-Which brackets and braces stand is decided once for the layout, so a change to one of them, wherever it is made, is stored there and holds for all its systems. Each covers those of its staves that a system shows, since a stave silent throughout a system can be suppressed there ([B12](#open-items)). One that joins instruments, a section's, a group's or the user's, is not drawn in a system that shows only one of them, having nothing to join there. How one of them looks in one system, moved or reshaped there, is an adjustment to what is drawn. It is the user's data too, held with the view that draws it, and reformatting takes it in and never discards it ([ADR-0028 §Staleness](0028-Hierarchical-Rendering-Pipeline.md#a-stale-mark-names-work-it-never-licenses-discarding-an-adjustment)). How it follows when its measures move to another system is an open item ([B10](#open-items)).
+Which brackets and braces stand is decided for the layout, and a system can differ from it: a change is made in the system where the user makes it, and with Option or Ctrl held in every system ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)). Each covers those of its staves that a system shows, since a stave silent throughout a system can be suppressed there ([B12](#open-items)). One that joins instruments, a section's, a group's or the user's, is not drawn in a system that shows only one of them, having nothing to join there. How one of them looks in one system, moved or reshaped there, is an adjustment to what is drawn. It is the user's data too, held with the view that draws it, and reformatting takes it in and never discards it ([ADR-0028 §Staleness](0028-Hierarchical-Rendering-Pipeline.md#a-stale-mark-names-work-it-never-licenses-discarding-an-adjustment)). How it follows when its measures move to another system is an open item ([B10](#open-items)).
 
 ### What Decides
 
@@ -1018,6 +1018,7 @@ What follows for the commands and for what they store:
 - **What is to hold throughout is said of what it is true of**: the breaks of a musician, an instrument or a stave, a layout's sections, and the types that run through every stave, which the barline palette shows as pressed. Each can be found, read and changed, and a measure added later follows it.
 - **What is stored is what the user did, at the place where it was done.** Each stave and each two neighbouring staves have an entry of their own, so there is one place to look for what the user has changed, and one place to change it back.
 - **An entry can be found where it was made.** A hidden segment glows when it is selected, and the context menu offers Show there; it offers Remove Override wherever the user has joined or broken two staves, even where the entry has no effect at present.
+- **A global change is not hidden.** A bracket or a distance given to the whole layout is seen in every system, so a system added later has what the others show ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)).
 
 An entry for two staves is without effect while their types differ, or while a stave shown between them keeps them apart. It is kept, and holds again when they can be joined: it is the user's own choice for those two staves at that barline, and is never applied anywhere else.
 
@@ -1025,7 +1026,7 @@ The price is a step now and then: the final barline set again after a change to 
 
 ## Gestures on the Score Page
 
-What the user does to barlines and instruments on the score page, and in the editors, which follow it.
+What the user does to barlines and instruments on the score page, and in the editors, which follow it. Each of them is local, and with Option held on macOS, or Ctrl on Windows and Linux, reaches every system of the layout ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)).
 
 **A barline is made of segments**: one across each stave a system shows, and one between each two staves that stand together in it, whether drawn or not: the parts that [the layout's barlines](#the-layouts-barlines) have entries for. A click on a segment, or where one would fall, selects it; Shift-click selects the rectangle from the first selected to it, across barlines and staves; Cmd-click, Ctrl-click on Windows and Linux, adds or removes one. A rectangle holds the same staves and pairs at every barline, whatever a system suppresses. A click elsewhere clears the selection. There is one selection: selecting segments clears a selection of instruments, and the other way round.
 
@@ -1105,7 +1106,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 - **A section's bracket or brace stated on its instruments.** A score with long braces would need every instrument of every section changed.
 - **The order worked out from the size.** It would be right for every score but one whose larger brace stands outside.
 - **The user's changes named by the first and the last stave covered.** That writes down an order the layout already has. Moving the last stave to the top would leave a stave between them uncovered, and deleting it would lose the bracket, unless every operation that moves or removes a stave, an instrument or a musician rewrote the entries.
-- **Which brackets and braces stand, decided in each system's view.** A bracket removed would have to be removed in every system, and again in each system a later casting off adds.
+- **Which brackets and braces stand, decided in each system's view alone.** A bracket removed would have to be removed in every system, and again in each system a later casting off adds.
 - **A barline's type held as a time signature is.** A time signature holds until the next change; a barline's type is that barline's alone.
 - **The marks that end a movement held as a time signature is.** What holds until the next change is stored only where it differs from what is in force, so the second of two marks that say nothing more would be lost.
 - **Each movement's number stored.** A movement marked between two others would change every number after it, and a final barline would need an entry that could disagree with it.
