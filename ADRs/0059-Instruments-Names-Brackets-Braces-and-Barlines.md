@@ -425,7 +425,7 @@ A user has put a bracket around three woodwinds, `{:over [{:subfamily :flutes} {
 
 **An entry stays when its instruments go.** It draws nothing while the layout has none that it describes, and its mark stands again when they are put back, or others that fit the descriptions ([No Hidden State](#no-hidden-state)).
 
-**The descriptions follow the instruments.** An operation that renames an instrument renames it in the entries of every layout, the old name staying beside the new where others have it, and one that adds, removes or moves a stave keeps the positions in `:staves` on their staves, as in the instrument's own list. Where a deletion leaves one instrument of a name, that one loses its number ([ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md)), and the gesture changes the descriptions with it: what described it by its number describes number 1, and what described number 1 describes the number it had.
+**The descriptions follow the instruments.** An operation that renames an instrument renames it in the entries of every layout, the old name staying beside the new where others have it, and one that adds, removes or moves a stave keeps the positions in `:staves` on their staves, as in the instrument's own list. A gesture that gives or takes away numbers ([ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md)) changes the descriptions with them, so that each goes on describing the same instrument. Where a deletion leaves one instrument of a name, that one loses its number: what described it by its number describes number 1, and what described number 1 describes the number it had.
 
 #### When an Instrument Joins
 
@@ -439,6 +439,10 @@ An instrument put into the score, whether new, copied or moved there, is under a
 | Anywhere else | never |
 
 So a sub-bracket over two tenor trombones that leaves out the bass trombone takes in a third tenor and not an alto, and a flute put between two trombones divides their mark.
+
+**Several put in together** are taken one at a time, those nearest the mark first, each as if those not yet taken were not there. Two horns put below the last of two under a mark both join it. A horn put beyond a tuba does not, since it stands beside the tuba.
+
+An instrument that the mark describes by some of its staves is described whole where it is put between two that the mark covers.
 
 What joins is added to the entry's `:over`, or to its `:with`, and described no more widely than the entry describes its like: beside Horns 1 and 2 it is Horn 5. The gesture does this in its own step, as it gives the numbers ([ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md)). An operation called through the API adds nothing to an entry.
 

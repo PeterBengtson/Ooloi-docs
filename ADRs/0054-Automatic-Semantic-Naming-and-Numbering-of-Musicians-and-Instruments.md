@@ -82,7 +82,7 @@ The whole of numbering is governed by one invariant and two crossings.
 
 **The invariant: a number, once set, is never silently changed.** Automatic numbering only ever writes a number onto something that had none — it assigns to `nil`. It never rewrites an existing non-nil number to a different value, whether that number was placed by the automation or by the user's own hand. There is no lock and no record of who set a number; the protection is simply that the automation writes to `nil` and nowhere else. This is what lets the user override any number and trust it to stand.
 
-**The first crossing — one becomes two — is the only time an existing object is numbered.** Adding a second instrument of a name where exactly one existed, unnumbered, numbers *both*: the pre-existing one takes 1, the newcomer takes 2. Before, there was one of a kind and nothing to distinguish; after, there are two, and both must be told apart. This is a first assignment to each (each was `nil`), not a rewrite, so the invariant holds. Every later addition to an already-numbered kind touches nothing existing — the newcomer alone takes a number (§4).
+**The first crossing — one becomes two — is the only time an existing object is numbered.** Adding a second instrument of a name where exactly one existed, unnumbered, numbers *both*, in the order they stand in the piece: the upper one takes 1 and the lower one 2. Before, there was one of a kind and nothing to distinguish; after, there are two, and both must be told apart. This is a first assignment to each (each was `nil`), not a rewrite, so the invariant holds. Every later addition to an already-numbered kind touches nothing existing — the newcomer alone takes a number (§4).
 
 A lone flute carries no number:
 
