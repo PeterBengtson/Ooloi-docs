@@ -35,6 +35,7 @@ Brackets, braces, bars and sub-brackets are specified here in full, and the refe
     - [What an Entry Says](#what-an-entry-says)
     - [Where a Mark Stands](#where-a-mark-stands)
     - [When an Instrument Joins](#when-an-instrument-joins)
+    - [What a Gesture Changes](#what-a-gesture-changes)
   - [The Left Margin Stands Outside the System](#the-left-margin-stands-outside-the-system)
   - [Brackets](#brackets)
     - [A Bracket Clears the Ink Beside It](#a-bracket-clears-the-ink-beside-it)
@@ -139,9 +140,9 @@ Every question the left margin and the barlines answer has a default, and the ob
 | From the default up | Stated in | Counts in | Stands |
 | --- | --- | --- | --- |
 | Nothing | | every layout | |
-| A section's mark | the instruments' `:family`, which says what section each is in, and the layout's `:sections`, which says which families are sections and the kind of each | a layout organised in sections; a section of one instrument of one stave only where the layout's `:bracket-one-stave-sections?` is on | nearest the staves |
+| A section's mark | the instruments' `:family`, which says what section each is in, and the layout's `:sections`, which says which families are sections and the kind of each | a layout organised in sections; a section of one instrument of one stave only where the layout's `:brackets-over-one-stave?` is on | nearest the staves |
 | A group's mark | an entry with a `:group` in the `:brackets` of each instrument of the group ([Instrument Groups](#instrument-groups)) | a layout organised in sections, over two or more neighbours of one family that name the same group; over one instrument of one stave, as a section's | outside its section's mark, in the order of the instruments' lists, from the staves outwards |
-| An instrument's own mark | an entry without a `:group` in the instrument's `:brackets` | every layout; over one stave by itself where its entry has `:one-stave?` or the layout's `:bracket-one-stave-sections?` is on | outside its section's mark, in the order of the instrument's list, from the staves outwards |
+| An instrument's own mark | an entry without a `:group` in the instrument's `:brackets` | every layout; over one stave by itself where its entry has `:one-stave?` or the layout's `:brackets-over-one-stave?` is on | outside its section's mark, in the order of the instrument's list, from the staves outwards |
 | The user's change | the layout's `:brackets` | that layout alone | in the place of the mark it is about; where it is about none of those above, added outside everything it overlaps; an entry for one system, there, in place of one for every system ([The User's Changes](#the-users-changes-by-their-meaning)) |
 
 **A stave's type at a barline** ([A Barline's Type](#a-barlines-type)):
@@ -179,7 +180,7 @@ In orchestral music the woodwinds, the brass and the strings have a bracket each
 
 - **An instrument's family says what section it stands in** (`:family`). A section is the neighbouring instruments of one family.
 - **The layout says which families are sections, and what each stands under**: a bracket, a brace, a bar or a sub-bracket. Any family can be one, the percussion among them, and the strings can have a long brace or a bar where the woodwinds and the brass have brackets. Each section of two or more instruments stands under its kind, and a family the layout does not name has none. Barlines break wherever the section changes: between two sections, and between a section and a family the layout does not name. Between two families it does not name, they run through.
-- **A section of one stave stands under its kind where the layout says so.** A section of one instrument with one stave, a lone horn among the brass, has nothing to join, and by default no bracket; where the layout's Bracket sections of one stave is on, it stands under its section's kind as a larger section does, as some publishers' scores show it. A section of one instrument of several staves is left as it is, its own brace or bracket saying what it needs.
+- **A section of one stave stands under its kind where the layout says so.** A section of one instrument with one stave, a lone horn among the brass, has nothing to join, and by default no bracket; where the layout's Brackets and braces over one stave is on, it stands under its section's kind as a larger section does, as some publishers' scores show it. A section of one instrument of several staves is left as it is, its own brace or bracket saying what it needs.
 - **A layout is organised in sections where it names any.** By default it names none, and barlines run through from one family to the next. One that is put in sections starts with brackets on the woodwinds, the brass and the strings, for the user to change. Layouts of one piece can differ in this.
 - **An instrument can name a group within its section**, as the first and second violins do within the strings, by an entry in its own `:brackets` whose `:group` is a keyword, `:violins` for the violins ([How a group is formed](#brackets-and-braces-as-data)). In a layout in sections, two or more neighbours that name the same group stand under a bracket or brace of their own. The library gives an instrument the groups it starts with, and in a piece, where the instrument is its own copy, they can be changed.
 - **The user has the last word.** Any bracket or brace can be added, removed or changed, and the layout holds the change, as it holds the overrides of barlines. So a bracket is put around all the instruments of a chamber piece, the strings' bracket is made to begin below a solo violin that stands above them, and the trumpets and the trombones of a big band are given one each.
@@ -206,7 +207,7 @@ What stands in the left margin is stated in four fields, and each holds only wha
 | --- | --- | --- |
 | The instrument's `:brackets` | what stands over its own staves, or is shared with its neighbours | a list, from the staves outwards |
 | The layout's `:sections` | which families are sections, and what each stands under | a map from family to kind |
-| The layout's `:bracket-one-stave-sections?` | whether a mark stands over one stave by itself | a boolean, false by default |
+| The layout's `:brackets-over-one-stave?` | whether a mark stands over one stave by itself | a boolean, false by default |
 | The layout's `:brackets` | what the user has changed | a list, from the staves outwards |
 
 **An order is written down only where nothing else knows it.** Which of two brackets stands nearer the staves is known nowhere else, so brackets are always in a list. Which of two instruments stands higher is known by the layout, so no entry says it.
@@ -224,7 +225,7 @@ What stands in the left margin is stated in four fields, and each holds only wha
 
 - **A group is a run of neighbours with the same `:group`.** Two or more instruments next to each other in the layout, each holding an entry whose `:group` is the same keyword, are one group, and its bracket or brace covers all their staves.
 - **A group lies within its section.** The run ends where the family changes, so that neighbours of two families with the same `:group` are two runs.
-- **One instrument is no group.** An instrument none of whose neighbours holds an entry with its `:group` has nothing drawn for it, unless it has one stave and the layout's `:bracket-one-stave-sections?` is on.
+- **One instrument is no group.** An instrument none of whose neighbours holds an entry with its `:group` has nothing drawn for it, unless it has one stave and the layout's `:brackets-over-one-stave?` is on.
 - **An instrument without that `:group` splits the run.** Standing between two that have it, it leaves two runs, each a group only where it has two or more instruments.
 - **The topmost instrument's kind is drawn.** Where the instruments of a group give it different kinds, the group stands under the kind of the topmost instrument's entry.
 - **A group stands at the place furthest from the staves.** Where its instruments hold its entry at different places in their lists, the group stands at the furthest of those places.
@@ -303,10 +304,10 @@ In a layout whose strings are a section under a bracket, as here, the violins' b
 
 <img src="../img/braces_brackets/brackets-sections.png" width="150" alt="A flute, an oboe, a horn, a trumpet, the timpani, a gran cassa, a violin, violas and a cello: the woodwind, the brass and the percussion each under a bracket, the strings under a long brace">
 
-**The layout's `:bracket-one-stave-sections?`** is true where a mark stands over one stave by itself too: a section or a group of one instrument, or a mark whose other staves are gone or not shown ([Where a Mark Stands](#where-a-mark-stands)). It is false by default. A flute, an oboe, a horn, a violin and a cello, the woodwind, the brass and the strings each a section under a bracket: the horn, alone in its section, stands under none by default.
+**The layout's `:brackets-over-one-stave?`** is true where a mark stands over one stave by itself too: a section or a group of one instrument, or a mark whose other staves are gone or not shown ([Where a Mark Stands](#where-a-mark-stands)). It is false by default. A flute, an oboe, a horn, a violin and a cello, the woodwind, the brass and the strings each a section under a bracket: the horn, alone in its section, stands under none by default.
 
 ```clojure
-:bracket-one-stave-sections? false
+:brackets-over-one-stave? false
 ```
 
 <img src="../img/braces_brackets/brackets-one-stave-off.png" width="150" alt="The horn, alone among the brass, with no bracket">
@@ -314,7 +315,7 @@ In a layout whose strings are a section under a bracket, as here, the violins' b
 With it on, the horn stands under its section's bracket:
 
 ```clojure
-:bracket-one-stave-sections? true
+:brackets-over-one-stave? true
 ```
 
 <img src="../img/braces_brackets/brackets-one-stave-on.png" width="150" alt="The horn under a bracket of its own">
@@ -385,6 +386,8 @@ A mark describes each of its instruments as widely as it can without describing 
 
 **The order** is the list's, from the staves outwards. An entry about a section's, a group's or an instrument's own mark has that mark's place ([Nesting](#nesting)), and any other stands outside everything it overlaps. But each entry stands outside every earlier one it overlaps, so the list can give any order, whichever staves the marks cover. Where one section's mark is drawn out over another section, the upper section's stands nearer the staves.
 
+**An entry whose mark stands in several places** can be changed in one of them. That place then gets an entry of its own, and the old entry goes on describing the others. A gesture leaves every entry alone whose mark it doesn't touch.
+
 Where a layout's only strings are first and second violins, the strings' bracket and the violins' brace cover the same two staves, and the entries tell them apart. Without an entry, both stand:
 
 <img src="../img/braces_brackets/brackets-violins-both.png" width="150" alt="The two violins under the strings' bracket, their brace outside it">
@@ -408,7 +411,7 @@ Where a layout's only strings are first and second violins, the strings' bracket
 
 **Over one stave by itself** a mark stands where one of these holds:
 
-- **The layout's `:bracket-one-stave-sections?` is on.** It decides for every mark that has one stave to stand over, whether the others are deleted, taken out of the layout or not shown in the system. A mark the user has put over several instruments stands over one of them alone only where it joins none elsewhere.
+- **The layout's `:brackets-over-one-stave?` is on.** It decides for every mark that has one stave to stand over, whether the others are deleted, taken out of the layout or not shown in the system. A mark the user has put over several instruments stands over one of them alone only where it joins none elsewhere.
 - **The user has put the mark over that one stave.**
 - **The mark is an instrument's own, and its entry has `:one-stave? true`**, as a piano's has: where one of its two staves is hidden, the other keeps the brace.
 
@@ -446,6 +449,31 @@ An instrument that the mark describes by some of its staves is described whole w
 
 What joins is added to the entry's `:over`, or to its `:with`, and described no more widely than the entry describes its like: beside Horns 1 and 2 it is Horn 5. The gesture does this in its own step, as it gives the numbers ([ADR-0054](0054-Automatic-Semantic-Naming-and-Numbering-of-Musicians-and-Instruments.md)). An operation called through the API adds nothing to an entry.
 
+#### What a Gesture Changes
+
+A gesture puts a mark over some staves, drags an end of one, drags one past others, gives one another kind or removes it, in one system or in every one ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)). **What the user touches is what changes, there and nowhere else**: every other mark stands as it did.
+
+**What is seen decides what the mark then is:**
+
+- **Over a whole section or group, it is theirs**, so an instrument that comes to them comes under it. Dragged in until it covers one instrument, it is that instrument's, and the rest of the section has none until it is dragged out again.
+- **A mark put back is the one that was there.** Where the user has removed a section's, a group's or an instrument's own mark, one of its kind put over the same staves is that mark again, in its own place, and the list says nothing about it.
+- **Two of a section's marks are one when one is dragged over the other**, and two again when it is dragged back.
+- **An end dragged in leaves out the instruments that are seen to be left out**, and none that the system doesn't show.
+- **Dragged past others, it passes every place of what one entry says, or none of them.**
+
+| What the user does | What the list has |
+| --- | --- |
+| removes the strings' bracket, then puts a bracket over the strings | nothing |
+| puts a brace over all of the brass, which has its bracket | `{:family :brass}` and then `{:family :brass :kind :brace}` |
+| drags the woodwinds' bracket in to the flute alone | `{:over [{:name "Flute" :number 1}] :kind :bracket}` and `{:family :woodwind :kind :none}` |
+| drags the bracket of the first of two string orchestras down over the harp and the second | `{:family :strings :with [{:subfamily :harps}]}` |
+| drags it back | nothing |
+| has a sub-bracket over the horns, two of them above a trumpet and two below it, and drags the upper one down to the third horn | `{:over [{:name "Horn" :number 3} {:name "Horn" :number 4}] :kind :sub-bracket}` and `{:over [{:name "Horn" :number 1} {:name "Horn" :number 2} {:subfamily :trumpets} {:name "Horn" :number 3}] :kind :sub-bracket}`, both over the third horn |
+
+**The list says no more than it needs**, so a change that is taken back leaves nothing behind. Two things it doesn't keep, and only Undo brings them back: the order the user gave two marks that no longer meet, and the staves a system hides that a mark covered before it was one instrument's.
+
+The reference model's `bracket_changes` writes the list so, for each of these gestures.
+
 ### The Left Margin Stands Outside the System
 
 Brackets and braces stand wholly left of the system's opening line, a bracket's hooks excepted, which curl over the outer staves. Each is placed from the system's x, the opening line, so it follows the system wherever the page puts it, its place's inset among it ([ADR-0037 §Variable System Widths](0037-Measure-Distribution-Optimization.md#variable-system-widths)). Neither moves a spring, a note or a break: Stages 1 to 4 compute the same with or without them.
@@ -474,7 +502,7 @@ Two more kinds of mark stand where a bracket or a brace can: in an instrument's 
 - **A bar** is a bracket without hooks: a line Bracket thickness wide, Bracket distance from the opening line left of it, its ends level with the outer lines of the staves it covers. A string quartet can stand under one.
 - **A sub-bracket** is a thin line with a square hook at each end, standing where the older scores have a brace: outside the main bracket or the bar, over the first and second violins, or over each pair of a choir's or a wind section's players. Its line and its hooks are Sub-bracket thickness wide, by default the font's `subBracketThickness`. Each hook runs right from the line's left edge Sub-bracket hook length long, its outer edge level with the outer line, and the hooks' tips stand Sub-bracket distance from the opening line left of it, where nothing stands inside it. A sub-sub-bracket, for divisi, is a sub-bracket one level further out; nesting gives it.
 
-Neither runs past the staves, and neither clears the music beside it as a bracket's hooks do, since nothing of either curls over a stave. In nesting, a sub-bracket's ink is its line and its hooks, so the hooks' tips keep the minimum distance from whatever stands inside it, measured on the ink like every other mark's ([Nesting](#nesting)). Over a one-line stave alone a sub-bracket has no height, and is its hooks alone; a bar there has no ink.
+Neither runs past the staves, and neither clears the music beside it as a bracket's hooks do, since nothing of either curls over a stave. In nesting, a sub-bracket's ink is its line and its hooks, so the hooks' tips keep the minimum distance from whatever stands inside it, measured on the ink like every other mark's ([Nesting](#nesting)). Over a one-line stave alone, every mark is as tall as the barline there, from a space above the line to a space below it.
 
 A string quartet under a bar, and first and second violins under a sub-bracket outside the strings' bracket; each figure in this section is the drawing of the data above it, cut to the system's start, from the reference model, in Bravura:
 
@@ -604,7 +632,7 @@ The woodwinds under a bracket, with a sub-bracket over the two flutes, and the s
 
 ### Settings
 
-Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-0053 §Spacing Settings Show What They Can Move](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)), except Bracket sections of one stave, which decides what stands and is read with the layout. Distances are in stave spaces. Two defaults come from the font; the defaults marked as placeholders are to be checked against engraved scores. They stand in this order, under these names, wherever they are shown.
+Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-0053 §Spacing Settings Show What They Can Move](0053-Piece-Window-and-Piece-Preferences.md#spacing-settings-show-what-they-can-move)), except Brackets and braces over one stave, which decides what stands and is read with the layout. Distances are in stave spaces. Two defaults come from the font; the defaults marked as placeholders are to be checked against engraved scores. They stand in this order, under these names, wherever they are shown.
 
 | Setting | Default | What it is |
 | --- | --- | --- |
@@ -622,7 +650,7 @@ Each is read only in Stage 5 and moves neither a note nor a line break ([ADR-005
 | Brace extension | 0 | how far every brace's ends run past its outer lines, or short of them, from −1 to 1 |
 | Nested minimum distance | 0.4, a placeholder | the least white between a mark and what stands inside it |
 | Nested brackets and braces | as near as ink allows | each mark as near as its ink allows, or those of one level and kind in a straight column |
-| Bracket sections of one stave | off | whether a bracket or a brace stands over one stave by itself |
+| Brackets and braces over one stave | off | whether a bracket or a brace stands over one stave by itself |
 | Small brace scale X | 1.5 | how many times as wide as its proportions give the small brace is drawn |
 | Small brace scale Y | 1.2 | how many times as tall as its stave the small brace is drawn, about the stave's middle |
 | Small brace | 9.25, a placeholder | the span the small brace covers, from none |
@@ -1103,7 +1131,7 @@ The price is a step now and then: the final barline set again after a change to 
 
 ## Gestures on the Score Page
 
-What the user does to barlines and instruments on the score page, and in the editors, which follow it. Where a gesture could change one system or all of them, it changes the one, and with Option held on macOS, or Ctrl on Windows and Linux, all of them ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)).
+What the user does to barlines, to brackets and braces, and to instruments on the score page, and in the editors, which follow it. Where a gesture could change one system or all of them, it changes the one, and with Option held on macOS, or Ctrl on Windows and Linux, all of them ([ADR-0061](0061-Local-and-Global-Changes-in-the-User-Interface.md)).
 
 **A barline is made of segments**: one across each stave a system shows, and one between each two staves that stand together in it, whether drawn or not: the parts that [the layout's barlines](#the-layouts-barlines) have entries for. A click on a segment, or where one would fall, selects it; Shift-click selects the rectangle from the first selected to it, across barlines and staves; Cmd-click, Ctrl-click on Windows and Linux, adds or removes one. A rectangle holds the same staves and pairs at every barline, whatever a system suppresses. A click elsewhere clears the selection. There is one selection: selecting segments clears a selection of instruments, and the other way round.
 
@@ -1130,7 +1158,24 @@ What the user does to barlines and instruments on the score page, and in the edi
 
 **A barline's type is also given by a drop**: dropped on a barline, a type goes to every segment of it where none of its segments, or all of them, are selected, and to the selected segments alone where some are, so that one measure can close with different barlines on different staves; a selection of segments between staves alone counts as none, a gap having no type of its own. A type that goes to every segment is the piece's for that barline, and clears the staves', the instruments' and the families' own types there, so that the barline ends as asked; one that goes to the selected segments alone is each of their staves' own. Dropped on a barline that has selected segments, the type goes to every barline that has them, each in the same way; dropped on one that has none, to that barline alone.
 
-**The barline palette** holds the seventeen types' icons in one row: thin, double, thick, double thick, dashed, double dashed, dotted, tick, short, start repeat, end repeat, double repeat, winged start repeat, winged end repeat, winged double repeat, reverse final and final. The double repeat's icon shows the form its setting gives ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)), so that the palette shows what a drop draws. Dropped on a barline, an icon gives it its type, as above; and each is a button with two states, pressed where the piece runs its type through every stave (`:barline-joins-by-type`, [Barlines as Data](#barlines-as-data)), the final barline's alone by default, but the tick's and the short barline's, which have no pressed state, since neither is ever drawn between staves. It is a button for each type on a field, as the instrument palette's names are, with no title, and looks so wherever it appears: on the workbench, in Ooloi's editors and on the score page. The palette on the workbench is the template for the barline controls of Ooloi's editors.
+**The barline palette** holds the seventeen types' icons in two rows: thin, double, thick, double thick, dashed, double dashed, dotted, tick and short, and under them start repeat, end repeat, double repeat, winged start repeat, winged end repeat, winged double repeat, reverse final and final. The double repeat's icon shows the form its setting gives ([ADR-0055 §Barlines](0055-Horizontal-Spacing.md#barlines)), so that the palette shows what a drop draws. Dropped on a barline, an icon gives it its type, as above; and each is a button with two states, pressed where the piece runs its type through every stave (`:barline-joins-by-type`, [Barlines as Data](#barlines-as-data)), the final barline's alone by default, but the tick's and the short barline's, which have no pressed state, since neither is ever drawn between staves. It is a button for each type on a field, as the instrument palette's names are, with no title, and looks so wherever it appears: on the workbench, in Ooloi's editors and on the score page. The palette on the workbench is the template for the barline controls of Ooloi's editors.
+
+**A bracket or a brace is changed where it stands**, at the start of a system, whether the rule has put it there or the user. Its palette holds the four kinds, bracket, brace, bar and sub-bracket, with no pressed state.
+
+| Gesture | What it does |
+| --- | --- |
+| An icon dropped on a stave | the mark stands over that stave, outside whatever is there already; dropped between two staves, over both |
+| Either end dragged up or down | it covers the staves from its other end to the nearest one |
+| Dragged sideways past another that it overlaps | the two change places, closer to the staves or further out |
+| A context click | offers the three other kinds in its place, over the same staves, and Remove; where there are several systems, the same for all of them under In Every System |
+| A click | selects it |
+| Delete, or a drag off the staves | removes it |
+
+- **While it is dragged, it is drawn as it will be**, every step worked out from what stood before, and what is drawn when the button is released is what is kept. A drag called off leaves nothing behind.
+- **A popup beside the pointer says what will happen** before the button is released: that the mark will be removed, and, where there are several systems, whether the change is for this one or for every one. The key can be pressed and let go of as long as the drag lasts.
+- **A selected mark glows as a strip about itself**, as wide to either side as a barline's glow. There is one selection for brackets and braces, barlines, instruments and the strokes between systems.
+
+What each gesture leaves in the layout's list is under [What a Gesture Changes](#what-a-gesture-changes).
 
 **An instrument on the score page** follows [ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §4's grammar of drags, drops and deletions. An instrument dragged in from the Instrument Library shows a line in every system at the boundary between instruments where it would land, and dropped there it is a new musician in that place. An instrument's name is the handle for the instrument: a click selects it, glowing as the segments do, Shift-click and Cmd-click extending; dragged, its line shows where it would go, and it moves there; dragged off the score, deleted with Delete, or deleted from its menu, a context click on its name, it is deleted, guarded as ADR-0053 guards a deletion. The brackets, braces and barlines then follow the instruments as they stand.
 
@@ -1152,7 +1197,7 @@ What the user does to barlines and instruments on the score page, and in the edi
 14. **Brackets that end on the same stave end at the same height**, at whatever level they stand.
 15. **A bar's and a sub-bracket's ends lie on their outer lines**, at whatever level they stand, and a sub-bracket's hooks keep their length as it moves, unless they run on to the opening line.
 16. **The rule treats every kind alike.** Renaming the kinds, in the instruments, the sections and the user's changes alike, renames what stands and changes nothing else.
-17. **Bracket sections of one stave adds, and changes nothing else.** On, it adds the marks that have one stave to stand over; every other stands as it does without it.
+17. **The setting Brackets and braces over one stave adds, and changes nothing else.** On, it adds the marks that have one stave to stand over; every other stands as it does without it.
 18. **Breaks only add.** A break stated by a musician, an instrument or a stave never joins two staves, and removing one never breaks two.
 19. **The most specific type decides.** A stave's type at a barline is its own where it gives one, else its instrument's, else its family's, else the piece's, and thin where none does.
 20. **Staves of differing types are broken.** Two neighbouring staves whose types differ at a barline are never joined there, whatever the user's entries and the types forced to join say.
@@ -1217,7 +1262,7 @@ The reference model's allocation cases hold the bracket's and the brace's values
 - A solo violin directly above the strings stands under their bracket until the user changes it.
 - The room for the names is not recomputed when a name changes, so a name made longer can be broken over lines until the user sets the room again.
 - A mark described widely takes in what is added later: a sub-bracket over all the oboes stands over an English horn put beside them, and over two oboes of a stage band.
-- Where Bracket sections of one stave is on, a single stave of orchestral violins has the violins' brace as well as the strings' bracket, since nothing tells it from one whose neighbours have been deleted.
+- Where Brackets and braces over one stave is on, a single stave of orchestral violins has the violins' brace as well as the strings' bracket, since nothing tells it from one whose neighbours have been deleted.
 - Barlines are named by the measures they close, and a bracket's change in one system by the measure that system begins with, so an edit that inserts or deletes measures has to move the piece's types and the layouts' entries after it, as it has to move the layouts' locks.
 
 ## Open Items
