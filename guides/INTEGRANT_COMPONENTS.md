@@ -608,7 +608,7 @@ If the new component is reached from a `shared/ops/` impl during a gRPC request 
 
 ### Test utility namespaces
 
-Ooloi's test utilities are split into eight namespaces across three source roots under `shared/test/util/`. The split is enforced by the classpath: backend tests load only what their test profile maps in, so backend-only tests cannot accidentally load frontend-coupled helpers.
+Ooloi's test utilities are split into nine namespaces across three source roots under `shared/test/util/`. The split is enforced by the classpath: backend tests load only what their test profile maps in, so backend-only tests cannot accidentally load frontend-coupled helpers.
 
 | Namespace | File location | Source root | Auto-discovered by Midje in |
 |---|---|---|---|
@@ -618,6 +618,7 @@ Ooloi's test utilities are split into eight namespaces across three source roots
 | `util.frontend` | `shared/test/util/frontend/util/frontend.clj` | `util/frontend` | shared, frontend |
 | `util.robot` | `shared/test/util/frontend/util/robot.clj` | `util/frontend` | shared, frontend — `javafx.scene.robot.Robot` helpers for real OS input (focus, clicks, drags) |
 | `util.macos-windows` | `shared/test/util/frontend/util/macos_windows.clj` | `util/frontend` | shared, frontend — reads true window stacking order from macOS; required lazily, never at top level (see its namespace docstring) |
+| `util.window-surface` | `shared/test/util/frontend/util/window_surface.clj` | `util/frontend` | shared, frontend — has JavaFX clear the surface of a window that has grown, in a Java of its own, and gives its exit code; for Macs alone |
 | `util.instrument-library` | `shared/test/util/backend/util/instrument_library.clj` | `util/backend` | shared; reachable from backend via :resource-paths |
 | `util.filesystem` | `shared/test/util/backend/util/filesystem.clj` | `util/backend` | shared; reachable from backend via :resource-paths |
 

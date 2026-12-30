@@ -1673,7 +1673,7 @@ The notification component (`ooloi-notification` in `ooloi.frontend.ui.core.cljf
 
 **Overlay geometry, and why the stack is bounded.** Each notification occupies a **slot** — a `VBox` whose preferred height is one notification's minimum height plus the inter-notification spacing, carrying a square `Rectangle` clip bound to its own width and height, and animating its `maxHeight` from zero on entrance. The slots stack inside a single overlay `VBox` held by an always-on-top `Popup`. In the default bottom-right position the newest slot is inserted at index 0 and the Popup's anchor tracks the `VBox`'s height, so the stack grows *upward* from the corner with its lower edge pinned.
 
-**Why the Popup's size follows its contents.** The Popup is exactly as large as the notifications it holds: no height when there are none, growing and shrinking with its slots. A Popup of fixed size covers its corner of the screen whether or not anything is showing, and takes the clicks meant for the windows beneath it. The slots animate their height so that the stack moves rather than jumps: an arriving notification's space opens before it fades in, and a leaving one fades out before its space closes, so the others glide into place. Both make the Popup's native window change size many times per notification. On macOS that exposes a defect in JavaFX's Metal swap chain, which Ooloi corrects in JavaFX rather than by keeping the Popup still ([ADR-0005](0005-JavaFX-and-Skija.md) §Correcting a Defect in JavaFX).
+**Why the Popup's size follows its contents.** The Popup is exactly as large as the notifications it holds: no height when there are none, growing and shrinking with its slots. A Popup of fixed size covers its corner of the screen whether or not anything is showing, and takes the clicks meant for the windows beneath it. The slots animate their height so that the stack moves rather than jumps: an arriving notification's space opens before it fades in, and a leaving one fades out before its space closes, so the others glide into place. Both make the Popup's native window change size many times per notification. On macOS that exposes two defects in JavaFX's Metal pipeline, which Ooloi corrects in JavaFX rather than by keeping the Popup still ([ADR-0005](0005-JavaFX-and-Skija.md) §Correcting a Defect in JavaFX).
 
 That geometry is why the number of notifications is capped rather than left to grow. Beyond the screen's capacity the topmost slots — the newest — are pushed above the screen edge, where they cannot be read or dismissed until the ones below them have been. An unbounded stack therefore displays *less* than a bounded one, behind an always-on-top column occupying that side of the screen. The bound is applied where notifications enter the registry, and counts only those that wait to be dismissed; see [ADR-0017](0017-System-Architecture.md) §Surfacing Unexpected Runtime Failures for the suppression rules that go with it.
 
@@ -1880,6 +1880,11 @@ manipulation. What it must handle are the three things the UA stylesheet cannot 
 - **Notification severity.** The notification overlay Stage picks up the global UA theme like any
   other Scene. Its severity colours are applied inline to the skin's container node, and are token
   references, so they re-resolve without intervention.
+
+The native window behind a Stage needs nothing from this pass. On macOS `build-window!` gives it the
+colour of the root's background and has it follow that background, so it changes when the stylesheet
+does. It shows for a frame or two in the new strip whenever a window is made larger, because JavaFX's
+Metal pipeline paints after macOS has enlarged the window, and left to JavaFX it is white.
 
 The rule that generalises: **anything that cannot be expressed as a token is a propagation
 obligation.** Every entry in the list above exists because something escaped the token system, and

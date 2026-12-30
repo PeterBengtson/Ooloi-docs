@@ -169,22 +169,23 @@ The realistic prospects, in rough order of likelihood:
 
 Going past the toolkit can also mean going into it. Where JavaFX has a defect that crashes Ooloi, no release Ooloi can move to fixes it, and nothing outside JavaFX avoids it without giving up Ooloi's own behaviour, Ooloi carries a corrected copy of the JavaFX class concerned, for as long as JavaFX has the defect.
 
-**One class is corrected: `com.sun.prism.mtl.MTLSwapChain`**, in JavaFX 27's Metal pipeline, the default on macOS. Glass replaces a window's Metal surface whenever the native view's live size changes. The swap chain wraps a new surface only when the size it last recorded changes, and its wrapper does not keep the surface it wraps alive. When the live size changes before the recorded one does, the swap chain draws through a surface that no longer exists, and the JVM dies with SIGSEGV in `objc_msgSend`, called from `MTLContext.nUpdateRenderTarget` and `MTLSwapChain.createGraphics`. OpenJDK has the defect as JDK-8397888. Any window that changes size can provoke it. Ooloi's notification overlay changes size with every notification, by design ([ADR-0042](0042-UI-Specification-Format.md) §Overlay geometry), and the crash comes during start-up, while the overlay and the first window appear.
+**Two classes are corrected**, both in JavaFX's Metal pipeline, the default on macOS. The pipeline records a window's size apart from the surface macOS gives the window, and the two can differ while a window changes size.
 
-**The correction** keeps the address of the surface the swap chain wraps, and `lockResources` returns true when the window's surface is no longer that one at the same recorded size. That is JavaFX's own path for a lost surface: the caller builds a new Presentable, which wraps the current surface and repaints the whole scene. An ordinary resize goes JavaFX's own way. The copy differs from JavaFX's file in three places, each marked `Ooloi`.
+- **`com.sun.prism.mtl.MTLSwapChain`** never draws through a surface the window no longer has. When the surface has been replaced at the same recorded size, it asks for a new Presentable, which wraps the current surface and repaints the whole scene.
+- **`com.sun.prism.mtl.MTLRTTexture`** has the GPU clear a window's surface, over the whole of it, whatever size is recorded for the window.
+
+Everything else in the two classes is JavaFX's own.
 
 **Why not otherwise:**
 
-- Waiting for a JavaFX release that fixes it leaves the application crashing until then.
-- The ES2 pipeline hides the defect and gives up Metal, the native path on Apple Silicon ([ADR-0050](0050-Platform-Support-Policy.md) §GPU Rendering Path).
+- Waiting for a JavaFX release that fixes them leaves the application crashing until then.
+- The ES2 pipeline hides the defects and gives up Metal, the native path on Apple Silicon ([ADR-0050](0050-Platform-Support-Policy.md) §GPU Rendering Path).
 - A notification overlay of fixed size takes the clicks in its corner of the screen, and one that does not animate loses its movement. Either way every other window that changes size stays exposed.
 - Keeping Ooloi's own resizes away from the paint does nothing for a window the user or the window system resizes.
 
-**How it is carried.** The source is `frontend/src/main/java/com/sun/prism/mtl/MTLSwapChain.java`, named in the `:java-source-paths` of the frontend and shared projects. Compiled into the project's `target/`, it comes before the JavaFX jars on the classpath, so the class loader takes it in their place. The application's jar holds only Ooloi's copy of the class, and the corrected source beside it. The file keeps Oracle's copyright header and its licence, GPL version 2 with the Classpath exception, under which a distribution of Ooloi that contains the corrected class makes that file's source available.
+**How they are carried.** The frontend and shared projects compile the copies on a Mac alone, the only platform where JavaFX has the Metal pipeline, and the copies take the place of JavaFX's classes in the application. Each is written against one version of JavaFX, and is made again from the new version's file at an upgrade for as long as the defect is there. The files keep Oracle's copyright header and its licence, GPL version 2 with the Classpath exception, under which a distribution of Ooloi that contains the corrected classes makes those files' source available.
 
-**The guards.** `ooloi.frontend.mtl-swap-chain-test` and `ooloi.shared.mtl-swap-chain-test` hold that each project's class loader takes Ooloi's copy, that JavaFX is the version the copy is written against, and that the correction asks for a new Presentable when the surface has been replaced at the same size. Each fact says above it what to do when it fails. The version fact fails on the day JavaFX is upgraded, and says how to tell whether the copy can go. `shared/dev/metal_crash_loop.clj` starts and stops the graphical application until it crashes; given JavaFX's own class, it reproduces the crash within a few hundred starts on an Apple Silicon Mac.
-
-**When it goes.** When a JavaFX release fixes JDK-8397888, Ooloi moves to it, and the copy goes with its source-path entries and its tests.
+**When they go.** Each copy goes when Ooloi moves to a JavaFX release that corrects its defect.
 
 ## Theme Implementation
 

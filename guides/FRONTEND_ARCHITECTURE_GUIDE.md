@@ -42,9 +42,14 @@
     - [12.5 Test Isolation Infrastructure](#125-test-isolation-infrastructure)
       - [The Keyboard Does Nothing Until a Window Is Clicked](#the-keyboard-does-nothing-until-a-window-is-clicked)
       - [Java Dies in `objc_msgSend` During Start-Up](#java-dies-in-objc_msgsend-during-start-up)
+      - [Java Dies in `agxaAssertBufferIsValid` When a Window Grows](#java-dies-in-agxaassertbufferisvalid-when-a-window-grows)
 13. [Architectural Invariants](#13-architectural-invariants)
 14. [Concluding Perspective](#14-concluding-perspective)
 - [Appendix: Key Bindings](#appendix-key-bindings)
+- [Appendix: Upgrading JavaFX](#appendix-upgrading-javafx)
+  - [Corrections That Go When JavaFX Is Fixed](#corrections-that-go-when-javafx-is-fixed)
+  - [What Stays, and an Upgrade Can Break](#what-stays-and-an-upgrade-can-break)
+  - [Going Through an Upgrade](#going-through-an-upgrade)
 
 ---
 
@@ -2376,6 +2381,22 @@ own class, which on an Apple Silicon Mac crashes within a few hundred starts.
 On an Intel Mac every `lein` JVM and the bundle use the ES2 pipeline (`-Dprism.order=es2`), so the
 Metal swap chain does not run there.
 
+#### Java Dies in `agxaAssertBufferIsValid` When a Window Grows
+
+The JVM ends with SIGSEGV in `agxaAssertBufferIsValid` on the thread `QuantumRenderer-0`, with
+`MTLRTTexture.nInitRTT` called from `MTLSwapChain.createGraphics`, and leaves an `hs_err_pid` file in
+the project folder. A suite run exits with 134 and no Midje verdict, and the namespaces after the one
+running never run. It comes when JavaFX clears the surface of a window that has just grown, such as
+the notification overlay when several notifications arrive at once.
+
+It is another defect in JavaFX 27's Metal pipeline, which Ooloi corrects in its own copy of
+`com.sun.prism.mtl.MTLRTTexture` ([ADR-0005](../ADRs/0005-JavaFX-and-Skija.md) §Correcting a Defect
+in JavaFX). If it comes back, either the copy is not the class Java uses or JavaFX has changed
+beneath it. `ooloi.frontend.mtl-rt-texture-test` and `ooloi.shared.mtl-rt-texture-test` hold both,
+and each fact says what to do when it fails. Starting and stopping the application is no way to look
+for it, because the fault usually goes unnoticed. `util.window-surface` provokes it at once, and its
+docstring says how to run it by hand.
+
 #### Waiting for Window Lifecycle Events
 
 Window opens and closes are asynchronous: the `window-request` facade publishes to `:window-requests`, the UI Manager's subscriber runs `show-window!` / `close-window!` on the JAT, and those publish `:window-opened` / `:window-closed` on `:window-lifecycle` only when they complete. A *close* is doubly deferred, even when `close-window!` is called directly — it runs the fade-out animation first and removes the window from the registry (and publishes `:window-closed`) only in the fade's `on-complete`, and for a piece window only once the windows it owns have closed too. A test that reads the registry immediately after triggering a show or close races that pipeline.
@@ -2708,6 +2729,43 @@ The application's keyboard bindings, one row per assigned accelerator. The sourc
 | Cmd+Q / Ctrl+Q | Quit / Exit | App menu (macOS) / File (Linux: Quit; Windows: Exit) |
 
 Option on macOS, or Ctrl on Windows and Linux, held during a gesture is not in the catalogue, being no command's binding: on the page it makes a change in every system of the layout (§5.4), and in a drag of an instrument, a stave or a musician it makes a copy.
+
+## Appendix: Upgrading JavaFX
+
+Ooloi corrects some of JavaFX's faults and relies on some of its internal classes, nearly all of it on macOS. An upgrade can make a correction unnecessary, or break one without a word: a copied class that is out of date still compiles and still passes the facts about what it corrects. This appendix lists what to go through. JavaFX is version 27.0.1.1.
+
+### Corrections That Go When JavaFX Is Fixed
+
+| What Ooloi does | What happens without it | Where | It can go when |
+|---|---|---|---|
+| Its own copy of `MTLSwapChain` | Java dies as windows appear (JDK-8397888) | `frontend/src/main/java` | the bug is fixed in the new version |
+| Its own copy of `MTLRTTexture` | Java dies when a window has grown (no report at OpenJDK) | `frontend/src/main/java` | the constructor no longer gives `nInitRTT` an array of the recorded size, or `initRTT` in `MetalRTTexture.m` no longer copies as many pixels as the surface has |
+| On a Mac, starts Java with `-Dprism.maxTextureSize=8192` | a window over 4096 pixels stays blank, as on a 5K or 6K display (JDK-8396142) | `:jvm-opts` in `frontend/project.clj` and `shared/project.clj`, and `ooloi.shared.build` | with the option set to 1024, windows on a Retina display are drawn all the same |
+| On a Mac, gives the native window the theme's background colour | the edges flicker white when a window is made larger | `follow-background!` in `window.clj` | without the call, in the dark theme, dragging a window larger shows no white |
+| On an Intel Mac, uses the ES2 pipeline (`-Dprism.order=es2`) | Java dies in the Metal pipeline | the same places as the texture size | the Metal pipeline has been seen to hold there; Ooloi supports no Intel Macs |
+
+OpenJDK plans its fixes for JDK-8397888 and JDK-8396142 for JavaFX 28. A plan is not a fix: look at the bug, and then try it. [ADR-0005](../ADRs/0005-JavaFX-and-Skija.md) §Correcting a Defect in JavaFX has the reasons for the two copies.
+
+### What Stays, and an Upgrade Can Break
+
+| What Ooloi relies on | For what | Held by |
+|---|---|---|
+| `com.sun.glass.ui.Window` and `com.sun.javafx.stage.WindowHelper`, which JavaFX does not publish | reaching the native window: its colour, and that the two hidden windows cannot take the focus | `ui-manager.window-test`, `stacking-order-robot-test` |
+| Raising every window again after one is shown, because JavaFX rearranges them on macOS | the stacking order | `stacking-order-robot-test` |
+| Disabling About and Settings again after a dialog is shown, because JavaFX rebuilds the native menu | the menu while a dialog is open | `modal-menu-gate-test` |
+| Giving the focus back to a piece when the picker has closed, because macOS gives it to the owner | the window in front after Open | `file-menu-test` |
+| NSMenuFX and JFA, which build on JavaFX's own menus | the application menu on macOS | `menus.native-test`, `modal-menu-gate-test` |
+
+### Going Through an Upgrade
+
+1. Read the new version's release notes, and look up the bugs named above on [bugs.openjdk.org](https://bugs.openjdk.org).
+2. Change the version of `javafx-base`, `javafx-controls` and `javafx-graphics` in `shared/project.clj`, and in both places in `frontend/project.clj`: the dependencies and the `:test` profile. The backend uses no JavaFX.
+3. Run `mtl-swap-chain-test` and `mtl-rt-texture-test` in both projects. Their version facts fail, as they are meant to. The comment above each says what to do with its class.
+4. Compare JavaFX's two files in the old version and the new. An update release has its source in the repository of its line, such as `openjdk/jfx27u`, and a first release in `openjdk/jfx`. Where a class is still faulty, make the copy again from the new file, with the places marked `Ooloi`. Then change the version in the copy's header, in the four version facts and in the path in `metal_crash_loop.clj`.
+5. Go through the first table, and remove what is no longer needed, with its tests and its documentation.
+6. Run the tests in both tables and the facts that drag with the real mouse, and then the full suites of frontend and shared.
+7. Build the application and look at it: several notifications at once, windows dragged larger in the dark theme, full screen, and the menus with a dialog open.
+8. Change the version named in this appendix.
 
 ## Related Guides
 
