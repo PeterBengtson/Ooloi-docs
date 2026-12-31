@@ -283,9 +283,10 @@ Determines whether a note needs a printed accidental by comparing:
 Key signatures are stored in the `Piece` record as a `ChangeSet` on the `:key-signatures` field. This allows key signatures to change at any rhythmic position in the piece.
 
 Key signature changes can occur:
-- At any beat position within a measure
+- At any point within a measure
 - Multiple times within the same measure
-- At any `[measure beat]` position supported by the ChangeSet system
+
+A position is `[measure beat]`: the measure counted from 0, and the beat the distance from the measure's start in whole notes, a whole number or a fraction. The measure alone means its beat 0.
 
 ```clojure
 ;; Set G major at the beginning
@@ -294,8 +295,8 @@ Key signature changes can occur:
 ;; Change to E minor at measure 16, beat 0
 (set-key-signature piece [16 0] (create-key-signature :mode :minor :tonic "E"))
 
-;; Change to D major at measure 16, beat 3 (mid-measure change)
-(set-key-signature piece [16 3] (create-key-signature :mode :major :tonic "D"))
+;; Change to D major in the middle of measure 16, a half note in
+(set-key-signature piece [16 1/2] (create-key-signature :mode :major :tonic "D"))
 ```
 
 **Rationale:**

@@ -569,6 +569,8 @@ This demonstrates how domain expertise can translate directly to programming cap
 
 ## Type System Foundations
 
+[ADR-0023](../ADRs/0023-Data-Model.md) decides what the model is made of: what is a record and what a plain map, what a trait is, and why no operation belongs to a type. This chapter shows how to use it.
+
 ### Musical Traits and What They Mean
 
 Ooloi organizes musical elements using **traits** - capabilities that determine what operations work with each type. Understanding these traits helps you know which API operations are available for each musical element.
@@ -795,7 +797,7 @@ The **VPD vs object dispatch** is the foundation of Ooloi's polymorphic architec
 
 The piece holds the key signatures; an instrument and a stave each hold a sparse change set of overrides, and the effective key at a position is the first one found from stave to instrument to piece. A musician holds neither.
 
-`nil` given to an override ends it: from there on, the level below is in force again. The piece is the bottom level, so its own key signatures, time signatures and tempos refuse `nil`, and it always keeps a key signature and a time signature at its start ([ADR-0034](../ADRs/0034-Key-Signature-Architecture.md#overrides-on-an-instrument-or-a-stave)).
+`nil` given to an override ends it: from there on, the level below is in force again. Likewise, `nil` as a clef change gives the stave its own clef again. The piece is the bottom level, so its own key signatures, time signatures and tempos refuse `nil`, and it always keeps a key signature and a time signature at its start ([ADR-0034](../ADRs/0034-Key-Signature-Architecture.md#overrides-on-an-instrument-or-a-stave)).
 
 ### Automatic Transaction Management
 
@@ -852,9 +854,9 @@ VPD mutators ALWAYS return the piece; VPD getters return the value they read:
       instrument (api/add-staff instrument staff)]        ; Returns modified instrument (not piece)
   ...)
 
-;; Exception: Settings operations that modify the piece
-(let [piece (api/set-tempo piece 0 {:bpm 120})]         ; Returns piece (tempo stored ON piece)
-  piece)  ; Works because tempo is a piece-level setting
+;; Where the piece itself is what was changed, the piece comes back
+(let [piece (api/set-tempo piece 0 {:bpm 120 :beat-unit 1/4})]
+  piece)
 ```
 
 **Why this matters:**

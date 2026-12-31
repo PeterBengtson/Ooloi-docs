@@ -184,7 +184,7 @@ The system's concurrency model, powered by Clojure's STM and enhanced by Specter
 |---------|-------------|-----------|-----|
 | Vector Path Descriptors (VPDs) | Addressing mechanism for navigating the nested piece structure | [`ops/vpd.clj`](/shared/src/main/clojure/ooloi/shared/ops/vpd.clj), [`VPDs.md`](../guides/VPDs.md) | [ADR-0008](../ADRs/0008-VPDs.md) |
 | Pure Tree Structure | Hierarchical representation of musical elements with ID-based references | [`models/musical/piece.clj`](/shared/src/main/clojure/ooloi/shared/models/musical/piece.clj) | [ADR-0010](../ADRs/0010-Pure-Trees.md) |
-| **Shared Model Contracts** | Unified data models and interfaces across frontend/backend | [`shared/models/`](/shared/src/main/clojure/ooloi/shared/models/), [`interfaces.clj`](/shared/src/main/clojure/ooloi/shared/interfaces.clj) | [ADR-0023](../ADRs/0023-Shared-Model-Contracts.md) |
+| **Data Model** | One semantic model for frontend and backend: records, maps, traits, and operations that belong to no type | [`shared/models/`](/shared/src/main/clojure/ooloi/shared/models/), [`interfaces.clj`](/shared/src/main/clojure/ooloi/shared/interfaces.clj) | [ADR-0023](../ADRs/0023-Data-Model.md) |
 | Software Transactional Memory | Thread-safe concurrent operations using Clojure's STM | Used throughout with `ref` and `dosync` | [ADR-0004](../ADRs/0004-STM-for-concurrency.md) |
 | Plugin Architecture | Extensible system supporting plugins in any JVM language | Core interfaces in backend | [ADR-0003](../ADRs/0003-Plugins.md) |
 | Shared Structure | Handling elements that span across the musical piece tree | [`ops/attachment_resolver.clj`](/shared/src/main/clojure/ooloi/shared/ops/attachment_resolver.clj) | [ADR-0011](../ADRs/0011-Shared-Structure.md) |

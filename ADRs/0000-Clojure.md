@@ -47,6 +47,7 @@ We will use Clojure as the primary programming language for developing Ooloi, bo
 
 6. Data-Oriented Design:
    - Clojure's focus on data and its manipulation aligns well with representing musical scores as data structures.
+   - Multimethods and `derive` give polymorphism without object orientation. With the Methodical library's method combination they carry on what CLOS gave Igor Engraver ([ADR-0023](0023-Data-Model.md#not-object-oriented)).
 
 7. Ecosystem:
    - Rich ecosystem of libraries for GUI development (e.g., cljfx for JavaFX), data manipulation, and more.

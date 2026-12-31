@@ -197,7 +197,7 @@ Every instrument must declare its staves. Each stave is a `Staff` defrecord:
 | `:barline-break-after?` | boolean | `false` | Whether barlines break between this stave and the one after it within its instrument |
 | `:measures` | vector | `[]` | Measure contents (empty in library instruments) |
 | `:key-signature-overrides` | ChangeSet | empty | Overrides of instrument-level key signature overrides |
-| `:clef-changes` | ChangeSet | empty | Clef changes over time within this stave |
+| `:clef-changes` | ChangeSet | empty | Clef changes over time within this stave, each a clef keyword, or `nil`, which gives the stave its own clef again |
 
 The `:clefs` map is a consolidated specification of how pitches are read off the stave:
 

@@ -197,7 +197,9 @@ Reads resolve to `Musician` records in the layout's order (not the piece's). **`
 | `add-layout`, `set-layout` | drops references to staves of musicians the layout does not list, and throws for an id that nothing in the piece has |
 | `add-musician` and `set-musician` on a layout | throws for an id that is no musician's in the piece |
 | `set-barlines` on a layout, and the operations on its selected barlines | throws for an id that is no stave's of a musician the layout lists. `remove-barline-overrides` and `show-barlines`, which only take away, find nothing there to change |
-| `individuate` | throws on a musician, an instrument or a stave where a layout refers to it, or to one of its staves, and nothing else in the piece has that id. A copy just added passes |
+| `individuate` | throws on a musician, an instrument or a stave where a layout refers to it, or to one of its staves, or a musician's instrument change refers to it, and nothing else in the piece has that id. A copy just added passes |
+
+**A musician's instrument changes are kept right in the same way.** Each refers by id to one of the musician's own instruments. `remove-instrument` takes the changes to that instrument along, and a copied musician changes between its own.
 
 The user's brackets and braces, `:brackets`, refer to nothing by id. They describe instruments by what these say of themselves, and an operation that renames an instrument renames it there too ([ADR-0059 §The User's Changes, by Their Meaning](0059-Instruments-Names-Brackets-Braces-and-Barlines.md#the-users-changes-by-their-meaning)).
 

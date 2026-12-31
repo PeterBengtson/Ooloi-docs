@@ -412,7 +412,7 @@ The count vector supports both integers and `[ratio string]` pairs in the same v
 
 ### RhythmicItem Trait
 
-TimeSignature implements RhythmicItem trait from ADR-0023 (Shared Model Contracts):
+TimeSignature implements RhythmicItem trait from ADR-0023 (The Data Model):
 
 ```clojure
 ;; Duration accessors use computed field
@@ -435,7 +435,7 @@ TimeSignature implements RhythmicItem trait from ADR-0023 (Shared Model Contract
 
 1. **Piece level** (`:time-signatures` field, plural):
    - ChangeSet of time signatures across piece
-   - Applied at measure boundaries
+   - Each at the start of a measure, from where it counts. Anywhere else in a measure it is refused
    - Example: M1=4/4, M17=3/4, M33=6/8
 
 2. **Measure level** (`:time-signature` field, singular):
@@ -512,7 +512,7 @@ TimeSignature implements RhythmicItem trait from ADR-0023 (Shared Model Contract
 
 ## References
 
-- [ADR-0023: Shared Model Contracts](0023-Shared-Model-Contracts.md) - RhythmicItem trait integration
+- [ADR-0023: The Data Model](0023-Data-Model.md) - RhythmicItem trait integration
 - [ADR-0026: Pitch Representation and Operations](0026-Pitch-Representation-and-Operations.md) - String-based representation pattern
 - Grainger, Percy: "Lincolnshire Posy" (1937) - Fractional metres
 - Chávez, Carlos: Symphony No. 2 "Sinfonía India" (1935) - Fractional metres

@@ -54,6 +54,7 @@ Foundational technology choices that enable functional programming and safe conc
 
 Representing and persisting musical data with immutability, efficiency, and hierarchical addressing.
 
+- **[0023-Data-Model](0023-Data-Model.md)**: The semantic data model, the same everywhere: immutable data, records for what operations have to recognise and plain maps for the rest, traits, operations that belong to no type, and `:around` methods, inspired by CLOS and in no way object-oriented
 - **[0007-Nippy](0007-Nippy.md)**: Serialization format
 - **[0008-VPDs](0008-VPDs.md)**: Vector Path Descriptors for hierarchical addressing
 - **[0010-Pure-Trees](0010-Pure-Trees.md)**: Immutable tree structures with ID-based references
@@ -91,7 +92,6 @@ Distributing authority and coordinating state between backend and frontend.
 - **[0019-In-Process-gRPC-Transport-Optimization](0019-In-Process-gRPC-Transport-Optimization.md)**: Performance optimization for combined deployments
 - **[0021-Authentication](0021-Authentication.md)**: Pluggable authentication architecture with JWT-based security
 - **[0022-Lazy-Frontend-Backend-Architecture](0022-Lazy-Frontend-Backend-Architecture.md)**: Lazy frontend-backend architecture with systematic lazy evaluation for collaborative scale
-- **[0023-Shared-Model-Contracts](0023-Shared-Model-Contracts.md)**: Unified data models and interfaces across frontend/backend for type fidelity
 - **[0024-gRPC-Concurrency-and-Flow-Control-Architecture](0024-gRPC-Concurrency-and-Flow-Control-Architecture.md)**: Flow control architecture for event streaming with gRPC concurrency analysis
 - **[0025-Server-Statistics-Architecture](0025-Server-Statistics-Architecture.md)**: Comprehensive statistics collection for operational visibility and test validation
 - **[0036-Collaborative-Sessions-and-Hybrid-Transport](0036-Collaborative-Sessions-and-Hybrid-Transport.md)**: Hybrid transport architecture enabling dynamic collaboration sessions with role-based permissions and email-based invitations

@@ -95,7 +95,7 @@ KEY: Same data structures, same functions, same everything.
 
 ## Architecture Roles
 
-See [ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md) for complete shared model architecture, unified system design, and multi-project integration details.
+See [ADR-0001: Frontend-Backend Separation](../ADRs/0001-Frontend-Backend-Separation.md) for the three projects, and [ADR-0023: The Data Model](../ADRs/0023-Data-Model.md) for what the model is made of, and how operations work on it.
 
 ### Combined System Architecture
 
@@ -697,5 +697,5 @@ Remember to run tests (`lein midje`) before packaging to ensure everything is wo
 - **[Integrant Components Guide](../guides/INTEGRANT_COMPONENTS.md)** - Component lifecycle, the three-project wiring asymmetry, combined system dependency graph, startup sequence, and the full testing macro reference
 
 ### Technical Documentation
-- **[ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md)** - Multi-project architecture decisions
+- **[ADR-0023: The Data Model](../ADRs/0023-Data-Model.md)** - What the model is made of, and how operations work on it
 - **[gRPC Streaming & Threading Guide](../guides/GRPC_STREAMING_THREADING_GUIDE.md)** - Advanced streaming implementation patterns

@@ -295,7 +295,7 @@ sequenceDiagram
 
 - [ADR-0012: Persisting Pieces](0012-Persisting-Pieces.md)
 - [ADR-0016: Settings](0016-Settings.md)
-- [ADR-0023: Shared Model Contracts](0023-Shared-Model-Contracts.md)
+- [ADR-0023: The Data Model](0023-Data-Model.md)
 - [ADR-0031: Frontend Event-Driven Architecture](0031-Frontend-Event-Driven-Architecture.md)
 - [ADR-0038: Backend-Authoritative Rendering and Terminal Frontend Execution](0038-Backend-Authoritative-Rendering-and-Terminal-Frontend-Execution.md)
 - [ADR-0039: Localisation Architecture](0039-Localisation-Architecture.md)

@@ -106,9 +106,9 @@ Why Software Transactional Memory rather than atoms, locks, or actors? The key a
 
 The three-project structure — `shared/`, `backend/`, `frontend/` — and the two deployment modes (combined desktop application, backend-only server). Short. The critical point to absorb: frontend and backend share one data model. There are no separate frontend representations of a `Pitch` or a `Piece`. When the combined application runs, frontend and backend are in the same JVM process.
 
-**11. [ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md)**
+**11. [ADR-0023: The Data Model](../ADRs/0023-Data-Model.md)**
 
-Where that single data model lives. Every `defrecord`, multimethod interface, predicate and trait is in `shared/`, which is the engine; the backend project wraps it with the server, piece management and persistence, the frontend project with the user interface. Because both sides use the same types, a value crosses gRPC and comes back with its type intact, and a plugin defines its models once. Read directly after ADR-0001: it is what "one data model" means in the source tree.
+What that single model is made of. It is semantic: its types are the things of music, and how they look on the page is kept apart from them. What an operation has to recognise is a record, the rest are plain maps; traits say what a thing can do; and operations belong to no type. It also says what Ooloi takes from CLOS, and why nothing in it is object-oriented.
 
 > **What you should understand at the end of Phase 2:** That Clojure's properties are not incidental to the problem. That STM provides ACID correctness for all musical mutations. That "frontend" and "backend" are separable but share a single data model.
 

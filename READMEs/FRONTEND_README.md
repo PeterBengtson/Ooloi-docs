@@ -551,7 +551,7 @@ Recommended development sequence:
 
 ## Shared Model Integration
 
-See [ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md) for frontend-specific shared model usage patterns, selective import architecture, and unified development workflow.
+See [ADR-0023: The Data Model](../ADRs/0023-Data-Model.md) for what the model is made of, and how operations work on it.
 
 ## Notes
 
@@ -567,5 +567,5 @@ See [ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md) f
 - **[Ooloi Server Architectural Guide](../guides/OOLOI_SERVER_ARCHITECTURAL_GUIDE.md)** - Understanding the server architecture that frontend connects to
 
 ### Technical Documentation
-- **[ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md)** - Shared model architecture that frontend uses
+- **[ADR-0023: The Data Model](../ADRs/0023-Data-Model.md)** - The model that the frontend shares with the backend
 - **[ADR-0022: Lazy Frontend-Backend Architecture](../ADRs/0022-Lazy-Frontend-Backend-Architecture.md)** - Frontend-backend interaction patterns

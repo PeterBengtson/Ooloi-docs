@@ -32,7 +32,7 @@ The backend server component providing:
 - **Real-time Communication**: Event streaming and client coordination
 - **Health Monitoring**: Component status and operational metrics
 
-See [ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md) for architecture details.
+See [ADR-0001: Frontend-Backend Separation](../ADRs/0001-Frontend-Backend-Separation.md) for the architecture, and [ADR-0023: The Data Model](../ADRs/0023-Data-Model.md) for the model that the backend serves.
 
 ## System Architecture
 
@@ -218,7 +218,7 @@ The backend implements shared model contracts, establishing clean separation bet
 
 ### Shared Model Integration
 
-See [ADR-0023: Shared Model Contracts](../ADRs/0023-Shared-Model-Contracts.md) for shared model architecture, namespace organization, and integration details.
+See [ADR-0023: The Data Model](../ADRs/0023-Data-Model.md) for what the model is made of, and how operations work on it.
 
 
 ## Development
