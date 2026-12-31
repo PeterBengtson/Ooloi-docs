@@ -173,14 +173,16 @@ geometry.
 
 | On a layout `[:l n]` | Effect on `:musician-uuids` |
 |---|---|
-| `add-musician … M` | append `(:id M)`, `M` a musician of the piece (idempotent — at most once) |
+| `add-musician … M` | append `(:id M)`, `M` a musician of the piece, or a map with only the id of one (idempotent — at most once) |
 | `remove-musician … idx` | drop the idx-th reference; the musician stays in the piece |
 | `reorder-musician … ids target` | id-based block reorder of the references |
 | `get-musician … idx` | resolve the idx-th reference → the referenced `Musician` |
 | `get-musicians …` | resolve every reference → the `Musician`s, in the layout's order |
-| `set-musician … idx M` | set the idx-th reference `= (:id M)`, `M` a musician of the piece |
+| `set-musician … idx M` | set the idx-th reference `= (:id M)`, `M` as for `add-musician` |
 | `move-musician … from to` | index-based reposition of one reference |
 | `copy-musician … src to` | **refused (throws)** — a layout lists each musician at most once, so a reference cannot be duplicated |
+
+**A musician is given in full, or by the id alone, and anything else is refused.** The id, `{:id …}`, is all that a layout needs. It still means the same musician when someone else has reordered them in the meantime, which a VPD does not. It is what the window sends, since what it holds of a musician is a map of the projection and not a Musician ([ADR-0052](0052-Change-Detection-and-Event-Generation.md) §3a).
 
 Reads resolve to `Musician` records in the layout's order (not the piece's). **`copy-musician` on a layout is refused — it throws**: a layout lists each musician at most once (uniqueness — `add-musician` is idempotent), so a reference cannot be duplicated, and there is no `individuate` to rescue it (a `[:l n idx]` VPD cannot descend into a musician). To place a distinct copy of a musician in a layout, clone it at the piece (`copy-musician []` clones — a structural copy is a fresh-id clone) and reference the clone with `add-musician [:l n]`. `copy` is the one musician verb that does not extend to a layout. These are the api/SRV surface. Beneath them is a second, **backend-only** family — the internal accessors of the `:musician-uuids` vector itself: `get-`/`set-musician-uuid`, `get-`/`set-musician-uuids`, `add-`/`remove-musician-uuid`, declared `:vpd-category` **without `:api`**. No client ever calls a `*-musician-uuid` operation or writes `:musician-uuids` directly; the public verb maintains the vector on the caller's behalf, through the reference-maintenance family, which uses those internal accessors as its primitives. `set-musician-uuids` (internal primitive) and `set-musician [:l n]` (public verb) are different operations at different layers, not two names for one. The internal vector is declared `:no-move :no-copy` (and, without `:has-id`, has no `reorder-musician-uuid`): not a claim that a layout cannot be moved-within — it plainly can, through `move-musician [:l n]` — but only that the redirects maintain the vector through whole-vector `set-musician-uuids`, so per-item mover primitives on the internal vector are never needed. (`copy-musician [:l n]` is refused, above — a reference cannot be duplicated — which is a separate matter from the internal vector's `:no-copy`.)
 

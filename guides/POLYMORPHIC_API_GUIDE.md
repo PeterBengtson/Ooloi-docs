@@ -132,6 +132,7 @@ The pattern reaches further than depth: the same verb works even when the target
 
 ```clojure
 (api/add-musician     [:l 0] piece-id musician)      ; records the musician's reference in layout 0
+(api/add-musician     [:l 0] piece-id {:id :m-1})    ; the same, by the musician's id alone
 (api/reorder-musician [:l 0] piece-id ids target)    ; reorders that layout's references
 (api/remove-musician  [:l 0] piece-id idx)           ; drops the reference from THAT layout — the musician stays in the piece
 (api/remove-musician  []     piece-id idx)           ; deletes the musician from the piece — pruned from EVERY layout that listed it
@@ -143,14 +144,16 @@ You write `add-musician` and mean "put this musician in that layout"; that the l
 
 | On a layout `[:l n]` | Effect on `:musician-uuids` |
 |---|---|
-| `add-musician … M` | append `(:id M)` (idempotent — a musician appears at most once) |
+| `add-musician … M` | append `(:id M)`, `M` a musician of the piece, or a map with only the id of one (idempotent — at most once) |
 | `remove-musician … idx` | drop the idx-th reference; the musician stays in the piece |
 | `reorder-musician … ids target` | id-based block reorder of the references |
 | `get-musician … idx` | resolve the idx-th reference → the referenced `Musician` |
 | `get-musicians …` | resolve every reference → the `Musician`s, in the layout's order |
-| `set-musician … idx M` | set the idx-th reference `= (:id M)`, `M` a musician of the piece |
+| `set-musician … idx M` | set the idx-th reference `= (:id M)`, `M` as for `add-musician` |
 | `move-musician … from to` | index-based reposition of one reference |
 | `copy-musician … src to` | **refused (throws)** — a layout lists each musician at most once, so a reference cannot be duplicated |
+
+A layout needs only the id, so `{:id …}` does where you have no `Musician` in hand, as in the frontend. Anything else is refused, a map out of `get-piece-structure` too.
 
 Reads return `Musician` records — resolved from the piece, in the *layout's* order, which need not match the piece's `:musicians` order. **`copy-musician` on a layout is refused — it throws.** A layout references each musician at most once (uniqueness — `add-musician` is idempotent, so you cannot list one twice), so duplicating a reference is forbidden; and there is no `individuate` to rescue it, because a `[:l n idx]` VPD cannot descend into a musician. `copy` is the one musician verb that does not extend to a layout. To place a *distinct* copy of a musician in a layout, clone it at the piece — `copy-musician []` clones (a structural copy is a fresh-id clone) — and reference the clone with `add-musician [:l n]`.
 
@@ -202,7 +205,7 @@ But the add alone is not yet a clone: the copy still carries the source's struct
 
 `individuate` re-ids the just-added copy at its landing VPD so it shares no identity with the source ([ADR-0051](../ADRs/0051-Filesystem-Operations-Real-and-Virtual.md)). Structural sharing plus copy-on-write means the shared content costs nothing until an edit lands on one copy.
 
-The discriminator is `vpd?`: a vector shaped like a VPD (empty, or prefixed `:m`/`:l`/`:musicians`/`:layouts`) is a reference to resolve; anything else — a record, a keyword — is an element in hand, added as-is. Because every `add-<elem>` and `add-item` funnels through the same VPD-form insert, this holds for the whole family, at every level, with no per-operation wiring.
+The discriminator is `vpd?`: a vector shaped like a VPD (empty, or prefixed `:m`/`:l`/`:musicians`/`:layouts`) is a reference to resolve; anything else — a record, a keyword — is an element in hand, added as-is. Because every `add-<elem>` and `add-item` funnels through the same VPD-form insert, this holds for the whole family, at every level, with no per-operation wiring. The one exception is `add-musician` on a layout, which takes the musician's id instead, as above.
 
 There is deliberately **no** "reset content" flag on the add. Whether the copy keeps the source's content or starts empty is an orthogonal decision, made afterwards with an ordinary `set-<elem>` on the copy — not a parameter that doubles the operation's contract.
 
@@ -578,12 +581,13 @@ Ooloi organizes musical elements using **traits** - capabilities that determine 
 | **RhythmicItem** | Has duration | `get-duration`, `set-duration` |
 | **Transposable** | Can change pitch | `transposable?`; note strings are transposed with `make-transposer` |
 | **TakesAttachment** | Can have attachments | `add-attachment` (slurs, dynamics) |
-| **HasItems** | Contains other elements | `add-item`, `get-items` |
+| **HasItems** | Holds items of music | `add-item`, `get-items` |
 
 **Musical Type Capability Matrix:**
 
 ```clojure
 ;;                    Musical  Rhythmic  Transposable  TakesAttachment  HasItems
+;; Voice              ✓        ✗         ✗             ✗                ✓
 ;; Pitch              ✓        ✓         ✓             ✓                ✗
 ;; Chord              ✓        ✓         ✓             ✓                ✗
 ;; Rest               ✓        ✓         ✗             ✓                ✗
@@ -593,6 +597,7 @@ Ooloi organizes musical elements using **traits** - capabilities that determine 
 ```
 
 **Key insights:**
+- **Voice** holds the items, and has no duration, pitches or attachments of its own
 - **Pitch** has duration, can be transposed, and can have attachments (slurs, dynamics)
 - **Rest** has duration and can have attachments, but cannot be transposed (you can't transpose silence)
 - **Tuplet** contains other items and can be transposed as a group
@@ -1001,7 +1006,7 @@ Filter before adding. An element that takes no attachments has no `add-attachmen
 
 ;; Use standard predicate from core
 
-(filter has-items? [pitch1 tuplet1 grace1])            ; => [tuplet1 grace1]
+(filter has-items? [measure1 voice1 pitch1 tuplet1])   ; => [voice1 tuplet1]
 ```
 
 **Adding by reference:** in VPD form, the item argument may itself be a VPD referencing an element already in the piece; `add-item` / `add-<elem>` then resolves it server-side and adds the referenced element by reference. See [The item can be a reference, too](#the-item-can-be-a-reference-too--a-vpd-as-the-thing-to-add) above.

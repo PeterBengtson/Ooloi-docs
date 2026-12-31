@@ -129,24 +129,26 @@ on, the second only by the process it is loaded into.
 ### Kinds of Plugin
 
 Two accepted distinctions decide what a plugin can do: **which side it runs on**, and **whether it
-is written in Clojure or reaches Ooloi through the JVM API**.
+is direct or API-based**. A direct plugin is written in Clojure and can do anything that Ooloi's own
+code can. An API-based plugin reaches Ooloi through the API alone, and can be written in any JVM
+language, Clojure included.
 
-| | **Clojure** | **Any other JVM language** |
+| | **Direct** | **API-based** |
 |---|---|---|
-| **Backend** | Runs in the backend process, with no wire between it and the score, and is free of the restriction to use the API only: it may call the polymorphic API in either form — VPD or object — or any other function or method in the codebase. It is indistinguishable from core code. | Reaches Ooloi through the API, via a Java-facing interface. Being in the same JVM as the score, both signature forms are open to it — the VPD form and the object form. |
+| **Backend** | Runs in the backend process, with no wire between it and the score, and is free of the restriction to use the API only: it may call the polymorphic API in either form — VPD or object — or any other function or method in the codebase. It is indistinguishable from core code. | Reaches Ooloi through the API, which languages other than Clojure call via a Java-facing interface. Being in the same JVM as the score, both signature forms are open to it — the VPD form and the object form. |
 | **Frontend** | Works exactly as its backend counterpart, and is free of the same restriction: it may call any function or method in the frontend codebase and present whatever GUI it likes. `SRV/` is its route to the backend. | Reaches Ooloi through the API. `SRV/` is its only route to the backend. |
 
 **The frontend is not the UI side.** A file converter is naturally a frontend plugin: importing
 MusicXML means reading a file on the user's machine, so the plugin reads it there and then issues
 `SRV/` calls that build the piece on the backend in one transaction. Nothing about it is a matter of
-presenting UI, and either language serves: the Clojure one has the wider freedom, the other is
+presenting UI, and either type serves: the direct one has the wider freedom, the API-based one is
 restricted to `SRV/` for the crossing, and both do the same job. Which side a plugin belongs on
 follows as much from where the data it needs lives as from what the plugin does.
 
-**The two axes govern different things.** The language axis decides how far a plugin reaches into
-the process it is loaded into — not how fast it runs. The Java-facing interface is an ordinary JVM
-call and every JVM language is compiled and optimised alike, so a plugin written in Kotlin or Scala
-executes at the same speed as one written in Clojure, on either side.
+**The two axes govern different things.** Whether a plugin is direct or API-based decides how far it
+reaches into the process it is loaded into — not how fast it runs. The Java-facing interface is an
+ordinary JVM call and every JVM language is compiled and optimised alike, so a plugin written in
+Kotlin or Scala executes at the same speed as one written in Clojure, on either side.
 
 The side axis decides how a plugin talks to the score. A backend plugin is on the authoritative
 side and reaches the score directly; a frontend plugin reaches it through `SRV/`. **That boundary
@@ -163,10 +165,10 @@ The distinction is authority, not capability. That crossing is also where undo i
 mutation arriving through `SRV/`, alone or composed in `SRV/atomic`, records a step with no wiring
 whatsoever. Below the boundary, where a backend plugin's own `api/` calls sit, it wraps its work the
 way `SRV/atomic` does and gives the step a name — that is all
-(§[Undo](#undo-frontend-plugins-get-it-free-backend-plugins-name-the-step)). Being written in Clojure
+(§[Undo](#undo-frontend-plugins-get-it-free-backend-plugins-name-the-step)). Being direct
 buys a frontend plugin nothing with respect to the piece: `SRV/` is VPD-based because the API
 contract is the same wherever the backend runs, so the restriction follows from the contract rather
-than from the language or from any property of the transport beneath it.
+than from the type of plugin or from any property of the transport beneath it.
 
 **How a plugin is engaged is a separate question from either axis, and is specified where each
 contract lives.** A plugin taking part in notation formatting declares hooks at the pipeline stages
@@ -281,8 +283,10 @@ discovered.
 **Scope: this applies to Clojure defrecords only.** The `:defrecord-val` wire path is entered
 solely for values satisfying `record?`. A plugin written in Java, Kotlin, Scala or any other JVM
 language sends its data as maps and collections, which round-trip with perfect fidelity and
-without any namespace resolution whatsoever. Record *reconstruction* is a Clojure-defrecord
-facility; the rest of the plugin interface remains language-agnostic as described above.
+without any namespace resolution whatsoever. An object of Ooloi's own models is no such data: in any
+language it is made with the model's `create-` function, and a map is refused in its place. Record
+*reconstruction* is a Clojure-defrecord facility; the rest of the plugin interface remains
+language-agnostic as described above.
 
 **Plugin Use Cases Enabled**:
 - **Streaming Data**: MIDI, audio analysis, real-time collaboration data

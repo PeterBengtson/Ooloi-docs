@@ -109,8 +109,12 @@ cosmetic: a `defattribute` multimethod such as `get-id` dispatches on the record
 plain map, so code written against records fails on the first projected value it meets. The same
 constraint binds tests hardest, because it is invisible from inside one: a test that builds its input
 with `create-musician` is exercising a data shape production never produces, and can pass against code
-the running application throws on. Any test driving an operation the frontend feeds must feed it a
+the running application throws on. Any test of code that is fed from the projection must feed it a
 projected map.
+
+**A projected map does not go back into an operation.** An operation is given a record and refuses a map
+in its place. Where the window puts a musician of the projection in a layout, it sends the id alone
+([ADR-0053](0053-Piece-Window-and-Piece-Preferences.md) §4).
 
 **Build such a fixture with `structural-fields` itself, never with a hand-listed set of keys.** The
 projection *drops the non-structural* rather than *listing the structural*, so a fixture that
