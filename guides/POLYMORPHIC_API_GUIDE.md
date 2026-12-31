@@ -137,7 +137,7 @@ The pattern reaches further than depth: the same verb works even when the target
 (api/remove-musician  []     piece-id idx)           ; deletes the musician from the piece — pruned from EVERY layout that listed it
 ```
 
-You write `add-musician` and mean "put this musician in that layout"; that the layout stores a *reference*, not the musician, never surfaces. Removal has two scopes and the one verb serves both, keyed by the target: remove a musician from a *layout* and only that score or part loses it; delete the musician from the *piece* and referential integrity additionally prunes its reference from every layout that listed it. In each case an `:around` on the generic operation recognises the target and does the right maintenance — a musician also appears at most once in a layout, so a duplicate add is simply a no-op. That `:around` must ride the **VPD form** — the shape clients and the frontend use — not only the object form: the change funnel applies the VPD op directly and does not dispatch the object method (ADR-0052 §2, the object form is out of band), so an object-form-only `:around` silently skips every client and is caught only by a client-path test, never by an object-form unit test. Each maintenance obligation is wired as two `:around` twins, object-form and VPD-form (ADR-0053 §4). The API user — **and backend code, which calls the same `api`/`SRV` verbs** — never learns the representation differs, and cannot accidentally corrupt it. The polymorphism absorbs not just the *level* but the *shape*: one verb, every level, and — where the model demands a different internal form — every representation.
+You write `add-musician` and mean "put this musician in that layout"; that the layout stores a *reference*, not the musician, never surfaces. Removal has two scopes and the one verb serves both, keyed by the target: remove a musician from a *layout* and only that score or part loses it; delete the musician from the *piece* and referential integrity additionally prunes its reference from every layout that listed it. In each case an `:around` on the generic operation recognises the target and does the right maintenance — a musician also appears at most once in a layout, so a duplicate add is simply a no-op. What the layout can do alone stands on the object form, and clients get it too, since the VPD form applies the object form at its address (ADR-0052 §2). What only the piece knows, such as whether the musician is in it, stands on the VPD form (ADR-0053 §4). The API user — **and backend code, which calls the same `api`/`SRV` verbs** — never learns the representation differs, and cannot accidentally corrupt it. The polymorphism absorbs not just the *level* but the *shape*: one verb, every level, and — where the model demands a different internal form — every representation.
 
 **The whole verb family, not just these three.** The redirect is not special to `add`/`reorder`/`remove` — *every* musician verb works on a layout target, each expressed as an operation on the layout's references:
 
@@ -754,9 +754,14 @@ The **VPD vs object dispatch** is the foundation of Ooloi's polymorphic architec
 ;; generating macro emits for add-musician:
 (m/defmethod add-musician clojure.lang.PersistentVector
   ([vpd piece-or-id-or-ref new-item]
-   (vpd-transact la-ops/vpd-add-vector-item vpd piece-or-id-or-ref :musicians [new-item]))
+   (vpd-transact (with-item-resolved (through-object-form add-musician))
+                 vpd piece-or-id-or-ref :musicians [new-item]))
   ([vpd piece-or-id-or-ref new-item position]
-   (vpd-transact la-ops/vpd-add-vector-item vpd piece-or-id-or-ref :musicians [new-item position])))
+   (vpd-transact (with-item-resolved (through-object-form add-musician))
+                 vpd piece-or-id-or-ref :musicians [new-item position])))
+
+;; through-object-form applies the object form above to the object at the VPD and
+;; puts the result in its place. with-item-resolved lets the item be given as a VPD.
 
 ;; vpd-transact resolves the piece reference to its STM ref
 ;; (i/resolve-into-piece-ref), opens the dosync, alters the piece at the VPD,
@@ -978,7 +983,7 @@ For markings not covered by shortcuts, use constructor functions directly:
 (add-marking-to-compatible mixed staccato)  ; Only pitch1, chord1, rest1 get marking
 ```
 
-Filter before adding. The VPD form addresses whatever its VPD names and does not check the trait: given the VPD of a voice rather than of an item, it adds the attachment to the voice's record.
+Filter before adding. An element that takes no attachments has no `add-attachment`, so the call throws, in the object form as by VPD.
 
 ### Collection Operations with HasItems
 
