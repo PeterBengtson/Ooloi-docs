@@ -392,8 +392,8 @@ dereference:
 
 The read funnel `vpd-get` — every `get-xxxxx` on a piece — uses `resolve-into-piece`: a plain
 piece value flows straight through, with no throwaway ref allocated on the hot getter path. The
-write funnels `vpd-transact` (adders, removers, setters, movers, `individuate`) and
-`vpd-mutate-setting` use `resolve-into-piece-ref`, because they `alter` the ref inside `dosync`.
+write funnel `vpd-transact` (adders, removers, setters, movers, settings, `individuate`) uses
+`resolve-into-piece-ref`, because it `alter`s the ref inside `dosync`.
 Both methods accept a value, a ref, or a string id; the backend resolves ids through the piece
 store (throwing on a missing id, exactly as `get-piece-ref` does), while the frontend rejects
 string ids to force gRPC.

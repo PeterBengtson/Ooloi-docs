@@ -26,7 +26,7 @@ Implemented
 - [Integration with Musical System](#integration-with-musical-system)
   - [RhythmicItem Trait](#rhythmicitem-trait)
   - [Piece-Level vs Measure-Level](#piece-level-vs-measure-level)
-  - [Accessor/Mutator Methods](#accessormutator-methods)
+  - [Accessor Methods](#accessor-methods)
 - [Design Rationale](#design-rationale)
   - [Why String-Based Entry](#why-string-based-entry)
 - [Future Extensions](#future-extensions)
@@ -67,7 +67,7 @@ We implement a **comprehensive string-based time signature system** that:
 4. **Supports fractional counts** starting with halves (n.5, n½), extensible to quarters
 5. **Provides alternate descriptors** for 6/8 ↔ 3/4 equivalencies
 6. **Integrates with RhythmicItem** trait for polymorphic duration operations
-7. **Maintains immutability** with computed, non-settable duration fields
+7. **Stores only what was written**: the groups and the duration follow from the descriptor, and are worked out each time they are asked for
 
 ## Supported Time Signature Types
 
@@ -93,22 +93,11 @@ We implement a **comprehensive string-based time signature system** that:
 "CUT"   ; Any casing accepted
 ```
 
-**Internal representation:**
+**What follows from the text:**
 ```clojure
-{:descriptor "4/4"
- :groups [{:count [4] :duration 1/4}]
- :duration 1
- :unit-form :default}
-
-{:descriptor "C"        ; Original notation preserved for display
- :groups [{:count [4] :duration 1/4}]  ; Parsed as 4/4
- :duration 1
- :unit-form :none}
-
-{:descriptor "cut"      ; Original notation preserved
- :groups [{:count [2] :duration 1/2}]  ; Parsed as 2/2
- :duration 1
- :unit-form :none}
+"4/4"  → {:groups [{:count [4] :duration 1/4}] :duration 1}
+"C"    → {:groups [{:count [4] :duration 1/4}] :duration 1}   ; as 4/4
+"cut"  → {:groups [{:count [2] :duration 1/2}] :duration 1}   ; as 2/2
 ```
 
 ### Additive metres
@@ -123,11 +112,9 @@ We implement a **comprehensive string-based time signature system** that:
 "2+2+3/8"   ; 7/8 alternative grouping
 ```
 
-**Internal representation:**
+**What follows from the text:**
 ```clojure
-{:descriptor "2+3/4"
- :groups [{:count [2 3] :duration 1/4}]
- :duration 5/4}
+"2+3/4"  → {:groups [{:count [2 3] :duration 1/4}] :duration 5/4}
 ```
 
 ### Multiple Groups (Cross-Unit Additive)
@@ -142,12 +129,9 @@ We implement a **comprehensive string-based time signature system** that:
 "3+2/8+6/16"    ; Combining grouped counts with multiple groups
 ```
 
-**Internal representation:**
+**What follows from the text:**
 ```clojure
-{:descriptor "2/4+3/8"
- :groups [{:count [2] :duration 1/4}
-          {:count [3] :duration 1/8}]
- :duration 7/8}
+"2/4+3/8"  → {:groups [{:count [2] :duration 1/4} {:count [3] :duration 1/8}] :duration 7/8}
 ```
 
 ### Breve and Longa Units
@@ -160,12 +144,9 @@ We implement a **comprehensive string-based time signature system** that:
 "2/B+3/4"  ; Mixed breve and modern notation
 ```
 
-**Internal representation:**
+**What follows from the text:**
 ```clojure
-{:descriptor "2/B"
- :groups [{:count [2] :duration 2}]
- :duration 4
- :unit-form :note}
+"2/B"  → {:groups [{:count [2] :duration 2}] :duration 4}
 ```
 
 ### Dotted Units
@@ -181,17 +162,10 @@ We implement a **comprehensive string-based time signature system** that:
 "4/4."   ; Dotted quarter as beat unit (with dot)
 ```
 
-**Internal representation:**
+**What follows from the text:**
 ```clojure
-{:descriptor "3/4"
- :groups [{:count [3] :duration 1/4}]  ; Simple duration
- :duration 3/4
- :unit-form :note}
-
-{:descriptor "2/4."
- :groups [{:count [2] :duration [1/4 1]}]  ; [base-duration dots]
- :duration 3/4
- :unit-form :note}
+"3/4"   → {:groups [{:count [3] :duration 1/4}] :duration 3/4}
+"2/4."  → {:groups [{:count [2] :duration [1/4 1]}] :duration 3/4}   ; [base-duration dots]
 ```
 
 **Note**: Dotted duration `[1/4 1]` computes as `1/4 * (2 - 1/2^1) = 3/8` per dot. The dot is optional in Orff notation - both dotted and non-dotted forms are valid.
@@ -210,22 +184,15 @@ We implement a **comprehensive string-based time signature system** that:
 "1.5+2½+3/4"  ; Mixed fractional and integer counts
 ```
 
-**Internal representation** preserves exact notation:
+**What follows from the text** preserves exact notation:
 ```clojure
-{:descriptor "2.5/4"
- :groups [{:count [[5/2 "2.5"]] :duration 1/4}]
- :duration 5/8}
-
-{:descriptor "2½/4"
- :groups [{:count [[5/2 "2½"]] :duration 1/4}]
- :duration 5/8}
+"2.5/4"  → {:groups [{:count [[5/2 "2.5"]] :duration 1/4}] :duration 5/8}
+"2½/4"   → {:groups [{:count [[5/2 "2½"]] :duration 1/4}] :duration 5/8}
 ```
 
 **Heterogeneous count vectors** support mixed notation:
 ```clojure
-{:descriptor "2.5+3/8"
- :groups [{:count [[5/2 "2.5"] 3] :duration 1/8}]
- :duration 11/16}
+"2.5+3/8"  → {:groups [{:count [[5/2 "2.5"] 3] :duration 1/8}] :duration 11/16}
 ```
 
 **Restrictions (Phase 1)**:
@@ -246,15 +213,10 @@ We implement a **comprehensive string-based time signature system** that:
 "2/3+1/5" ; Multiple groups with irrational units
 ```
 
-**Internal representation:**
+**What follows from the text:**
 ```clojure
-{:descriptor "4/3"
- :groups [{:count [4] :duration 1/3}]
- :duration 4/3}
-
-{:descriptor "5/7"
- :groups [{:count [5] :duration 1/7}]
- :duration 5/7}
+"4/3"  → {:groups [{:count [4] :duration 1/3}] :duration 4/3}
+"5/7"  → {:groups [{:count [5] :duration 1/7}] :duration 5/7}
 ```
 
 These appear in Boulez, Ferneyhough, and Finnissy scores. The implementation accepts any positive integer denominator, making all mathematical time signatures representable.
@@ -270,16 +232,14 @@ These appear in Boulez, Ferneyhough, and Finnissy scores. The implementation acc
 **1. Metric stress relationships** - Same duration, different grouping:
 ```clojure
 {:descriptor "6/8"
- :alternate-descriptor "3/4"
- :alternate-groups [{:count [3] :duration 1/4}]}
+ :alternate-descriptor "3/4"}
 ```
 Display: **6/8** with **(3/4)** in parentheses to the right of the main metre. Indicates compound metre (6/8) can be felt as simple metre (3/4) with different stress pattern.
 
 **2. Triplet relationships** - Metric transformation indication:
 ```clojure
 {:descriptor "3/8"
- :alternate-descriptor "9/16"
- :alternate-groups [{:count [9] :duration 1/16}]}
+ :alternate-descriptor "9/16"}
 ```
 Display: **3/8** with **(9/16)** in parentheses to the right. Indicates metric relationship where the 3/8 measure may have an implicit triplet relationship to the preceding metre (3 eighth notes containing 9 sixteenth-note subdivisions).
 
@@ -290,7 +250,7 @@ Display: **3/8** with **(9/16)** in parentheses to the right. Indicates metric r
 - **2/4 ↔ 6/8**: Duple vs compound duple relationships
 
 **Important note:**
-The alternate descriptor and its parsed `:alternate-groups` are **purely presentational**. The duration computed from the alternate descriptor is never used for any musical calculations. Only the primary `:descriptor` and its `:duration` field determine measure length and temporal behavior. The alternate descriptor provides visual indication of metric relationships (stress patterns, implied tuplet subdivisions) but does not affect tempo or duration calculations.
+The alternate descriptor is **purely presentational**. The duration computed from the alternate descriptor is never used for any musical calculations. Only the primary `:descriptor` determines measure length and temporal behavior. The alternate descriptor provides visual indication of metric relationships (stress patterns, implied tuplet subdivisions) but does not affect tempo or duration calculations.
 
 ## Architecture
 
@@ -305,8 +265,8 @@ group          ::= counts '/' unit dotted?
 counts         ::= count ('+' count)*
 count          ::= integer | fractional-decimal | fractional-unicode
 integer        ::= [1-9][0-9]*
-fractional-decimal ::= ([0-9]+)? '.' '5'
-fractional-unicode ::= ([0-9]+)? '½'
+fractional-decimal ::= (integer | '0')? '.' '5'
+fractional-unicode ::= (integer | '0')? '½'
 unit           ::= integer | 'B' | 'L'
 dotted         ::= '.'
 ```
@@ -335,12 +295,11 @@ dotted         ::= '.'
 ```clojure
 (defrecord TimeSignature
   [descriptor              ; String: original notation
-   groups                  ; Vector of group maps
-   duration                ; Ratio: total measure duration
    unit-form               ; Keyword: :default | :note | :none
-   alternate-descriptor    ; String (nilable): alternate notation
-   alternate-groups])      ; Vector (nilable): parsed alternate groups
+   alternate-descriptor])  ; String (nilable): alternate notation
 ```
+
+The record holds only what was written. The groups and the duration follow from a descriptor, and `parse-time-signature` works them out each time they are asked for. Stored beside it they would be copies, and a copy can come to disagree with the descriptor. Should this ever be too slow, the function can be cached.
 
 **Group map structure:**
 ```clojure
@@ -366,8 +325,7 @@ The count vector supports both integers and `[ratio string]` pairs in the same v
 
 **Example heterogeneous vector:**
 ```clojure
-{:descriptor "1.5+2½+3/4"
- :groups [{:count [[3/2 "1.5"] [5/2 "2½"] 3] :duration 1/4}]}
+"1.5+2½+3/4"  → {:groups [{:count [[3/2 "1.5"] [5/2 "2½"] 3] :duration 1/4}] :duration 7/4}
 ```
 
 **Display extraction:**
@@ -378,7 +336,7 @@ The count vector supports both integers and `[ratio string]` pairs in the same v
     (str c)))   ; Convert integer to string
 ```
 
-**Important: `:groups` is an internal implementation detail.** The structure of group maps may evolve to support additional features such as automatic beam breaking based on metric subdivision patterns. Client code should not depend on the specific structure of this field. Access time signature properties through the public API (`api/get-descriptor`, `api/get-duration`, `api/get-unit-form`, `api/get-alternate-descriptor`, `api/set-descriptor`, etc.) rather than directly inspecting `:groups`.
+**Important: the form of the groups is an internal implementation detail.** The structure of group maps may evolve to support additional features such as automatic beam breaking based on metric subdivision patterns. Client code should not depend on it. Access time signature properties through the public API (`api/get-descriptor`, `api/get-duration`, `api/get-unit-form`, `api/get-alternate-descriptor`) instead.
 
 ### Duration Computation
 
@@ -415,19 +373,19 @@ The count vector supports both integers and `[ratio string]` pairs in the same v
 TimeSignature implements RhythmicItem trait from ADR-0023 (The Data Model):
 
 ```clojure
-;; Duration accessors use computed field
+;; The duration is worked out from the descriptor
 (m/defmethod i/get-duration TimeSignature [ts]
-  (:duration ts))
+  (:duration (parse-time-signature (:descriptor ts))))
 
 (m/defmethod i/get-rationalized-duration TimeSignature [ts]
-  (:duration ts))  ; Already rationalized
+  (i/get-duration ts))  ; a rational number already
 
 ;; Duration is NOT settable - derived from signature string
 (m/defmethod i/set-duration TimeSignature [ts _]
   (throw (ex-info "Cannot set duration - derived from signature")))
 ```
 
-**Rationale**: Duration is **computed property**, not independent field. Modifying duration without updating descriptor would create inconsistency.
+**Rationale**: The duration is a computed property and no field, so it can't disagree with the descriptor.
 
 ### Piece-Level vs Measure-Level
 
@@ -440,6 +398,7 @@ TimeSignature implements RhythmicItem trait from ADR-0023 (The Data Model):
 
 2. **Measure level** (`:time-signature` field, singular):
    - Optional override for single measure
+   - At position 0, the measure's start. Anywhere else in the measure it is refused
    - Rare: only for pickup measures or local metric changes
    - Overrides piece-level signature if present
 
@@ -447,7 +406,7 @@ TimeSignature implements RhythmicItem trait from ADR-0023 (The Data Model):
 
 **`nil` is never a piece's time signature.** The piece is the bottom level, with nothing beneath it for `nil` to let through, so `set-time-signature` and `set-time-signatures` refuse it at every position. `remove-time-signature` takes a change away, and the time signature before it goes on. On a measure `nil` is the ordinary case: the piece's time signature is in force there.
 
-### Accessor/Mutator Methods
+### Accessor Methods
 
 **Polymorphic methods** following ADR-0023 patterns:
 
@@ -456,23 +415,9 @@ TimeSignature implements RhythmicItem trait from ADR-0023 (The Data Model):
 (get-descriptor ts)              ; Returns "4/4"
 (get-unit-form ts)               ; Returns :default
 (get-alternate-descriptor ts)    ; Returns "3/4" or nil
-
-;; Attribute mutators (immutable - returns new instance)
-(set-descriptor ts "3/4")        ; Validates, reparses, recomputes duration
-(set-unit-form ts :note)         ; Changes presentation mode
-(set-alternate-descriptor ts "2+2/4")  ; Validates, parses alternate groups
 ```
 
-**:around methods** ensure validation and recalculation:
-
-```clojure
-(m/defmethod i/set-descriptor :around TimeSignature
-  [ts new-descriptor]
-  (validate-descriptor! new-descriptor)
-  (let [result (next-method ts new-descriptor)
-        {:keys [groups duration]} (parse-time-signature new-descriptor)]
-    (assoc result :groups groups :duration duration)))
-```
+**A time signature is never changed.** It has no setters, since its groups and its duration follow from its descriptors. Another one is made with `create-time-signature`, which validates and parses, and is set in the place of the first.
 
 ## Design Rationale
 

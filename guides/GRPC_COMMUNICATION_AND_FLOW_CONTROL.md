@@ -192,13 +192,13 @@ Each client's request processes independently. A slow request from one client do
 
 ### STM Concurrency Management
 
-Ooloi's backend uses Software Transactional Memory (STM) to coordinate concurrent modifications. Every VPD mutation but a setting's — adders, removers, setters, movers — passes through one write funnel, `vpd-transact` in `shared/src/main/clojure/ooloi/shared/models/core.clj`, which runs it as a transaction on the piece's ref. A setting's passes through a funnel of its own there, which runs it in the same way. `vpd-transact`:
+Ooloi's backend uses Software Transactional Memory (STM) to coordinate concurrent modifications. Every VPD mutation — adders, removers, setters, movers, settings — passes through one write funnel, `vpd-transact` in `shared/src/main/clojure/ooloi/shared/ops/vpd_write.clj`, which runs it as a transaction on the piece's ref:
 
 ```clojure
 (defn vpd-transact
   "Execute an STM transaction that applies an operation function to a VPD-resolved
-  location within a piece. Every VPD write but a setting's goes through it, the generated
-  forms and those written out below alike. The change detector (ADR-0052) is given the
+  location within a piece. Every VPD write goes through it, the generated forms and those
+  written by hand in the models' files alike. The change detector (ADR-0052) is given the
   piece before and after: a change marks the piece modified, and in a structural slot
   schedules one :piece-structure-changed, deferred to commit. An operation function that
   changes nothing has to return the piece it was given, since any other piece counts as a

@@ -218,7 +218,8 @@ shared/
 │       │   ├── time.clj              ; Epoch-relative timestamp utilities
 │       │   ├── timewalk.clj          ; Push-based transducer traversal of piece structure
 │       │   ├── undo.clj              ; Undo/redo interface implementations
-│       │   └── vpd.clj               ; VPD operations and addressing utilities
+│       │   ├── vpd.clj               ; VPD operations and addressing utilities
+│       │   └── vpd_write.clj         ; The single funnel for writes at a VPD, and what an operation is wrapped in
 │       ├── platform/                 ; Confined native interop
 │       │   └── macos_alias.clj       ; Resolves a Finder alias file to its target
 │       ├── smufl/                    ; SMuFL font support

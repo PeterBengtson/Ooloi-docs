@@ -18,6 +18,8 @@
 - [Basic Polymorphic Operations](#basic-polymorphic-operations)
 - [Cross-References](#cross-references)
 - [Non-VPD Singleton API Functions](#non-vpd-singleton-api-functions)
+- [Error Surfacing Contract: Response Data, Client-Side Throw](#error-surfacing-contract-response-data-client-side-throw)
+  - [What an Operation Refuses](#what-an-operation-refuses)
 - [Backend Component Broadcasting via the gRPC Server](#backend-component-broadcasting-via-the-grpc-server)
 - [Summary](#summary)
 - [Related Documentation](#related-documentation)
@@ -639,7 +641,6 @@ classDiagram
 
     class Chord {
         pitches[]
-        duration
         attachments
     }
 
@@ -650,10 +651,17 @@ classDiagram
 
     class Tuplet {
         items[]
-        duration
+    }
+
+    class Tremolando {
+        items[]
     }
 
     class Grace {
+        items[]
+    }
+
+    class Voice {
         items[]
     }
 
@@ -661,24 +669,30 @@ classDiagram
     Musical <|-- Chord
     Musical <|-- Rest
     Musical <|-- Tuplet
+    Musical <|-- Tremolando
     Musical <|-- Grace
+    Musical <|-- Voice
 
     RhythmicItem <|-- Pitch
     RhythmicItem <|-- Chord
     RhythmicItem <|-- Rest
     RhythmicItem <|-- Tuplet
+    RhythmicItem <|-- Tremolando
     RhythmicItem <|-- Grace
 
     Transposable <|-- Pitch
     Transposable <|-- Chord
     Transposable <|-- Tuplet
+    Transposable <|-- Tremolando
 
     TakesAttachment <|-- Pitch
     TakesAttachment <|-- Chord
     TakesAttachment <|-- Rest
 
     HasItems <|-- Tuplet
+    HasItems <|-- Tremolando
     HasItems <|-- Grace
+    HasItems <|-- Voice
 ```
 
 ### Using Traits in Your Code
@@ -880,10 +894,13 @@ VPD mutators ALWAYS return the piece; VPD getters return the value they read:
 (api/get-duration chord-object)     ; => 1/2 (half note)  
 (api/get-duration rest-object)      ; => 1/8 (eighth rest)
 
-;; Setting duration works the same way
+;; A pitch and a rest have a duration of their own, which can be set
 (api/set-duration pitch-object 1/16)   ; Creates sixteenth note
-(api/set-duration chord-object 1)      ; Creates whole note chord
 (api/set-duration rest-object 1/2)     ; Creates half rest
+
+;; A chord has its duration from its pitches, so set-duration refuses it, and each pitch is given the new one
+(api/set-pitches chord-object
+                 (mapv #(api/set-duration % 1) (api/get-pitches chord-object)))   ; Creates whole note chord
 ```
 
 ### Expressive Attachment API
@@ -914,9 +931,9 @@ Compare adding a slur:
 (add-attachment [:m 0 0 0 2 0 :items 0] piece "slur"            ; "Slur from first note
                 [:m 0 0 0 2 0 :items 5])                        ;  to sixth note"
 
-;; Local operations – direct object manipulation takes an attachment record
+;; Local operations – on the object itself, with a record or a shortcut
 (add-attachment pitch (create-articulation :name "staccato"))
-(add-attachment chord (resolve-attachment "marcato"))   ; Shortcut resolved explicitly
+(add-attachment chord "marcato")
 
 ;; Span attachments – start and end points clearly expressed
 (add-attachment start-vpd piece "cresc" end-vpd)  ; "Crescendo from here to there"
@@ -948,14 +965,16 @@ Compare adding a slur:
 (add-attachment vpd piece "staccato")   ; String – clear and explicit
 (add-attachment vpd piece :f)           ; Keyword – concise for short markings
 (add-attachment vpd piece 'tenuto)      ; Symbol – alternative style
+(add-attachment pitch :staccato)        ; On the object itself
+(set-attachments pitch [:staccato "f"]) ; Several at once
 ```
 
-Shortcuts are resolved by the VPD form of `add-attachment` (and `set-attachment`), which hands them to `resolve-attachment` before anything is added; an unregistered name throws `Unknown attachment shortcut`. The object form adds whatever it is given, so it takes an attachment record — from a constructor, or from `resolve-attachment` called directly.
+`add-attachment`, `set-attachment` and `set-attachments` take shortcuts, by VPD and on the object, and make each one the attachment it stands for before anything is stored; an unregistered name throws `Unknown attachment shortcut`. What is stored is always an attachment record. A `create-` function takes no shortcuts: its `:attachments` are records.
 
 **Available Musical Vocabulary:**
 
 The shortcuts registered in `ooloi.shared.models.core`:
-- **Articulations**: `staccato` (`stacc`), `staccatissimo` (`staccmo`), `tenuto` (`ten`), `marcato` (`marc`), `marcatissimo` (`marcmo`)
+- **Articulations**: `staccato` (`stacc`), `staccatissimo` (`staccmo`), `tenuto` (`ten`), `accent` for >, `marcato` (`marc`) for ^
 - **Dynamics**: `ffff` through `pppp`, and sforzando combinations from `sf`, `sfz` and `fz` up to `sffffzpppp`, with or without a following piano dynamic (`sfp`, `sfzpp`, …)
 - **Hairpins**: `<` (`crescendo`, `cresc`), `>` (`diminuendo`, `dim`), `<>` (`cresc-dim`)
 - **Span markings**: `slur`, `tie`, `glissando` (`gliss`)
@@ -964,8 +983,8 @@ The shortcuts registered in `ooloi.shared.models.core`:
 For markings not covered by shortcuts, use constructor functions directly:
 
 ```clojure
-(def accent (create-articulation :name "accent"))
-(add-attachment pitch accent)
+(def fermata (create-articulation :name "fermata"))
+(add-attachment pitch fermata)
 ```
 
 ### Attachment Operations with Type Constraints
@@ -1193,6 +1212,37 @@ The filesystem family has a second reason, and it is semantic rather than mechan
 ## Error Surfacing Contract: Response Data, Client-Side Throw
 
 Every gRPC-accessible API function — VPD-based or singleton — returns through a uniform error contract. **Errors are values, not exceptions, on the wire — but they surface as exceptions at the SRV/* caller boundary.**
+
+### What an operation refuses
+
+Every operation that makes or changes something checks what it is given, at once, and throws where something is wrong. Nothing is changed then: the piece is what it was, and where the operation is one of a batch, the whole batch is undone.
+
+| What is wrong | What is thrown |
+|---|---|
+| A value of the wrong kind or out of range, or a plain map where an object belongs | `ExceptionInfo` with the `:type` `:spec-violation`. The message is the spec's explanation: the wrong value, where it stands, and the rule that it breaks |
+| A field that a `create-` function doesn't have, such as a misspelt one | The same. It names the field |
+| Things that don't go together: a third item in a tremolando, a tie between two different pitches, a change to an instrument that isn't the musician's | The same |
+| An index that points to nothing | `IndexOutOfBoundsException`, with the index and the size |
+| A field that the object doesn't have, as a title on a musician | `UnsupportedOperationException`: "No matching set-title method for dispatch value …" |
+| A VPD that points to nothing | `ExceptionInfo`: "No matching method for dispatch value nil" |
+| A wrong value for a setting | `Exception`: "Invalid value for setting :french-ties?: 7" |
+| Taking away a piece's first time signature or key signature | `IllegalArgumentException`, which says to set another in its place |
+| A reference to nothing: a layout given a musician who isn't in the piece, or a new id for something that is in use | `ExceptionInfo`, whose data has the operation as `:op` and the `:id` |
+
+```clojure
+(try
+  (api/create-pitch :note "H4" :duration 1/4)
+  (catch clojure.lang.ExceptionInfo e
+    (:type (ex-data e))))                     ; => :spec-violation
+```
+
+**What is unfinished is not refused, nor is what is overfull** ([ADR-0023](../ADRs/0023-Data-Model.md#what-the-model-refuses)).
+
+**An operation is given objects, made with their `create-` functions.** A plain map is right only where the data is one: a tempo, an instrument change, a whole set of changes by position, and the fields that hold maps, such as a stave's clefs or an instrument's range and brackets. A layout is given a musician, or a map with only the `:id` of one.
+
+**Some outcomes are no mistakes, and are answered as data:** a file that can't be opened or saved (`:open-failure`, `:save-failure`), and an instrument library that somebody else has changed in the meantime, or that has an id twice.
+
+**Through `SRV/*` every refusal is an `ExceptionInfo`, whatever was thrown on the server**, and what comes across is the message, under `:server-error`. The `:type` and the spec's problems don't. So a client that wants to tell its user what is wrong asks the value's spec before it sends it, as Ooloi's frontend does ([ADR-0043](../ADRs/0043-Frontend-Settings.md)).
 
 ### Server side: errors as data
 

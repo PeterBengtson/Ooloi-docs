@@ -15,6 +15,7 @@ Implemented
   - [Operations Belong to No Type](#operations-belong-to-no-type)
   - [What Follows from an Operation: `:around` Methods](#what-follows-from-an-operation-around-methods)
   - [What the Model Refuses](#what-the-model-refuses)
+  - [What It Allows](#what-it-allows)
   - [Not Object-Oriented](#not-object-oriented)
   - [One Model Everywhere](#one-model-everywhere)
   - [How an Operation Reaches the API](#how-an-operation-reaches-the-api)
@@ -49,6 +50,8 @@ How the music looks on the page is worked out from this ([ADR-0028](0028-Hierarc
 A piece is a tree of values. A change gives a new piece, which shares with the old one everything that is the same, and the old one is still there as it was. Any function can read a part of a piece, compare it or hand it on, with nothing to lock and nothing to copy.
 
 ### Records and Maps
+
+When something new is added to the model, a new musical element or new data about one, the first question is whether it should be a record or a plain map. There is one rule for it:
 
 **What an operation has to recognise is a record. What is only held and read is a map.**
 
@@ -102,13 +105,24 @@ Some changes entail others. A musician removed from a piece has to leave the lay
       result)))
 ```
 
-The rule is written once and holds for every caller, whether that is the user interface, a plugin or another operation. The operation itself stays as simple as it was.
+The rule is written once and holds for every caller, whether that is the user interface, a plugin or another operation. The operation itself stays as simple as it was. Such a rule stands in the file of the model whose rule it is, and so does one that only the piece can see to, which is written for the operation's VPD form.
 
 ### What the Model Refuses
 
 Every record has a spec, which asks for its type and says what its fields may hold. The `create-` functions, the setters and the adders hold what they are given to its spec, and refuse what does not fit. A map does not pass for a record, nor one record for another. So a wrong value is refused where it is given, and does not turn up later, somewhere else, as a mistake in the music.
 
-It refuses what is wrong, and never what is unfinished. Music is built up from nothing, so a voice can be empty, a triplet can hold one note, and a measure can hold less music than its time signature says. It can hold more as well: a measure may be overfull.
+It refuses what is wrong, and never what is unfinished. Music is built up from nothing, so a voice can be empty, a triplet can hold one note, and a measure can hold less music than its time signature says. It can hold more as well: a measure or a tuplet may be overfull.
+
+**Whatever is added to a record gets its spec with it.** The spec has the field's own name, in the model's file. The setter holds what it is given to it, and the model's own spec names the field too, so that the `create-` function does the same. A piece saved before the field existed lacks it, so what such a piece has in its place when it is opened is decided when the field is added.
+
+### What It Allows
+
+Some things are allowed that may look like mistakes, each for a reason:
+
+- **Notes that belong together can differ.** The pitches of a chord and the two items of a tremolando can have different durations, where the lowest pitch's and the first item's counts, and a tied note can be changed by itself. They are changed one at a time, so on the way from one state to the next they differ.
+- **Two things can have the same id.** A copy by reference is an add followed by `individuate`, and between the two the piece has both. A client that leaves out the second leaves it so.
+- **A layout's name can be empty**, and a new layout's is.
+- **A piece opened from a file is not held to its spec**, since one saved by an earlier Ooloi can lack what has been added since.
 
 ### Not Object-Oriented
 

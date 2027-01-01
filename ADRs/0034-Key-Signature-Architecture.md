@@ -162,23 +162,23 @@ Some contemporary notation systems require different accidentals in different oc
 Per-octave accidentals use a nested map structure:
 
 ```clojure
-{"default" {letter accidental}
+{:default {letter accidental}
  octave {letter accidental}}
 ```
 
-The structure **must** include a `"default"` key that specifies the baseline accidentals for all octaves. Specific octave numbers (0-9) override the default for those octaves only.
+The structure **must** include a `:default` key that specifies the baseline accidentals for all octaves. Specific octave numbers (0-9) override the default for those octaves only.
 
 **Example:**
 ```clojure
 (create-key-signature
   :mode :custom
-  :accidentals {"default" {"F" :sharp}        ; F# in all octaves by default
+  :accidentals {:default {"F" :sharp}         ; F# in all octaves by default
                 3 {"F" :natural}              ; Override: F natural in octave 3
                 5 {"F" :double-sharp}})       ; Override: F## in octave 5
 ```
 
 **Octave specification:**
-- The `"default"` key is **required** and defines the baseline for all octaves
+- The `:default` key is **required** and defines the baseline for all octaves
 - Octave keys (integers 0-9) override the default for specific octaves
 - Each octave can have independent accidental specifications
 - Missing octave keys inherit the default specification
@@ -248,17 +248,17 @@ Custom key signatures support two accidentals structures:
 
 | Feature | Simple Structure | Per-Octave Structure |
 |---------|------------------|----------------------|
-| **Structure** | `{letter accidental}` | `{"default" {letter accidental}, octave {letter accidental}}` |
-| **Example** | `{"F" :sharp, "C" :sharp}` | `{"default" {"F" :sharp}, 3 {"F" :natural}}` |
-| **Keys** | Strings (letter names A-G) | `"default"` (required) + integers 0-9 (optional) |
+| **Structure** | `{letter accidental}` | `{:default {letter accidental}, octave {letter accidental}}` |
+| **Example** | `{"F" :sharp, "C" :sharp}` | `{:default {"F" :sharp}, 3 {"F" :natural}}` |
+| **Keys** | Strings (letter names A-G) | `:default` (required) + integers 0-9 (optional) |
 | **Values** | Keywords (accidental types) | Maps of letter→accidental |
 | **Behavior** | Same accidentals in all octaves | Default baseline + octave-specific overrides |
 | **Use case** | Standard custom signatures | Bartók-style octave-shifting |
-| **Detection** | No `"default"` key present | Contains `"default"` key |
+| **Detection** | No `:default` key present | Contains `:default` key |
 
 **Automatic detection:**
 The `baseline-from-key` function detects the structure by examining map keys:
-- If contains `"default"` key → per-octave structure
+- If contains `:default` key → per-octave structure
 - Otherwise → simple structure (expand to all octaves)
 
 ## Integration with Engraving

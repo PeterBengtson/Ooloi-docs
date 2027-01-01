@@ -131,7 +131,8 @@ shared/src/main/clojure/ooloi/shared/
 │   ├── time.clj              ; Epoch-relative timestamp utilities
 │   ├── timewalk.clj          ; Push-based transducer traversal of piece structure
 │   ├── undo.clj              ; Undo/redo interface implementations
-│   └── vpd.clj               ; VPD operations and addressing utilities
+│   ├── vpd.clj               ; VPD operations and addressing utilities
+│   └── vpd_write.clj         ; The single funnel for writes at a VPD, and what an operation is wrapped in
 ├── platform/                 ; Confined native interop
 │   └── macos_alias.clj       ; Resolves a Finder alias file to its target
 ├── smufl/                    ; SMuFL font support
@@ -435,7 +436,7 @@ All new source files begin with the following header, placed before the namespac
 with one blank line after:
 
 ```clojure
-;; Copyright © 2024-2026 Peter Bengtson
+;; Copyright © 2024-2027 Peter Bengtson
 ;;
 ;; This Source Code Form is subject to the terms of the Mozilla Public
 ;; License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -484,7 +485,7 @@ Specter navigators.
 
 ### Shared Behaviors
 
-Define shared behaviors (traits, mixins) in `models/core.clj`. Implement model-specific behaviors
+Define shared behaviors (traits) in `traits/`, one file for each. Implement model-specific behaviors
 in individual model files. Use docstrings everywhere for collaborative development.
 
 ## Testing Infrastructure
